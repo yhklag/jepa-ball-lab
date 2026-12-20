@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十四课 · 符号回归与新变量发现 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{text-wrap:balance;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+form,.tools,.wrap{flex-wrap:wrap}
+form.row{gap:6px}
+input[type=number]{width:84px;padding:6px}
+form button,.tools button{font-size:13px}
+.tools{margin-bottom:14px;gap:7px}
+#source{margin-left:auto}
+.layout{display:grid;gap:16px;grid-template-columns: minmax(0,46fr) minmax(0,54fr)}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px;max-width:470px;margin:auto}
+#stage{color:var(--green);font-weight:bold;font-size:13px}
+#go{flex:1}
+#back{padding:7px 10px}
+#fieldnote{font-size:12px;text-align:center}
+#decision{margin-top:auto}
+
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;color:var(--sub);font-size:12px}
+#board{margin:auto 0}
+#panel{gap:14px}
+#panel h2{font-size:19px}
+#panel h3{font-size:14px;margin:0}
+#panel .note{margin-top:auto}
+#panel .control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.control button{font-size:13px;padding:5px 10px}
+#fieldnote{margin-top:5px}
+.frame{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.frame input{flex:1;min-width:0}
+.frame button{padding:4px 9px;font-size:13px}
+output{color:var(--green);font-weight:700;text-align:right;min-width:60px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metrics div{border-radius:10px;padding:10px 12px;background:#f2f6f6}
+.metrics div:nth-child(2){background:#e3f5ee;color:var(--green)}
+.metrics b{font-size:20px;display:block}
+.math{font:14px/1.8 Consolas,monospace;background:#102e36;color:#c7f6ec;padding:10px 13px;border-radius:12px;overflow-wrap:anywhere}
+details{margin-top:16px}
+.pill{border-radius:7px;padding:3px 8px;background:#e3f5ee;color:var(--green);font-weight:600}
+.pill.fail{color:#a74022;background:#fff1e9}
+.terms{display:flex;flex-wrap:wrap;gap:6px}
+.terms span{font:13px Consolas,monospace;padding:6px 8px;background:#f0f4f4;border-radius:6px;color:#526772}
+.terms .win{background:#087b66;color:white}
+.angles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}
+.angles div{display:flex;flex-direction:column-reverse;gap:3px;font-size:11px;color:#42626a}
+.angles i{background:#b2d8ce;border-radius:4px 4px 1px 1px}
+.angles .chosen i{background:#087b66}
+.angles .chosen{color:var(--green);font-weight:bold}
+#panel .note strong{color:#075e50}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+details summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+@media(max-width:990px){main,nav>div{width:min(95%,710px)}.layout{grid-template-columns:1fr}.tools{gap:6px}nav>div{padding:8px 0;flex-wrap:wrap}#source{margin-left:0}}
+@media(max-width:680px){
+  body{font-size:13px}.brand svg{width:29px;height:29px}nav .row:not(.brand){display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;font-size:12px}
+  header{padding:14px 0}section,details{padding:11px;gap:9px}h2{font-size:15px}
+  .tools button,form button,button{font-size:12px;padding:6px 8px}
+  .metrics{gap:4px}.metrics div{padding:7px 5px}.metrics small{font-size:11px}.metrics b{font-size:16px}
+  .math{font-size:12px}.angles div{font-size:10px}#panel{gap:11px}#panel h2{font-size:17px}
+  .key{width:8px;height:8px;margin-right:4px}
+  td,th{padding:6px 2px;font-size:11px}
+  th span{display:block}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>旧方程都不够用，能自己造出新变量吗？</h1>
+  <p>第十四课 · 符号回归与新变量发现　先检查旧方程，再组合新变量。用四次推球检验新解释。</p></div>
+  <form class="row" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="73"></label>
+    <button id="run" class="primary">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="steps" aria-label="实验步骤">
+    <button>01　旧方程失效</button><button>02　生成新变量</button><button>03　正反推球</button>
+    <button>04　揭晓方程</button><button>05　换题验收</button>
+    <span id="source" class="sub" role="status"></span>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2 id="title"></h2><span id="stage"></span></div>
+      <div id="board">
+        <canvas id="field" width="940" height="940" aria-label="预测虚线、实际运动和球心位置"></canvas>
+        <div id="fieldnote"></div>
+      </div>
+      <div id="legend"></div>
+      <div class="frame">
+        <button id="play">▶ 回放</button><input type="range" min="0" id="time" aria-label="小球运动帧">
+        <output id="tick"></output><button id="end">看结果</button>
+      </div>
+      <div class="row" id="decision">
+        <button id="back">上一步</button><button id="go" class="primary"></button>
+      </div>
+    </section>
+    <section id="panel" aria-live="polite"></section>
+  </div>
+  <details>
+    <summary>它能自由发现任何规律吗？</summary>
+    <p><b>谁在学习。</b>六个冻结的 JEPA 预测器负责报警。每个模型在自己熟悉的环境中用 64 组、每组 16 段视频校准误差阈值，取组均特征均方误差的第 99 百分位。只有六个都超限，才开始寻找方程。</p>
+    <p><b>怎样读数。</b>坐标向右、向下为正，0° 是向右，90° 是向下。每次推力只施加一次。用首帧球心位移减去已知推力，就能读出静止发球后由环境造成的速度变化 Δv。0.08 像素是本课预设的短程误差容限。</p>
+    <p><b>能造什么。</b>符号回归程序从灰度画面测量球心和速度。先试第十三课的 7 项，失败后，允许用位置和速度分量相乘，最多乘 3 个因子。每个方程选一项或两项，分别拟合两个方向的系数。新增的变量是原有观测量的组合，实验没有多装传感器。</p>
+    <p><b>怎样选。</b>先用 16 个开场拟合，再用另外 16 个诊断开场筛选，要求前 4 帧平均偏差小于 0.08 像素。扩展后，给两项结构的拟合误差加 0.005 像素再排序，偏好简洁方程。若 703 种结构都不合格就停止。</p>
+    <p><b>如何验证。</b>固定方程后才推球，实测与预测比较，不再修改系数。主动组前 4 帧平均偏差须小于 0.08，另 48 题第 12 帧平均偏差须小于球半径 1.6，且小于原拟合首选方程的一半。256 道封存题仅计分。所有偏差用像素表示。网页先算完一轮，再按步骤回放。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const steps=[...document.querySelectorAll('#steps button')]
+const worlds=['弹性墙','持续外力','空气阻力','耗能墙','三种混合','固定转向']
+const colors=['#83bdff','#ffc25f','#dc9dff','#ff8890','#69e2c0']
+const fmt=(n,k=2)=>n==null?'未通过':n.toFixed(k)
+const key=(i,name)=>'<span><i class="key" style="background:'+colors[i]+'"></i>'+name+'</span>'
+const note=text=>'<div class="note">'+text+'</div>'
+const metrics=items=>'<div class="metrics">'+items.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'
+const cells=(vs,tag)=>vs.map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')
+const table=(titles,rows)=>'<table><thead><tr>'+cells(titles,'th')+'</tr></thead><tbody>'+
+  rows.map(r=>'<tr>'+cells(r,'td')+'</tr>').join('')+'</tbody></table>'
+const badge=(ok,yes,no)=>'<span class="pill'+(ok?'':' fail')+'">'+(ok?yes:no)+'</span>'
+let data,page,scene,timer,strategy='active',sample=0
+
+function draw(t){
+  const {past,actual,predictions}=scene
+  const zoom=page<4
+  const paired=page===2||page===3
+  const points=paired?[[9,9],[23,23]]:[...past,...predictions.flat()]
+  const xx=points.map(p=>p[0]),yy=points.map(p=>p[1])
+  const range=arr=>Math.max(...arr)-Math.min(...arr)
+  const span=paired?14:zoom?Math.max(12,range(xx)+5,range(yy)+5):33
+  const origin=arr=>zoom?(Math.min(...arr)+Math.max(...arr)-span)/2:-.5
+  const x0=origin(xx),y0=origin(yy),ctx=$('field').getContext('2d'),c=ctx.canvas.width/span
+  ctx.setTransform(c,0,0,c,-x0*c,-y0*c)
+  ctx.fillStyle='#233f48'
+  ctx.fillRect(x0,y0,span,span)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  const scale=span/33
+  for(let a=0;a<=32;a+=zoom?2:4){
+    line([[a,0],[a,32]],'#22464e',.07*scale)
+    line([[0,a],[32,a]],'#22464e',.07*scale)
+  }
+  const start=past.at(-1)
+  line(past,'#a6bfc8',.18*scale)
+  past.forEach(p=>dot(p,.22*scale,'#c1d9e2'))
+
+  predictions.forEach((series,i)=>{
+    for(const path of paired?series:[series]){
+      line([start,...path],colors[i],.18*scale,[.46*scale,.34*scale])
+      dot(path.at(-1),.55*scale,colors[i]+'44',colors[i],.14*scale)
+    }
+  })
+  dot(start,.45*scale,'#193a43','#fff',.14*scale)
+  for(const [i,path] of (paired?actual:[actual]).entries()){
+    const trail=path.slice(0,Math.max(0,t-(i>=2?4:0)))
+    if(!trail.length) continue
+    line([start,...trail],'#fff',.18*scale)
+    for(const p of trail) dot(p,.17*scale,'#fff')
+    const end=trail.at(-1)
+    if(!paired) dot(end,1.6,'#ffffff18','#ffffff80',.12*scale)
+    dot(end,.29*scale,'#fff')
+  }
+}
+const terms=(list,w={})=>'<div class="terms">'+list.map(k=>
+  '<span class="'+(k in w?'win':'')+'">'+k+'</span>').join('')+'</div>'
+const last=()=>data.levels.at(-1)
+const avg=(d,i)=>d[i].map((x,j)=>(x+d[i+1][j])/2)
+const norm=v=>Math.hypot(...v)
+const vector=v=>'('+v.map(x=>fmt(x,3)).join(', ')+')'
+function equation(w){
+  const row=k=>Object.entries(w).map(([name,v])=>(v[k]<0?' − ':' + ')+fmt(Math.abs(v[k]),5)+
+    (name==='1'?'':' '+name)).join('').trim().replace(/^\+ /,'')
+  return '<div class="math">Δvx = '+row(0)+'<br>Δvy = '+row(1)+'</div>'
+}
+function diagnose(){
+  const d=data.levels[0],ctrl=data.control.levels[0]
+  const ratios=data.scores.map((x,i)=>x/data.limits[i])
+  return '<div class="control"><h2>换系数还能解释吗？</h2>'+badge(!d.passed,'旧方程全部失效','旧方程足够')+'</div>'+
+    '<p>六个 JEPA 预测器看完 16 个开场，连误差与报警阈值之比最小的模型也达到 '+fmt(Math.min(...ratios),1)+' 倍。先试第十三课的 7 个变量项。</p>'+
+    terms(d.variables)+
+    '<p>每次选 1 项或 2 项，组合出 7 + 21 = 28 种结构。用初始画面拟合系数，在另外 16 个开场检查前 4 帧。</p>'+
+    metrics([['合格结构',d.passed+' / 28'],['最低偏差',fmt(d.best,3)],['要求低于',fmt(data.limit)]])+
+    '<h3>左图蓝线来自拟合排名第一的旧方程</h3>'+equation(d.weights)+
+    '<small>Δv 表示每帧的速度变化。图中显示一个诊断开场，表中最低偏差是 28 种结构各自在整组新开场上的均值中最小的一个，单位为像素。</small>'+
+    '<h3>如果换回熟悉的方程结构呢？</h3>'+
+    '<p>另做一组与第十三课转向相反的实验。'+(ctrl?'旧方程最低误差 '+fmt(ctrl.best,3)+' 像素。'+(ctrl.passed?'用原来 7 项就够了，系统停止扩展。':'旧方程也没通过。'):'已有预测器能解释，搜索未启动。')+'</p>'+
+    note(d.passed?'本轮未扩展。':'<strong>假设空间</strong>就是允许用来解释现象的全部方程。旧表过不了关，接下来试着扩大它。')
+}
+function expand(){
+  const d=last(),old=data.levels[0]
+  return '<div class="control"><h2>让已有的量相乘</h2>'+badge(d.passed,'找到候选','搜索到达上限')+'</div>'+
+    '<p>从 x−16、y−16、vx、vy 中任取两个相乘，允许自己乘自己，交换顺序只算一次。'+
+    (d.degree===3?'两两相乘仍然不够，继续尝试三个因子的乘积。':'得到 10 个原表里没有的量。')+'</p>'+
+    terms(d.variables.slice(7),d.weights)+
+    table(['变量表','方程结构','通过诊断','最低偏差'],data.levels.map(x=>[
+      x.variables.length+' 项',x.count,x.passed,fmt(x.best,4)]))+
+    '<p>排序时，两项结构要多改善 0.005 像素才值得保留。深绿色标出'+(d.passed?'入选':'拟合领先')+'的新项。</p>'+
+    equation(d.weights)+
+    '<small>同一组诊断画面里，旧表的拟合首选误差 '+fmt(old.error,4)+'，当前方程 '+fmt(d.error,4)+'。最低偏差和简洁优先选出的方程可以不同。</small>'+
+    note(d.passed?'<strong>符号回归</strong>同时搜索用什么数学表达式、每项乘多少。新变量由已有读数组合而成。接下来需要一次能推翻它的实验。':'连三次项都不够用，保留未知。')
+}
+function trial(t){
+  const r=data[strategy],g=data.gaps,peak=Math.max(...g,.000001)
+  const bars=g.map((val,i)=>'<div class="'+(i===r.index?'chosen':'')+'"><span>'+i*22.5+'°</span><i style="height:'+
+    (2+50*val/peak)+'px"></i><span>'+fmt(val,3)+'</span></div>').join('')
+  const complete=t===8
+  return '<div class="control"><h2>速度翻倍，偏转会怎样？</h2><button id="switch">'+
+    (strategy==='active'?'看随机方向':'回到主动方向')+'</button></div>'+
+    '<p>从场地中心静止起步，轻推和重推各做正反两次。先算出正反两次首帧速度变化的平均值，再比较两档力度的平均值相距多远。</p>'+
+    '<div class="control"><b>八条轴的预计差距</b><small>绿色为本组所选 · 像素 / 帧</small></div>'+
+    '<div class="angles">'+bars+'</div>'+
+    '<p>反向时，旧方程的速度项全部变号，取平均后互相抵消。剩下的常数和位置项一样，所以旧解释预言差距为零。主动实验选择预计差距最大的方向。</p>'+
+    table(['推力','正向 Δv','反向 Δv','平均向量长度'],[0,2].map(i=>[i?'1.40':'0.70',
+      ...(t>=4+i*2?[vector(r.delta[i]),vector(r.delta[i+1]),fmt(norm(avg(r.delta,i)),4)]:['待测','待测','—'])]))+
+    metrics([['旧表预言','0.000'],['新方程预言',fmt(g[r.index],3)],['实际差距',complete?fmt(r.gap,3):'待测']])+
+    note(complete?'该组四次推球前 4 帧的平均偏差，旧方程 '+fmt(r.old,3)+' 像素，新方程 '+fmt(r.new,3)+' 像素。实验后没有重调系数。':
+      t>=4?'已看到轻推的结果。现在把速度翻倍，先猜猜平均值会变成几倍。':'先看彩色预测。点「正反轻推」让白色轨迹出现。')
+}
+
+function reveal(){
+  const a=data.active,light=norm(avg(a.delta,0)),heavy=norm(avg(a.delta,2))
+  const input=data.axis?'vy':'vx',output=data.axis?'vx':'vy'
+  const direction=data.axis?(data.k>0?'右':'左'):(data.k>0?'下':'上')
+  const label=input+'·'+input,coeff=last().weights[label]
+  return '<div class="control"><h2>它找到了哪个量？</h2>'+badge(data.passed,'验证通过','暂不接受')+'</div>'+
+    '<p>主动组里，把推力从 0.70 提高到 1.40，首帧速度变化的正反平均向量长度从 '+fmt(light,4)+' 变成 '+fmt(heavy,4)+'。</p>'+
+    metrics([['速度倍率','2 倍'],['实测变化',light>.001?fmt(heavy/light)+' 倍':'轻推接近零'],['平方关系','4 倍']])+
+    '<h3>从画面得到的候选方程</h3>'+equation(last().weights)+
+    '<h3>现在揭开模拟器的设定</h3>'+
+    '<div class="math">Δ'+input+' = 0<br>Δ'+output+' = '+fmt(data.k,5)+' '+input+'²</div>'+
+    '<p>每帧先更新速度，再移动。'+(data.axis?'上下':'左右')+'方向互换，平方值仍相同，所以球都向'+direction+'偏。碰墙后仍按弹性反射处理。</p>'+
+    (coeff?'<p>主系数估成 '+fmt(coeff[1-data.axis],5)+'，另一个分量估成 '+fmt(coeff[data.axis],5)+'。真实的另一个分量为 0。图像测量和有限样本会带来误差。</p>':'<p>当前拟合未选中模拟器里的平方项。要区分预测接近与公式相同。</p>')+
+    note('实测倍率来自画面，球心读数有误差。旧项 |v|'+input+' 会在反向时变号，平方项保持不变。这就是正反都推一次的意义。')
+}
+function exam(){
+  const e=data.exam, c=data.check
+  return '<div class="control"><h2>换一批开场还准吗？</h2>'+badge(data.passed,'新方程通过验收','新方程未通过')+'</div>'+
+    '<p>在主动推球之外，再用 48 个新开场和随机动作检查第 12 帧。误差须低于球半径 1.6 像素，也要低于旧方程的一半。</p>'+
+    metrics([['旧方程偏差',fmt(c.old,3)],['新方程偏差',fmt(c.new,3)],['要求低于',fmt(Math.min(1.6,c.old/2),3)]])+
+    '<div class="control"><h3>封存考卷 · '+e.count+' 题</h3><button id="next">换个开场</button></div>'+
+    table(['预测方法','第 12 帧平均偏差'],['最佳 JEPA · '+worlds[e.best],'旧表拟合首选','扩展后的方程'].map((k,i)=>[key(i,k),fmt(e.scores[i],3)+' 像素']))+
+    '<p>整份考卷只用来计分。六个网络按整卷均值选最好的一个。两条方程都在推球前锁定，均未使用考卷调参。</p>'+
+    '<h3>谁发现了新变量？</h3>'+
+    '<p>六个 JEPA 预测器负责发现异常。符号回归程序生成、选择和拟合表达式。实验设计程序再选择推球方向。三者共同完成这次发现，网络权重一直冻结。</p>'+
+    note('这里新增的是从已有画面计算的量。人给出乘法和最高次数，程序根据证据决定是否扩展、何时停止，无法保证发现任意新物理。')
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent=$('time').value===$('time').max?'▶ 回放':'▶ 播放'
+}
+function play(){
+  if(timer){pause();return}
+  const slider=$('time')
+  if(slider.value===slider.max){slider.value=0;refresh()}
+  const stop=page===2&&+slider.value<4?4:+slider.max
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    slider.stepUp()
+    refresh()
+    if(+slider.value===stop) pause()
+  },page===4?230:420)
+}
+function refresh(){
+  const t=+$('time').value,done=t===+$('time').max
+  draw(t)
+  $('tick').textContent=page===2||page===3?(t<=4?'轻推 +'+t:'重推 +'+(t-4)):'+'+t+' / '+$('time').max
+  const stop=page===4||(!data.active&&page===1)
+  $('go').textContent=page===2&&!done?(t<4?'正反轻推':'加倍再推'):
+    stop?'从头再看':steps[page+1].textContent.slice(3)+' →'
+  $('go').onclick=()=>{
+    if(page===2&&!done){if(!timer) play();return}
+    selectPage(stop?0:page+1)
+  }
+  if(page===2){
+    $('panel').innerHTML=trial(t)
+    $('switch').onclick=()=>{
+      strategy=strategy==='active'?'random':'active'
+      selectPage(2,t)
+    }
+  }
+}
+function selectPage(p,frame){
+  pause()
+  page=p
+  steps.forEach((b,i)=>b.setAttribute('aria-pressed',i===p))
+  $('back').disabled=p===0
+  $('go').hidden=data.levels.length===1
+  let title='用旧方程外推四帧', stage='诊断开场 1 / 16'
+  let labels=['旧方程','新方程']
+  let length=4
+  if(p===2||p===3){
+    const r=p===2?data[strategy]:data.active
+    scene={past:[[16,16]],actual:r.actual,predictions:r.predictions}
+    title='轻推与重推 · 各一对'
+    stage=(p===2&&strategy==='random'?'随机':'主动')+' · '+r.index*22.5+'° 轴'
+    length=8
+  }else if(p===4){
+    scene=data.exam.samples[sample]
+    title='预测第 12 帧落点'
+    stage='考卷示例 '+(sample+1)+' / '+data.exam.samples.length
+    labels=['最佳 JEPA','旧方程','新方程']
+    length=12
+  }else{
+    scene={...data.sample,predictions:data.sample.predictions.slice(0,p+1)}
+    labels=labels.slice(0,scene.predictions.length)
+    if(p===1) title='相同开场，比较两种解释'
+  }
+  if(p!==2) $('panel').innerHTML=[diagnose,expand,null,reveal,exam][p]()
+  if(p===4) $('next').onclick=()=>{sample=(sample+1)%data.exam.samples.length;selectPage(4)}
+  $('title').textContent=title
+  $('stage').textContent=stage
+  $('legend').innerHTML=labels.map((label,i)=>key(i,label)).join('')
+  $('fieldnote').textContent=p===2||p===3?'中心为起点，短线为轻推，长线为重推。白线显示实测球心。':'灰点为过去，彩色虚线为预测，白线为实际轨迹'
+  $('time').max=length
+  $('time').value=frame??(p===2?0:length)
+  pause()
+  refresh()
+}
+steps.forEach((b,i)=>b.onclick=()=>selectPage(i))
+$('play').onclick=play
+$('time').oninput=()=>{pause();refresh()}
+$('end').onclick=()=>{$('time').value=$('time').max;pause();refresh()}
+$('back').onclick=()=>selectPage(page-1)
+function display(result,source){
+  data=result
+  sample=0
+  strategy='active'
+  $('source').textContent=source+' · 种子 '+data.seed
+  $('lab').hidden=!data.alarm
+  if(!data.alarm){warn('有旧预测器尚能解释这一轮画面，未启动方程搜索。');return}
+  steps.forEach((b,i)=>b.disabled=(i===1&&data.levels.length===1)||(i>=2&&!data.active))
+  selectPage(0)
+}
+function warn(text){
+  $('notice').hidden=false
+  $('notice').textContent=text
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  pause()
+  $('notice').hidden=true
+  const form=e.target
+  for(const el of form.elements) el.disabled=true
+  $('run').textContent='搜索中…'
+  try{
+    const res=await fetch('/api/lesson14/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result,'本机重跑')
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='重新实验'
+    for(const el of form.elements) el.disabled=false
+  }
+}
+async function init(){
+  const res=await fetch('/api/lesson14/demo')
+  if(!res.ok) throw new Error('第十四课实录读取失败。')
+  display(await res.json(),'内置实录')
+}
+init().catch(err=>warn(err.message))
+</script>
+</body>
+</html>
