@@ -14,12 +14,15 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
-RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json"}
+RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json",
+           4: "lesson4-latest.json"}
 DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
-         "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json"}
-STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3}
-PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3}
-MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3}
+         "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json",
+         "/api/lesson4/demo": "lesson4.json"}
+STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4}
+PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
+         "/lesson4": 4, "/lesson4.html": 4}
+MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4}
 
 
 def load_run(name):
@@ -48,7 +51,7 @@ class Lab(ThreadingHTTPServer):
                 state["run"] = load_run(name)
             except (OSError, ValueError):
                 state["error"] = "上次实验记录无法读取，可以重新训练。"
-            if lesson in (2, 3) and state["run"] is None:
+            if lesson in (2, 3, 4) and state["run"] is None:
                 try:
                     state["run"] = load_run(f"lesson{lesson}.json")
                 except (OSError, ValueError):
@@ -82,11 +85,13 @@ class Lab(ThreadingHTTPServer):
 
         error = ""
         try:
-            if lesson in (2, 3):
+            if lesson in (2, 3, 4):
                 if lesson == 2:
                     from lesson2 import train
-                else:
+                elif lesson == 3:
                     from lesson3 import train
+                else:
+                    from lesson4 import train
 
                 if not self.stop.is_set():
                     train(publish, self.stop.is_set)
