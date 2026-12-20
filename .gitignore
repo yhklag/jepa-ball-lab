@@ -27,3 +27,5 @@ runs/*
 !runs/lesson11.json
 !runs/lesson12.json
 !runs/lesson12.pt
+!runs/lesson13.json
+!runs/lesson13.pt
