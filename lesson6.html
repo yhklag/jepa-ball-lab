@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第六课 · 模型预测控制 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+.tools,form{flex-wrap:wrap;gap:7px}
+.tools button{padding:6px 11px;font-size:13px}
+.tools button:last-child{margin-left:auto}
+.tools{margin-bottom:13px}
+form{padding:12px 16px;margin-bottom:14px;background:#e1efeb;border-radius:13px}
+form label{font-size:13px}
+form:not([hidden]){display:flex;align-items:center;justify-content:space-between}
+input[type=number]{width:66px;padding:5px}
+.layout,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,2.28fr) minmax(315px,1fr)}
+.fields{grid-template-columns:1fr 1fr;gap:13px}
+.fields>div{min-width:0}
+.fields .spread{margin-bottom:8px;flex-wrap:wrap;gap:2px}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px}
+.result{font-weight:700;font-size:13px;color:var(--sub)}
+.hit{color:var(--green)}
+.miss{color:#ac452a}
+.frame{padding-top:6px;border-top:1px solid var(--line)}
+.frame button{font-size:13px;white-space:nowrap}
+output{font-weight:700;color:var(--green)}
+#events{display:grid;gap:6px}
+#events button{display:flex;text-align:left;align-items:center;gap:12px;font-size:14px;padding:10px}
+#events small{display:block;font-weight:400;font-size:12px}
+#events [aria-pressed=true] small{color:#e3f5ee}
+#events span:first-child{font-size:17px;width:36px;text-align:center}
+#eyes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#eyes canvas{border-radius:7px;image-rendering:pixelated}
+#detail{flex:1}
+#detail .spread{margin-top:7px}
+#detail strong{color:var(--green);font-size:17px}
+#compare{margin-top:16px}
+table{border-collapse:collapse;width:100%;text-align:center}
+td,th{padding:10px 5px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(4),th:nth-child(4){background:var(--pale);font-weight:700;color:var(--green)}
+td small{margin-left:8px}
+#compare .spread{flex-wrap:wrap}
+#tablewrap{overflow:auto}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.tools button:last-child{margin-left:0}#eyes{max-width:320px}main,nav>div{width:min(94%,760px)}}
+@media(max-width:630px){
+  body{font-size:13px}nav>div{padding:8px 0;flex-wrap:wrap}nav .row{gap:10px;font-size:12px}.brand svg{width:29px;height:29px}
+  header{padding:15px 0 10px}section{padding:10px;gap:9px}.layout,.fields{gap:8px}.tools button{font-size:12px;padding:6px 8px}
+  .fields .spread{display:block}h2{font-size:15px}.result,.legend,.frame button{font-size:11px}.legend,.frame{gap:6px}
+  .frame button,#play{padding:6px;min-width:0}.frame output{font-size:12px;width:56px}
+  td small{display:block;margin:0}th,td{font-size:12px;padding:7px 3px}th{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>球被推偏了，还能赶回来吗？</h1>
+  <p>第六课 · 模型预测控制（MPC）　同样的开场和干扰，看第 +12 帧球心能否落在圈内。</p></div>
+  <span class="sub" id="source" role="status">读取实录…</span>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="presets">
+    <button>早期干扰</button><button>中途干扰</button><button>末段干扰</button>
+    <button>无干扰</button><button>纠偏反而失手</button><button>起步无需推</button>
+    <button id="custom" aria-expanded="false" aria-controls="settings">自定义实验 ↓</button>
+  </div>
+  <form id="settings" hidden>
+    <label>开场 <select id="scene"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>靶心 X <input type="number" id="gx" min="3" max="29" step="any" required></label>
+    <label>Y <input type="number" id="gy" min="3" max="29" step="any" required></label>
+    <label>干扰时刻 <select id="when"><option value="1">+1 后</option><option value="5">+5 后</option><option value="9">+9 后</option></select></label>
+    <label>方向 <select id="direction"><option>→ 右</option><option>↘ 右下</option><option>↓ 下</option><option>↙ 左下</option><option>← 左</option><option>↖ 左上</option><option>↑ 上</option><option>↗ 右上</option></select></label>
+    <label>力度 <input type="number" id="power" min="0" max="1.4" step="0.1" required></label>
+    <button class="primary" id="run">重新运行</button>
+  </form>
+  <div class="layout">
+    <section>
+      <div class="fields">
+        <div><div class="spread"><h2>第五课 · 只规划一次</h2><span class="result" id="left"></span></div>
+          <canvas width="768" height="768" id="single" aria-label="一次规划的预测与实际轨迹"></canvas></div>
+        <div><div class="spread"><h2>第六课 · 每 4 帧重算</h2><span class="result" id="right"></span></div>
+          <canvas width="768" height="768" id="mpc" aria-label="重新规划的预测与实际轨迹"></canvas></div>
+      </div>
+      <div class="legend"><span><i style="--color:#28b895"></i>实际轨迹</span><span><i style="--color:#f2af36"></i>当次预测</span>
+        <span><i style="--color:#a48be9"></i>目标圈</span><span><i style="--color:#f57b65"></i>突发外力</span></div>
+      <div class="row frame"><button class="primary" id="play">播放</button><input id="time" type="range" min="0" max="12" value="12" aria-label="当前帧"><output id="frame"></output><button id="end">看终点</button></div>
+      <div class="note" id="summary" aria-live="polite"></div>
+    </section>
+    <section>
+      <div class="spread"><h2>右边怎样做决定？</h2><small>点任一时刻回看</small></div>
+      <div id="events"><button></button><button></button><button></button></div>
+      <div class="spread"><b id="window"></b><small>模型看到的灰度图</small></div>
+      <div id="eyes"></div>
+      <div class="note" id="detail"></div>
+      <p class="sub">每次比较 65 个动作，含不推。假设此后不再推，选预测终点最靠近靶心的动作。力度单位为像素/帧。</p>
+    </section>
+  </div>
+  <section id="compare">
+    <div class="spread"><h2>重新观察，究竟帮了多少忙？</h2><span class="sub">固定测试 · 每行相同的 256 题 · 自定义实验不改变这张表</span></div>
+    <p>给第三组也留三次出手机会。先在无干扰时记录 MPC 的动作，受干扰时原样照做，看看只靠原计划能否恢复。</p>
+    <div id="tablewrap"><table><thead><tr><th>突发外力</th><th>只规划一次</th><th>照预录执行</th><th>MPC 重算</th><th>救回 / 失去</th></tr></thead><tbody id="scores"></tbody></table></div>
+    <p class="sub">命中条件为终点距靶心 ≤ 3 像素。救回指左边失手、右边命中，失去则相反。每题随机选一个方向，各时刻用同一方向，力度均为 1。允许的动作次数相同并不保证总用力相同。</p>
+    <p class="note">最后一次重算在 +8。若 +9 后才来干扰，右边已经没有下次观察和纠偏的机会。此时它与预录组的轨迹完全相同。判断反馈有没有用，先看它能否及时看到偏差。</p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const presets=[...document.querySelectorAll('#presets button:not(#custom)')]
+const events=[...document.querySelectorAll('#events button')]
+const fmt=n=>n.toFixed(2)
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const signed=t=>t>0?'+'+t:String(t)
+const directions=['右','右下','下','左下','左','左上','上','右上']
+let data, trial, timer, busy=false
+function action([x,y]){
+  const power=Math.hypot(x,y)
+  if(power===0) return '不推'
+  const deg=(Math.atan2(-y,x)*180/Math.PI+360)%360
+  const name=['右','右上','右上','右上','上','左上','左上','左上','左','左下','左下','左下','下','右下','右下','右下'][Math.round(deg/22.5)%16]
+  return '向'+name+'推 '+fmt(power)+' · '+Number(deg.toFixed(1))+'°'
+}
+
+function draw(key,t,plan){
+  const ctx=$(key).getContext('2d'), path=[trial.past.at(-1),...trial[key].xy]
+  const c=ctx.canvas.width/32
+  ctx.setTransform(c,0,0,c,0,0)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  for(let i=4;i<32;i+=4){
+    line([[i,0],[i,32]],'#20434b',.07)
+    line([[0,i],[32,i]],'#20434b',.07)
+  }
+  dot(trial.goal,data.radius,'#b196fd32','#c3a8ff',.25)
+  dot(trial.goal,.9,'transparent','#c3a8ff')
+  dot(trial.goal,.22,'#e4d7ff')
+  line(trial.past,'#92afba',.15)
+  trial.past.forEach(p=>dot(p,.22,'#96b2b9'))
+  line(path.slice(0,t+1),'#6ce9c7',.27)
+  for(let i=0;i<=t;i++) dot(path[i],.22,'#7de8ce')
+  dot(path[0],.58,'#12353c','#d6faf5')
+  if(key==='mpc'){
+    for(const p of trial.plans.slice(1)){
+      if(p.t<=t) dot(path[p.t],.5,'#16363c','#82f2d7',.2)
+    }
+  }
+  line([path[plan.t],...plan.forecast],'#ffbf52',.21,[.52,.4])
+  dot(plan.forecast.at(-1),.46,'#ffbf52','#65411e')
+  const [x,y]=path[t], shade=ctx.createRadialGradient(x-.5,y-.6,0,x,y,1.65)
+  shade.addColorStop(0,'#eafff9');shade.addColorStop(.45,'#74edcc');shade.addColorStop(1,'#20aa90')
+  dot(path[t],1.6,shade,'#b1f8e5',.08)
+  if(trial.strength && t>=trial.when){
+    const [x,y]=path[trial.when], [dx,dy]=trial.wind, k=trial.strength
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(Math.atan2(dy,dx))
+    const len=2.2+k*2.2
+    line([[0,0],[len,0]],'#ff8971',.33)
+    line([[len-.85,-.68],[len,0],[len-.85,.68]],'#ff8971',.33)
+    ctx.restore()
+  }
+}
+function showPlan(i){
+  const p=trial.plans[i]
+  const frames=i?trial.mpc.xy.slice(p.t-4,p.t):trial.past
+  $('window').textContent=signed(p.t-3)+' 到 '+signed(p.t)+' 帧'
+  $('eyes').replaceChildren()
+  for(const [x,y] of frames){
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=32
+    const ctx=canvas.getContext('2d')
+    const img=ctx.createImageData(32,32)
+    for(let j=0;j<1024;j++){
+      const v=(2.1-Math.hypot(j%32+.5-x,Math.floor(j/32)+.5-y))*255
+      img.data.set([v,v,v,255],j*4)
+    }
+    ctx.putImageData(img,0,0)
+    $('eyes').append(canvas)
+  }
+  const old=i?dist(trial.plans[i-1].forecast[3],frames.at(-1)):0
+  const lead=i?'上一轮对当前球心的预测偏了 <b>'+fmt(old)+' 像素</b>。':'两边先看相同的 4 帧。模型看不到外力发生的时间、方向或力度。'
+  $('detail').innerHTML=lead+'用这 4 帧预测 <b>'+(12-p.t)+' 帧后</b> 距靶心多远。'+
+    '<div class="spread"><span>现在不推<br><strong>'+fmt(p.coast)+' px</strong></span>'+
+    '<span>采用首选动作<br><strong>'+fmt(dist(p.forecast.at(-1),trial.goal))+' px</strong></span></div>'
+  events.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i))
+}
+function frame(t){
+  $('time').value=t
+  $('frame').textContent=signed(t)+' / 12'
+  const i=Math.min(2,Math.floor(t/4))
+  for(const [key,id] of [['single','left'],['mpc','right']]){
+    const result=trial[key], plan=trial.plans[key==='single'?0:i]
+    draw(key,t,plan)
+    $(id).className='result'
+    if(t===12){
+      $(id).textContent=(result.hit?'命中':'未中')+' · '+fmt(result.distance)+' px'
+      $(id).classList.add(result.hit?'hit':'miss')
+    }else{
+      $(id).textContent='预计差 '+fmt(dist(plan.forecast.at(-1),trial.goal))+' px'
+    }
+  }
+  showPlan(i)
+  const shock=trial.strength?'+'+trial.when+' 帧后向'+directions[trial.direction]+'推 '+fmt(trial.strength):'全程无外力干扰'
+  let note='此时两边使用同一个开场动作。'
+  if(trial.strength && t>=trial.when && t<trial.when+3) note='外力已施加，从 +'+(trial.when+1)+' 帧起影响位置。右边尚未再次观察。'
+  else if(i>0) note='左边继续滑行，右边在 +'+trial.plans[i].t+' 重新决定，'+action(trial.plans[i].dv)+'。'
+  if(t===12){
+    const s=trial.script
+    note='若照着无干扰时的动作执行，终点会差 <b>'+fmt(s.distance)+' 像素</b>，'+(s.hit?'命中。':'未中。')
+    if(trial.when===9 && trial.strength) note+='外力晚于最后一次观察，右边也来不及反应。'
+    else if(trial.single.hit && !trial.mpc.hit) note+='这回纠偏让原本能进圈的球错过了目标。'
+  }
+  $('summary').innerHTML='<b>开场 '+(trial.scene+1)+' · 靶心 ('+trial.goal.join(', ')+') · '+shock+'</b><br>'+note
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='播放'
+}
+function jump(t){pause();frame(t)}
+$('time').oninput=e=>jump(+e.target.value)
+$('end').onclick=()=>jump(12)
+$('play').onclick=()=>{
+  if(timer) return pause()
+  if(+$('time').value===12) frame(0)
+  $('play').textContent='暂停'
+  timer=setInterval(()=>{
+    const t=+$('time').value+1
+    frame(t)
+    if(t===12) pause()
+  },540)
+}
+function display(run,index){
+  trial=run
+  $('notice').hidden=true
+  $('source').textContent=(index===undefined?'本机推理':'内置实录')+' · 第五课固定权重'
+  presets.forEach((btn,j)=>btn.setAttribute('aria-pressed',index===j))
+  $('scene').selectedIndex=run.scene
+  $('gx').value=run.goal[0]
+  $('gy').value=run.goal[1]
+  $('when').value=run.when
+  $('direction').selectedIndex=run.direction
+  $('power').value=run.strength
+  events.forEach((btn,i)=>{
+    const p=run.plans[i]
+    btn.innerHTML='<span>'+signed(p.t)+'</span><span>'+action(p.dv)+'<small>预测到 +12 · 先执行 4 帧</small></span>'
+    btn.onclick=()=>jump(p.t)
+  })
+  jump(12)
+}
+function warn(msg){
+  $('notice').textContent=msg
+  $('notice').hidden=false
+}
+$('custom').onclick=()=>{
+  const form=$('settings')
+  form.hidden=!form.hidden
+  $('custom').setAttribute('aria-expanded',!form.hidden)
+  $('custom').textContent=form.hidden?'自定义实验 ↓':'收起参数 ↑'
+}
+$('scene').onchange=()=>{
+  const g=data.goals[$('scene').selectedIndex]
+  $('gx').value=g[0]
+  $('gy').value=g[1]
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  if(busy) return
+  pause()
+  busy=true
+  const config={scene:$('scene').selectedIndex,goal:[+$('gx').value,+$('gy').value],
+    direction:$('direction').selectedIndex,when:+$('when').value,strength:+$('power').value}
+  const controls=[...presets,...e.target.elements]
+  controls.forEach(el=>el.disabled=true)
+  $('run').textContent='推理中…'
+  try{
+    const res=await fetch('/api/lesson6/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result)
+    $('play').click()
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='重新运行'
+    controls.forEach(el=>el.disabled=false)
+    busy=false
+  }
+}
+async function init(){
+  const r=await fetch('/api/lesson6/demo')
+  if(!r.ok) throw new Error('第六课实录读取失败。')
+  data=await r.json()
+  presets.forEach((btn,i)=>btn.onclick=()=>display(data.cases[i],i))
+  for(const row of data.exam){
+    const tr=$('scores').insertRow()
+    tr.insertCell().textContent=row.when?'+'+row.when+' 帧后':'无干扰'
+    for(const key of ['single','script','mpc']){
+      const n=row[key].hits
+      tr.insertCell().innerHTML=n+'<small>'+(100*n/row.n).toFixed(1)+'%</small>'
+    }
+    tr.insertCell().textContent=row.rescued+' / '+row.lost
+  }
+  $('lab').hidden=false
+  display(data.cases[0],0)
+}
+init().catch(err=>{$('source').textContent='未载入';warn(err.message)})
+</script>
+</body>
+</html>

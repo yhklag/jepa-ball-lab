@@ -18,11 +18,13 @@ RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json",
            4: "lesson4-latest.json", 5: "lesson5-latest.json"}
 DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json",
-         "/api/lesson4/demo": "lesson4.json", "/api/lesson5/demo": "lesson5.json"}
+         "/api/lesson4/demo": "lesson4.json", "/api/lesson5/demo": "lesson5.json",
+         "/api/lesson6/demo": "lesson6.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
-         "/lesson4": 4, "/lesson4.html": 4, "/lesson5": 5, "/lesson5.html": 5}
+         "/lesson4": 4, "/lesson4.html": 4, "/lesson5": 5, "/lesson5.html": 5,
+         "/lesson6": 6, "/lesson6.html": 6}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -36,6 +38,21 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
 
 
+def mpc_fields(pairs):
+    fields = dict(pairs)
+    if len(pairs) != 5 or fields.keys() != {"scene", "goal", "when", "direction", "strength"}:
+        raise ValueError
+    for key, choices in (("scene", range(4)), ("when", (1, 5, 9)), ("direction", range(8))):
+        if type(fields[key]) is not int or fields[key] not in choices:
+            raise ValueError
+    goal, strength = fields["goal"], fields["strength"]
+    if (not isinstance(goal, list) or len(goal) != 2
+            or not all(type(v) in (int, float) and 3 <= v <= 29 for v in goal)
+            or type(strength) not in (int, float) or not 0 <= strength <= 1.4):
+        raise ValueError
+    return fields
+
+
 class Lab(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
@@ -43,6 +60,7 @@ class Lab(ThreadingHTTPServer):
         super().__init__((HOST, port), Handler)
         self.address = f"{HOST}:{self.server_port}"
         self.lock = threading.Lock()
+        self.mpc_lock = threading.Lock()
         self.stop = threading.Event()
         self.closing = False
         self.active = None
@@ -195,6 +213,27 @@ class Handler(BaseHTTPRequestHandler):
                 result = execute(body["scene"], body["action"])
             except ValueError:
                 return self.reply({"error": "请选择有效的开场和动作。"}, 400)
+            return self.reply(result)
+        if route == "/api/lesson6/run":
+            try:
+                body = self.read_json(object_pairs_hook=mpc_fields)
+                if not isinstance(body, dict):
+                    raise ValueError
+            except ValueError:
+                return self.reply({"error": "请选择有效的开场、目标和干扰参数。"}, 400)
+            if not lab.mpc_lock.acquire(blocking=False):
+                return self.reply({"error": "正在模拟，请稍后重试。"}, 409)
+            try:
+                from lesson6 import run_scene
+
+                result = run_scene(**body)
+            except (ImportError, OSError):
+                return self.reply({"error": "实时模拟需要 PyTorch 和模型文件，仍可观看内置回放。"}, 503)
+            except Exception:
+                traceback.print_exc()
+                return self.reply({"error": "模拟失败，请查看实验室窗口。"}, 500)
+            finally:
+                lab.mpc_lock.release()
             return self.reply(result)
         if route == "/api/train":
             try:
