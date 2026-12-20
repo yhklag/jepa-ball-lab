@@ -19,12 +19,12 @@ RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json",
 DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json",
          "/api/lesson4/demo": "lesson4.json", "/api/lesson5/demo": "lesson5.json",
-         "/api/lesson6/demo": "lesson6.json"}
+         "/api/lesson6/demo": "lesson6.json", "/api/lesson7/demo": "lesson7.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson4": 4, "/lesson4.html": 4, "/lesson5": 5, "/lesson5.html": 5,
-         "/lesson6": 6, "/lesson6.html": 6}
+         "/lesson6": 6, "/lesson6.html": 6, "/lesson7": 7, "/lesson7.html": 7}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -38,9 +38,15 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
 
 
-def mpc_fields(pairs):
+def mpc_fields(pairs, with_risk=False):
     fields = dict(pairs)
-    if len(pairs) != 5 or fields.keys() != {"scene", "goal", "when", "direction", "strength"}:
+    keys = {"scene", "goal", "when", "direction", "strength"}
+    if with_risk:
+        keys.add("risk")
+        risk = fields.get("risk")
+        if type(risk) not in (int, float) or risk not in (0, 0.5, 1, 2):
+            raise ValueError
+    if len(pairs) != len(keys) or fields.keys() != keys:
         raise ValueError
     for key, choices in (("scene", range(4)), ("when", (1, 5, 9)), ("direction", range(8))):
         if type(fields[key]) is not int or fields[key] not in choices:
@@ -214,17 +220,23 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self.reply({"error": "请选择有效的开场和动作。"}, 400)
             return self.reply(result)
-        if route == "/api/lesson6/run":
+        if route in ("/api/lesson6/run", "/api/lesson7/run"):
+            with_risk = route == "/api/lesson7/run"
             try:
-                body = self.read_json(object_pairs_hook=mpc_fields)
+                body = self.read_json(object_pairs_hook=lambda pairs: mpc_fields(pairs, with_risk))
                 if not isinstance(body, dict):
                     raise ValueError
             except ValueError:
+                if with_risk:
+                    return self.reply({"error": "请选择有效的开场、目标、干扰参数和风险权重。"}, 400)
                 return self.reply({"error": "请选择有效的开场、目标和干扰参数。"}, 400)
             if not lab.mpc_lock.acquire(blocking=False):
                 return self.reply({"error": "正在模拟，请稍后重试。"}, 409)
             try:
-                from lesson6 import run_scene
+                if with_risk:
+                    from lesson7 import run_scene
+                else:
+                    from lesson6 import run_scene
 
                 result = run_scene(**body)
             except (ImportError, OSError):

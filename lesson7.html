@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第七课 · 风险感知规划 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+.tools,form{flex-wrap:wrap;gap:7px}
+.tools button{padding:6px 11px;font-size:13px}
+.tools button:last-child{margin-left:auto}
+.tools{margin-bottom:13px}
+form{padding:12px 16px;margin-bottom:14px;background:#e1efeb;border-radius:13px}
+form label{font-size:13px}
+form:not([hidden]){display:flex;align-items:center;justify-content:space-between}
+input[type=number]{width:66px;padding:5px}
+.layout,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,2.28fr) minmax(315px,1fr)}
+.fields{grid-template-columns:1fr 1fr;gap:13px}
+.fields>div{min-width:0}
+.fields .spread{margin-bottom:8px;flex-wrap:wrap;gap:2px}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px}
+.result{font-weight:700;font-size:13px;color:var(--sub)}
+.hit{color:var(--green)}
+.miss{color:#ac452a}
+.frame{padding-top:6px;border-top:1px solid var(--line)}
+.frame button{font-size:13px;white-space:nowrap}
+output{font-weight:700;color:var(--green)}
+#inspect,.pair{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#inspect{grid-template-columns:repeat(3,1fr)}
+#inspect button{padding:5px 4px;font-size:13px}
+#clouds{grid-template-columns:1fr 1fr}
+#clouds>div{text-align:center}
+#clouds b{color:var(--green);font-size:16px}
+#clouds canvas{margin:4px auto;width:min(100%,126px);border-radius:10px}
+#scores td:nth-child(3),#scores th:nth-child(3){background:var(--pale);color:var(--green)}
+#scores td,#scores th{padding:6px 3px;font-size:13px}
+#scores tr:last-child{font-weight:700}
+#summary{min-height:67px}
+#insight{flex:1}
+#study,#compare{margin-top:16px}
+#study th:nth-child(3),#study td:nth-child(3){background:var(--pale);color:var(--green)}
+.signal{display:grid;gap:12px}
+.signal h2{margin-bottom:6px}
+.meter{background:#edf2f1;border-radius:6px;overflow:hidden;height:9px;margin:5px 0}
+.meter div{height:100%;background:#138670}
+.meter .late{background:#ce623d}
+#groups{gap:32px}
+#study .spread{flex-wrap:wrap}
+@media(max-width:630px){#groups{grid-template-columns:1fr;gap:15px}}
+
+table{border-collapse:collapse;width:100%;text-align:center}
+td,th{padding:10px 5px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(5),th:nth-child(5){background:var(--pale);font-weight:700;color:var(--green)}
+td small{margin-left:8px}
+#compare .spread{flex-wrap:wrap}
+#tablewrap{overflow:auto}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.tools button:last-child{margin-left:0}main,nav>div{width:min(94%,760px)}}
+@media(max-width:630px){
+  body{font-size:13px}nav>div{padding:8px 0;flex-wrap:wrap}nav .row{gap:10px;font-size:12px}.brand svg{width:29px;height:29px}
+  header{padding:15px 0 10px}section{padding:10px;gap:9px}.layout,.fields{gap:8px}.tools button{font-size:12px;padding:6px 8px}
+  .fields .spread{display:block}h2{font-size:15px}.result,.legend,.frame button{font-size:11px}.legend,.frame{gap:6px}
+  .frame button,#play{padding:6px;min-width:0}.frame output{font-size:12px;width:56px}
+  td small{display:block;margin:0}th,td{font-size:12px;padding:7px 3px}th{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>五个预测器意见不一，该怎么推？</h1>
+  <p>第七课 · 不确定性估计与风险感知规划　每 4 帧重算一次，比较第 +12 帧谁离靶心更近。</p></div>
+  <span class="sub" id="source" role="status">读取实录…</span>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="presets">
+    <button>避开大偏差</button><button>保守也会输</button><button>一起猜错</button>
+    <button>撤去突发外力</button><button>两边选得相同</button>
+    <button id="custom" aria-expanded="false" aria-controls="settings">自定义实验 ↓</button>
+  </div>
+  <form id="settings" hidden>
+    <label>开场 <select id="scene"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>靶心 X <input type="number" id="gx" min="3" max="29" step="any" required></label>
+    <label>Y <input type="number" id="gy" min="3" max="29" step="any" required></label>
+    <label>干扰时刻 <select id="when"><option value="1">+1 后</option><option value="5">+5 后</option><option value="9">+9 后</option></select></label>
+    <label>方向 <select id="direction"><option>→ 右</option><option>↘ 右下</option><option>↓ 下</option><option>↙ 左下</option><option>← 左</option><option>↖ 左上</option><option>↑ 上</option><option>↗ 右上</option></select></label>
+    <label>力度 <input type="number" id="power" min="0" max="1.4" step="0.1" required></label>
+    <label>风险权重 λ <select id="risk"><option>0</option><option>0.5</option><option>1</option><option>2</option></select></label>
+    <button class="primary" id="run">重新运行</button>
+  </form>
+  <div class="layout">
+    <section>
+      <div class="fields">
+        <div><div class="spread"><h2>激进 · 只看距离</h2><span class="result" id="left"></span></div>
+          <canvas width="768" height="768" id="bold" aria-label="激进策略的预测和真实轨迹"></canvas></div>
+        <div><div class="spread"><h2>保守 · 计入分歧</h2><span class="result" id="right"></span></div>
+          <canvas width="768" height="768" id="safe" aria-label="保守策略的预测和真实轨迹"></canvas></div>
+      </div>
+      <div class="legend"><span><i style="--color:#28b895"></i>实际轨迹</span><span><i style="--color:#f2af36"></i>平均预测</span>
+        <span><i style="--color:#688cec"></i>五个预测落点</span><span><i style="--color:#a48be9"></i>目标圈</span><span><i style="--color:#f57b65"></i>外力</span></div>
+      <div class="row frame"><button class="primary" id="play">播放</button><input id="time" type="range" min="0" max="12" value="4" aria-label="当前帧"><output id="frame"></output><button id="end">看终点</button></div>
+      <div class="note" id="summary" aria-live="polite"></div>
+    </section>
+    <section>
+      <div class="spread"><h2>放大看分歧</h2><small id="scale"></small></div>
+      <div id="inspect"><button>开场</button><button>+4 决策</button><button>+8 决策</button></div>
+      <div class="pair" id="clouds"><div>激进选了<canvas id="dotsA" width="300" height="300"></canvas><b id="actA"></b></div>
+        <div>保守选了<canvas id="dotsB" width="300" height="300"></canvas><b id="actB"></b></div></div>
+      <p class="sub">以各自的平均落点为中心，蓝点是五个预测。越分散，分歧越大。两图比例相同。</p>
+      <table id="scores"><thead><tr><th>预计值 · 像素</th><th>激进</th><th>保守</th></tr></thead><tbody id="decision"></tbody></table>
+      <div class="note" id="insight"></div>
+    </section>
+  </div>
+  <section id="study">
+    <div class="spread"><h2>保守规划能减少失手吗？</h2><small>固定测试 · 512 道新题 · 激进 λ = 0，保守 λ = 1</small></div>
+    <p>每个动作都由同一组五个模型预测。激进策略只看平均落点距靶心多远。保守策略加上分歧的代价。两边都选总分最低的动作。</p>
+    <div id="tablewrap"><table><thead><tr><th>干扰</th><th>激进命中</th><th>保守命中</th><th>激进尾部</th><th>保守尾部</th></tr></thead><tbody id="results"></tbody></table></div>
+    <p class="sub">第 +12 帧球心距靶心 ≤ 3 像素算命中。尾部指各策略偏得最远的 52 题，表中是它们距靶心的平均像素数，越小越好。各行复用相同开场和目标，受扰时每题随机方向固定，力度为 1。自定义实验不会改动统计。</p>
+  </section>
+  <section id="compare">
+    <div class="spread"><h2>分歧大时，真的更容易猜错吗？</h2><small>只看激进策略在 +8 做出的最后一次预测</small></div>
+    <p>把预测落点与实际落点相距超过 3 像素记作一次大错。下图显示各组的大错比例。预测准和打中靶是两件事。</p>
+    <div class="pair" id="groups"></div>
+    <p class="sub" id="cuts"></p>
+    <p class="note">+5 后的干扰能在 +8 的画面里看到。+9 后的干扰发生在最后一次决策之后，五个模型都看不到。即使预测很集中，也可能一起猜错。</p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const presets=[...document.querySelectorAll('#presets button:not(#custom)')]
+const events=[...document.querySelectorAll('#inspect button')]
+const fmt=n=>n.toFixed(2)
+const signed=t=>t>0?'+'+t:String(t)
+const directions=['右','右下','下','左下','左','左上','上','右上']
+let data, trial, timer, busy=false
+function action([x,y]){
+  const power=Math.hypot(x,y)
+  if(power===0) return '不推'
+  const deg=(Math.atan2(-y,x)*180/Math.PI+360)%360
+  const name=['右','右上','右上','右上','上','左上','左上','左上','左','左下','左下','左下','下','右下','右下','右下'][Math.round(deg/22.5)%16]
+  return '向'+name+'推 '+fmt(power)
+}
+
+function draw(key,t,plan,margin){
+  const ctx=$(key).getContext('2d'), path=[trial.past.at(-1),...trial[key].xy]
+  const c=ctx.canvas.width/(32+2*margin)
+  ctx.setTransform(c,0,0,c,c*margin,c*margin)
+  ctx.fillStyle='#233f48'
+  ctx.fillRect(-margin,-margin,32+2*margin,32+2*margin)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  for(let i=4;i<32;i+=4){
+    line([[i,0],[i,32]],'#20434b',.07)
+    line([[0,i],[32,i]],'#20434b',.07)
+  }
+  line([[0,0],[32,0],[32,32],[0,32],[0,0]],'#66848a',.13)
+  dot(trial.goal,data.radius,'#b196fd32','#c3a8ff',.25)
+  dot(trial.goal,.9,'transparent','#c3a8ff')
+  dot(trial.goal,.22,'#e4d7ff')
+  line(trial.past,'#92afba',.15)
+  trial.past.forEach(p=>dot(p,.22,'#96b2b9'))
+  line(path.slice(0,t+1),'#6ce9c7',.27)
+  for(let i=0;i<=t;i++) dot(path[i],.22,'#7de8ce')
+  dot(path[0],.58,'#12353c','#d6faf5')
+  for(const p of trial[key].plans.slice(1)){
+    if(p.t<=t) dot(path[p.t],.5,'#16363c','#82f2d7',.2)
+  }
+  for(const p of plan.ends) dot(p,.38,'#80b6ff','#375c81',.08)
+  line([path[plan.t],...plan.forecast],'#ffbf52',.21,[.52,.4])
+  dot(plan.forecast.at(-1),.46,'#ffbf52','#65411e')
+  const [x,y]=path[t], shade=ctx.createRadialGradient(x-.5,y-.6,0,x,y,1.65)
+  shade.addColorStop(0,'#eafff9');shade.addColorStop(.45,'#74edcc');shade.addColorStop(1,'#20aa90')
+  dot(path[t],1.6,shade,'#b1f8e5',.08)
+  if(trial.strength && t>=trial.when){
+    const [x,y]=path[trial.when], [dx,dy]=trial.wind, k=trial.strength
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(Math.atan2(dy,dx))
+    const len=2.2+k*2.2
+    line([[0,0],[len,0]],'#ff8971',.33)
+    line([[len-.85,-.68],[len,0],[len-.85,.68]],'#ff8971',.33)
+    ctx.restore()
+  }
+}
+
+function cloud(id,plan,size){
+  const ctx=$(id).getContext('2d'), center=plan.forecast.at(-1)
+  ctx.fillStyle='#112f37'
+  ctx.fillRect(0,0,300,300)
+  ctx.fillStyle='#376069'
+  ctx.fillRect(0,149,300,2)
+  ctx.fillRect(149,0,2,300)
+  const scale=130/size
+  for(const pt of plan.ends){
+    ctx.beginPath()
+    ctx.arc(150+scale*(pt[0]-center[0]),150+scale*(pt[1]-center[1]),9,0,2*Math.PI)
+    ctx.fillStyle='#86bdffde'
+    ctx.fill()
+  }
+  ctx.beginPath()
+  ctx.arc(150,150,6,0,2*Math.PI)
+  ctx.fillStyle='#ffc551'
+  ctx.fill()
+}
+function inspect(i){
+  const a=trial.bold.plans[i], b=trial.safe.plans[i]
+  const radius=p=>Math.max(...p.ends.map(([x,y])=>Math.hypot(x-p.forecast.at(-1)[0],y-p.forecast.at(-1)[1])))
+  const size=Math.max(.25,radius(a),radius(b))
+  $('scale').textContent='图宽 '+fmt(300*size/130)+' 像素'
+  cloud('dotsA',a,size)
+  cloud('dotsB',b,size)
+  $('actA').textContent=action(a.dv)
+  $('actB').textContent=action(b.dv)
+  events.forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i))
+  const cost=p=>p.gap+trial.risk*p.spread
+  $('decision').innerHTML=[
+    ['均值距靶心',a.gap,b.gap],['分歧',a.spread,b.spread],
+    ['各自总分',a.gap,cost(b)]].map(([name,x,y])=>'<tr><td>'+name+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td></tr>').join('')
+  const same=trial.bold.plans.slice(0,i).every((p,j)=>p.id===trial.safe.plans[j].id)
+  let reason
+  if(!same) reason='此前的动作已不同，两边看到的画面可能不同。回到上一次决策看它们从哪里分开。'
+  else if(a.id===b.id) reason=trial.risk?'两种评分都选中了同一动作。':'两边的权重都是 0，应该做出完全相同的选择。'
+  else reason='按保守规则，左边得 '+fmt(cost(a))+'，右边得 '+fmt(cost(b))+'，选右边。总分用未舍入的数计算。'
+  $('insight').innerHTML='<b>保守总分 = 距离 + '+trial.risk+' × 分歧</b><br>'+reason
+}
+function frame(t){
+  $('time').value=t
+  $('frame').textContent=signed(t)+' / 12'
+  const i=Math.min(2,Math.floor(t/4))
+  // 保留越界的原始预测，两个画面用相同比例，内框才是真实球场。
+  const plans=[trial.bold.plans[i],trial.safe.plans[i]]
+  const far=Math.max(...plans.flatMap(p=>[...p.forecast,...p.ends]).flat().map(x=>Math.abs(x-16)))
+  const margin=Math.max(1,Math.ceil(far-15))
+  for(const [key,id] of [['bold','left'],['safe','right']]){
+    const r=trial[key], p=r.plans[i]
+    draw(key,t,p,margin)
+    $(id).className='result'
+    if(t===12){
+      $(id).textContent=(r.hit?'命中':'未中')+' · '+fmt(r.distance)+' px'
+      $(id).classList.add(r.hit?'hit':'miss')
+    }else $(id).textContent='预计差 '+fmt(p.gap)+' px'
+  }
+  inspect(i)
+  const wind=trial.strength?'+'+trial.when+' 帧后向'+directions[trial.direction]+'推 '+fmt(trial.strength):'无外力干扰'
+  let note='此刻看的是 '+signed(i*4)+' 帧的决策。蓝点越分散，保守策略给这次动作加的分越多。'
+  if(far>16) note='有预测越过了球场边框。这里保留模型的原始判断，实际小球会在墙上反弹。'
+  if(t===12) note='最后一次预测与真实落点相差 <b>左 '+fmt(trial.bold.error)+' / 右 '+fmt(trial.safe.error)+' 像素</b>。上方显示实际距靶心的距离。'
+  $('summary').innerHTML='<b>开场 '+(trial.scene+1)+' · 靶心 ('+trial.goal.join(', ')+') · '+wind+'</b><br>'+note
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='播放'
+}
+function jump(t){pause();frame(t)}
+$('time').oninput=e=>jump(+e.target.value)
+$('end').onclick=()=>jump(12)
+$('play').onclick=()=>{
+  if(timer) return pause()
+  if(+$('time').value===12) frame(0)
+  $('play').textContent='暂停'
+  timer=setInterval(()=>{
+    const t=+$('time').value+1
+    frame(t)
+    if(t===12) pause()
+  },540)
+}
+function display(run,index){
+  trial=run
+  $('notice').hidden=true
+  $('source').textContent=(index===undefined?'本机推理':'内置实录')+' · 五个预测器'
+  presets.forEach((btn,j)=>btn.setAttribute('aria-pressed',index===j))
+  $('scene').selectedIndex=run.scene
+  $('gx').value=run.goal[0]
+  $('gy').value=run.goal[1]
+  $('when').value=run.when
+  $('direction').selectedIndex=run.direction
+  $('power').value=run.strength
+  $('risk').value=run.risk
+  jump(index===undefined?0:index===2||index===3?8:4)
+}
+events.forEach((btn,i)=>btn.onclick=()=>jump(4*i))
+function warn(msg){
+  $('notice').textContent=msg
+  $('notice').hidden=false
+}
+$('custom').onclick=()=>{
+  const form=$('settings')
+  form.hidden=!form.hidden
+  $('custom').setAttribute('aria-expanded',!form.hidden)
+  $('custom').textContent=form.hidden?'自定义实验 ↓':'收起参数 ↑'
+}
+$('scene').onchange=()=>{
+  const g=data.goals[$('scene').selectedIndex]
+  $('gx').value=g[0]
+  $('gy').value=g[1]
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  if(busy) return
+  pause()
+  busy=true
+  const config={scene:$('scene').selectedIndex,goal:[+$('gx').value,+$('gy').value],
+    direction:$('direction').selectedIndex,when:+$('when').value,strength:+$('power').value,risk:+$('risk').value}
+  const controls=[...presets,...e.target.elements]
+  controls.forEach(el=>el.disabled=true)
+  $('run').textContent='推理中…'
+  try{
+    const res=await fetch('/api/lesson7/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result)
+    $('play').click()
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='重新运行'
+    controls.forEach(el=>el.disabled=false)
+    busy=false
+  }
+}
+
+function study({rows,n,cuts}){
+  const rate=m=>m.hits+'<small>'+ (100*m.hits/n).toFixed(1)+'%</small>'
+  for(const row of rows){
+    const tr=$('results').insertRow()
+    for(const value of [row.when?'+'+row.when+' 后':'无',rate(row.bold),rate(row.safe),fmt(row.bold.tail),fmt(row.safe.tail)]){
+      tr.insertCell().innerHTML=value
+    }
+    if(row.when!==5 && row.when!==9) continue
+    const group=document.createElement('div')
+    group.className='signal'
+    group.innerHTML='<b>+'+row.when+' 后受扰 · '+(row.when===5?'能看到偏移':'来不及看到偏移')+'</b>'
+    row.groups.forEach(({wrong,n},j)=>{
+      const pct=n?(100*wrong/n).toFixed(1):null
+      group.innerHTML+='<div><div class="spread"><span>'+['低','中','高'][j]+'分歧</span><span>'+wrong+' / '+n+'　<b>'+(n?pct+'%':'—')+'</b></span></div>'+
+        '<div class="meter"><div class="'+(row.when===9?'late':'')+'" style="width:'+(pct||0)+'%"></div></div></div>'
+    })
+    $('groups').append(group)
+  }
+  $('cuts').textContent='另取 512 道 +5 后受扰的校准题，按分歧从小到大三等分，分界约为 '+cuts[0].toFixed(3)+' 和 '+cuts[1].toFixed(3)+' 像素。固定分界后再测上面的新题。比例描述整组，不能直接当作单次出错概率。'
+}
+async function init(){
+  const r=await fetch('/api/lesson7/demo')
+  if(!r.ok) throw new Error('第七课实录读取失败。')
+  data=await r.json()
+  presets.forEach((btn,i)=>btn.onclick=()=>display(data.cases[i],i))
+  study(data.exam)
+  $('lab').hidden=false
+  display(data.cases[0],0)
+}
+init().catch(err=>{$('source').textContent='未载入';warn(err.message)})
+</script>
+</body>
+</html>
