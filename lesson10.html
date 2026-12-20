@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十课 · 持续学习与遗忘 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+.layout,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,2.28fr) minmax(340px,1fr)}
+.fields{grid-template-columns:1fr 1fr;gap:13px}
+.fields>div{min-width:0}
+.fields .spread{margin-bottom:8px;flex-wrap:wrap;gap:2px}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px}
+.frame{padding-top:6px;border-top:1px solid var(--line)}
+.frame button{font-size:13px;white-space:nowrap}
+output{font-weight:700;color:var(--green)}
+
+form,.choose,.tools{flex-wrap:wrap}
+form.row{gap:6px}
+input[type=number]{width:84px;padding:6px}
+form button{font-size:13px}
+.tools{margin-bottom:14px;gap:7px}
+.tools button{font-size:13px;padding:7px 14px}
+#source{margin-left:auto}
+.choose label{font-size:13px;color:var(--sub)}
+.choose select{margin-left:5px}
+.fields .spread span{font-size:13px;font-weight:600;color:var(--sub)}
+.plain{color:#b25521}
+.replay{color:var(--green)}
+#score{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#score div{padding:9px 12px;border-radius:10px;background:#fdf1e7}
+#score div+div{background:#e7f5f1}
+#score strong{display:block;font-size:25px;line-height:1.4}
+#score small{display:block}
+#chart{width:100%;display:block}
+#time{min-width:0;flex:1}
+#movement{border-top:1px solid var(--line);padding-top:10px}
+#movement div{display:flex;justify-content:space-between;gap:8px}
+#detail{margin-top:auto}
+#study,details{margin-top:16px}
+#study .spread{flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td button{padding:3px 9px;font-size:13px}
+tr.selected{background:#eff7f4}
+details summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}main,nav>div{width:min(94%,760px)}#chart{max-width:460px;align-self:center}#source{margin-left:0}}
+@media(max-width:680px){
+  body{font-size:13px}nav>div{padding:8px 0;flex-wrap:wrap}nav .row:not(.brand){display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;font-size:12px}.brand svg{width:29px;height:29px}
+  header{padding:14px 0}section,details{padding:10px;gap:9px}.layout,.fields{gap:8px}
+  form button,.tools button{font-size:12px;padding:6px 8px}
+  .tools{gap:5px}.choose,.choose .row{gap:5px;flex-wrap:wrap}.choose select{font-size:12px;padding:5px}
+  .fields .spread{display:grid;gap:1px}h2{font-size:15px}.fields .spread span,.legend,.frame button{font-size:11px}.legend,.frame{gap:6px}
+  .frame button,#play{padding:6px;min-width:0}.frame output{font-size:12px;width:52px}
+  td,th{font-size:11px;padding:6px 1px}td button{font-size:11px;padding:3px;white-space:nowrap}td span,th span{display:block}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>学会新规律，还记得旧世界吗？</h1>
+  <p>第十课 · 持续学习与灾难性遗忘　同一套初始权重，同一批新画面，只有右边复习旧片段。</p></div>
+  <form class="row" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="73"></label>
+    <button id="run" class="primary">在线学习</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="stages" aria-label="选择训练进度">
+    <button>学习前</button><button></button><button></button><button></button>
+    <button>混合后 · 回去考试</button><button>重学旧世界后</button>
+    <span class="sub" id="source" role="status"></span>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread choose">
+        <h2>同一道题，两种预测</h2>
+        <div class="row">
+          <label>考卷<select id="exam"></select></label>
+          <select id="sample" aria-label="选择样本"></select>
+        </div>
+      </div>
+      <div class="fields">
+        <div><div class="spread"><b class="plain">只学新片段</b><span id="plainError"></span></div>
+          <canvas id="plain" width="720" height="720" aria-label="只用当前数据学习的轨迹"></canvas></div>
+        <div><div class="spread"><b class="replay">边学边复习</b><span id="replayError"></span></div>
+          <canvas id="replay" width="720" height="720" aria-label="有旧片段复习的轨迹"></canvas></div>
+      </div>
+      <div class="legend">
+        <span><i style="--color:#96adb7"></i>已看 4 帧</span><span><i style="--color:#199975"></i>实际位置</span>
+        <span><i style="--color:#e39329"></i>当前预测</span><span><i style="--color:#9385de"></i>初始模型</span>
+      </div>
+      <div class="row frame">
+        <button id="play">▶ 回放</button><input type="range" min="0" max="12" value="12" id="frame" aria-label="视频预测帧">
+        <output id="tick"></output><button id="end">看终点</button>
+      </div>
+      <div class="note" id="example"></div>
+    </section>
+    <section>
+      <div class="spread"><h2>旧世界还记得多少？</h2><small>末帧平均误差 · 像素</small></div>
+      <div id="score">
+        <div class="plain">只学新片段<strong id="a"></strong><small id="da"></small></div>
+        <div class="replay">边学边复习<strong id="b"></strong><small id="db"></small></div>
+      </div>
+      <svg viewBox="0 0 310 162" role="img" id="chart" aria-label="两组的旧世界考卷误差随更新次数变化"></svg>
+      <div class="row"><label for="time">训练进度</label><input id="time" type="range" min="0" step="1"><output id="step"></output></div>
+      <p id="status"></p>
+      <div id="movement">
+        <div><b>预测器权重变化</b><span><b id="plainShift" class="plain"></b> ／ <b id="replayShift" class="replay"></b></span></div>
+        <small>与初始权重的相对距离。数值越大，参数改动越多，不代表学得越好。</small>
+      </div>
+      <div id="detail" class="note"></div>
+    </section>
+  </div>
+  <section id="study">
+    <div class="spread"><h2>每个阶段，旧题新题一起考</h2><small id="unit"></small></div>
+    <table>
+      <thead><tr><th>本段环境</th><th class="plain"><span>只学</span> 本段前 → 后</th><th class="replay"><span>复习</span> 本段前 → 后</th><th class="plain"><span>只学</span> 旧题</th><th class="replay"><span>复习</span> 旧题</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="law"></p>
+    <p class="note" id="trade"></p>
+  </section>
+  <details>
+    <summary>从画面到权重，这 320 次更新究竟做了什么？</summary>
+    <p><b>① 在线学习。</b>每步来 32 段新视频。用冻结的第一课编码器把前 4 帧变成特征，预测器一口气猜后 12 帧。等未来画面出现，再算预测特征和实际特征的均方误差，用 Adam 改一次预测器权重。试卷上的像素误差不参与学习。</p>
+    <p><b>② 持续学习。</b>每 64 步换一个环境，预测网络和优化器都接着用。左边只练当下，右边每步还从 512 段独立生成的旧世界片段特征里抽 32 段复习，两项损失各占一半。两边更新次数相同，右边额外使用了存储和计算。</p>
+    <p><b>③ 遗忘。</b>先点「学习前」，再点「混合后 · 回去考试」。两次考卷完全相同，第二次还没开始重学旧世界。旧题误差大幅上升，才有明显遗忘的证据。点「重学旧世界后」看恢复速度，别把恢复后的成绩当成记忆。</p>
+    <p><b>④ 一个无法凭空回答的问题。</b>如果球还没撞墙，前 4 帧可能在弹性墙和耗能墙里完全一样，第一次反弹却不同。没有提示的预测器只能依靠近期经验。误差变大说明能力退步，无法证明旧知识从网络中彻底消失。</p>
+    <p id="mse"></p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names={old:'旧世界',force:'持续外力',drag:'空气阻力',wall:'碰墙耗能',mixed:'三种混合'}
+const keys=['plain','replay']
+const stages=[...document.querySelectorAll('#stages button')]
+const fmt=(n,k=2)=>n.toFixed(k)
+const signed=n=>(n>0?'+':'')+fmt(n)
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+let data,timer
+
+function draw(key,past,actual,forecast,base,t,margin){
+  const ctx=$(key).getContext('2d')
+  const c=ctx.canvas.width/(32+2*margin)
+  ctx.setTransform(c,0,0,c,c*margin,c*margin)
+  ctx.fillStyle='#233f48'
+  ctx.fillRect(-margin,-margin,32+2*margin,32+2*margin)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  for(let i=4;i<32;i+=4){
+    line([[i,0],[i,32]],'#20434b',.07)
+    line([[0,i],[32,i]],'#20434b',.07)
+  }
+  line([[0,0],[32,0],[32,32],[0,32],[0,0]],'#66848a',.13)
+  line(past,'#b4c7d0',.16)
+  past.forEach(p=>dot(p,.25,'#bacdd8'))
+  const start=past.at(-1)
+  line([start,...base],'#b9a6ff',.18,[.25,.45])
+  line([start,...forecast],'#ffbf56',.24,[.74,.42])
+  line([start,...actual.slice(0,t)],'#6ce9c7',.28)
+  for(const p of actual.slice(0,t)) dot(p,.21,'#6ce9c7')
+  dot(start,.51,'#183a43','#cde1e8')
+  if(t){
+    const i=t-1
+    dot(base[i],.75,'#b29aff29','#c6adff',.17)
+    dot(forecast[i],1.25,'#ffbf5623','#ffbf56',.22)
+    dot(forecast[i],.20,'#ffbf56')
+    dot(actual[i],1.6,'#65eac04a','#6ce9c7',.19)
+    dot(actual[i],.4,'#6ce9c7')
+  }
+}
+function renderFrame(){
+  const s=data.history[+$('time').value],w=$('exam').value,i=+$('sample').value,t=+$('frame').value
+  const xy=data.scenes[w].xy[i],past=xy.slice(0,4),actual=xy.slice(4)
+  const base=data.history[0].plain[w].paths[i]
+  const coords=[...base,...s.plain[w].paths[i],...s.replay[w].paths[i]].flat()
+  const margin=Math.max(.5,1.7-Math.min(...coords),Math.max(...coords)-30.3)
+  for(const k of keys){
+    const path=s[k][w].paths[i]
+    draw(k,past,actual,path,base,t,margin)
+    $(k+'Error').textContent=t?'偏差 '+fmt(dist(path[t-1],actual[t-1]))+' 像素':'刚看完 4 帧'
+  }
+  $('tick').textContent='+'+t+' / 12'
+  const avg=k=>fmt(s[k][w].error)
+  let text='这张'+names[w]+'考卷共 '+data.count+' 题。末帧平均误差，左边 '+avg('plain')+'，右边 '+avg('replay')+' 像素。'
+  if(w==='wall' && data.scenes[w].hits){
+    text+='只看预测期撞墙的 '+data.scenes[w].hits+' 题，两边为 '+fmt(s.plain[w].hitError)+' 和 '+fmt(s.replay[w].hitError)+'。'
+  }else{
+    text+='图中只画其中一题，紫色虚线保留学习前的答案。'
+  }
+  $('example').textContent=text
+}
+
+function plot(index){
+  const h=data.history
+  const limit=Math.ceil(Math.max(...h.flatMap(s=>keys.map(k=>s[k].old.error)))/2)*2
+  const x=s=>24+266*s.step/h.at(-1).step, y=v=>137-124*v/limit
+  let svg=''
+  for(let i=0;i<=4;i++){
+    const v=i*limit/4,b=y(v)
+    svg+='<path d="M24 '+b+'H290" stroke="#dce6e5"/><text x="18" y="'+(b+4)+'" text-anchor="end">'+v+'</text>'
+  }
+  for(const s of h.filter(s=>s.step%data.steps===0)){
+    svg+='<text x="'+x(s)+'" y="156" text-anchor="middle">'+s.step+'</text>'
+  }
+  svg+='<path d="M'+x(h[index])+' 7V137" stroke="#667c83" stroke-dasharray="3 3"/>'
+  keys.forEach((k,j)=>{
+    const color=['#bf5e25','#087b66'][j]
+    const points=h.map(s=>x(s)+','+y(s[k].old.error))
+    svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.3" points="'+points.join(' ')+'"/>'
+    h.forEach((s,i)=>{
+      svg+='<circle fill="'+color+'" stroke="white" cx="'+x(s)+'" cy="'+y(s[k].old.error)+'" r="'+(i===index?5:2.8)+'"/>'
+    })
+  })
+  $('chart').innerHTML='<g fill="#536a73" font-size="11">'+svg+'</g>'
+}
+function refresh(){
+  const i=+$('time').value,h=data.history,s=h[i],w=s.world
+  stages.forEach((b,j)=>b.setAttribute('aria-pressed',2*j===i))
+  Array.from($('rows').rows).forEach((r,j)=>r.classList.toggle('selected',j===Math.ceil(i/2)-1))
+  $('step').textContent=s.step+' 步'
+  const initial=h[0].plain.old.error
+  keys.forEach((k,j)=>{
+    const id=j?'b':'a',v=s[k].old.error
+    $(id).textContent=fmt(v)
+    $(k+'Shift').textContent=fmt(100*s.shift[k])+'%'
+    $('d'+id).textContent='较起点 '+signed(v-initial)
+  })
+  plot(i)
+  $('status').textContent='同一份 '+data.count+' 题的旧考卷，越低越好。初始误差 '+fmt(initial)+' 像素。横轴为权重更新次数。'
+  if(!i){
+    $('detail').textContent='现在两边都是第一课模型。先看旧世界的起点，再按顺序点上方的学习阶段。'
+    $('mse').textContent='尚未在线更新。'
+  }else{
+    const before=h[i-(i%2?1:2)]
+    let label='在'+names[w]+'学了 '+(s.step-before.step)+' 步。'
+    if(i===h.length-3) label='刚学完混合环境，先考旧题，还没重学。'
+    if(w==='old') label='已经回到旧世界，重学了 '+(s.step-before.step)+' 步。'
+    $('detail').textContent=label+'此时测「'+names[w]+'」，左边误差 '+fmt(s.plain[w].error)+'，右边 '+fmt(s.replay[w].error)+' 像素。'
+    const loss=data.losses[s.step-1]
+    $('mse').textContent='第 '+s.step+' 步更新前，同一批新视频上的特征均方误差，左边 '+fmt(loss.plain,5)+'，右边 '+fmt(loss.replay,5)+'。它与球心偏差的单位不同。'
+  }
+  renderFrame()
+}
+function selectStep(i){
+  pause()
+  $('time').value=i
+  $('frame').value=12
+  refresh()
+}
+function showTable(){
+  const h=data.history,m=h.at(-3)
+  $('rows').replaceChildren()
+  $('unit').textContent='每段 '+data.steps+' 步 · 点环境看该段考卷 · 单位为像素'
+  data.order.forEach((w,i)=>{
+    const prior=h[2*i],s=h[2*i+2],r=$('rows').insertRow()
+    const b=document.createElement('button')
+    b.textContent=(w==='old'?'重学':names[w])
+    b.onclick=()=>{$('exam').value=w;selectStep(2*i+2)}
+    r.insertCell().append(b)
+    for(const k of keys){
+      r.insertCell().innerHTML='<span>'+fmt(prior[k][w].error)+' → </span>'+fmt(s[k][w].error)
+    }
+    for(const k of keys) r.insertCell().textContent=fmt(s[k].old.error)
+  })
+  const {force,drag,restitution}=data.rules.mixed
+  $('law').textContent='只给你看的环境参数　每帧加速度 ('+force.map(v=>fmt(v,3)).join(', ')+') 像素/帧²，向右、向下为正。阻力每帧削减 '+fmt(drag*100,1)+'% 速度。碰墙后法向速度大小保留 '+fmt(restitution*100,1)+'%，法向动能损失 '+fmt(100*(1-restitution**2),1)+'%。'
+  $('trade').textContent='看混合阶段结束时的取舍。复习组相对只学新片段组，旧题误差变化 '+signed(m.replay.old.error-m.plain.old.error)+' 像素，混合题变化 '+signed(m.replay.mixed.error-m.plain.mixed.error)+' 像素。负数代表更准。'
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('play').onclick=()=>{
+  if(timer) return pause()
+  if(+$('frame').value===12) $('frame').value=0
+  renderFrame()
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('frame').value=+$('frame').value+1
+    renderFrame()
+    if(+$('frame').value===12) pause()
+  },260)
+}
+$('end').onclick=()=>{pause();$('frame').value=12;renderFrame()}
+$('frame').oninput=()=>{pause();renderFrame()}
+$('exam').onchange=$('sample').onchange=()=>{pause();renderFrame()}
+$('time').oninput=()=>{pause();refresh()}
+stages.forEach((btn,i)=>btn.onclick=()=>selectStep(2*i))
+function display(result,source){
+  data=result
+  $('source').textContent=source+' · 种子 '+data.seed
+  $('seed').value=data.seed
+  $('exam').replaceChildren(...Object.keys(names).map(w=>new Option(names[w],w)))
+  $('sample').replaceChildren(...data.scenes.old.xy.map((_,i)=>new Option('样本 '+(i+1),i)))
+  data.order.slice(0,3).forEach((w,i)=>stages[i+1].textContent=names[w]+'后')
+  $('time').max=data.history.length-1
+  showTable()
+  selectStep(data.history.length-3)
+  $('lab').hidden=false
+}
+function warn(text){
+  $('notice').hidden=false
+  $('notice').textContent=text
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  pause()
+  $('notice').hidden=true
+  const form=e.target
+  for(const el of form.elements) el.disabled=true
+  $('run').textContent='学习中…'
+  try{
+    const res=await fetch('/api/lesson10/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result,'本机训练')
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='在线学习'
+    for(const el of form.elements) el.disabled=false
+  }
+}
+async function init(){
+  const res=await fetch('/api/lesson10/demo')
+  if(!res.ok) throw new Error('第十课实录读取失败。')
+  display(await res.json(),'内置实录')
+}
+init().catch(err=>warn(err.message))
+</script>
+</body>
+</html>
