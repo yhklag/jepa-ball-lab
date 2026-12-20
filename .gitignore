@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.tmp
+output/
+.env
+.env.*
+runs/*
+!runs/demo.json
+!runs/demo.pt
+!runs/plain.json
+!runs/plain.pt
+!runs/lesson2.json
+!runs/lesson2.pt

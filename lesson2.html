@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二课 · 背景与干扰 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1140px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#train,button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#train{padding:10px 17px}
+#train.stop{background:#983a32;border-color:#983a32}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(390px,1fr);gap:18px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:5px;background:#eef3f2;border-radius:11px;padding:4px}
+.tabs button{background:transparent;border:none;flex:1;color:var(--sub);font-size:13px;padding:6px}
+.tabs button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #193f3625}
+.tabs button:hover{color:var(--green)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;min-width:0}
+figcaption{font-weight:600;font-size:13px;padding-bottom:7px}
+canvas{display:block;width:100%;border-radius:11px}
+canvas.raw{width:min(100%,180px);image-rendering:pixelated;border-radius:4px;background:#fff;margin:auto}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input,.track input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b,#step{color:var(--green)}
+#pairResult{display:block;font-size:15px;margin-bottom:3px}
+#step{font-size:20px;font-weight:700}
+.score{justify-content:space-between;gap:10px}
+.track{border-bottom:1px solid var(--line);padding-bottom:11px}
+.track button{font-size:12px;padding:5px 9px}
+table{border-collapse:collapse;width:100%;text-align:right}
+td,th{padding:8px 9px;border-bottom:1px solid #edf1f0}
+th{font-weight:500;color:var(--sub);font-size:12px}
+td:not(:first-child){font-weight:650}
+td:first-child,th:first-child{text-align:left}
+tr.focus{background:var(--pale);color:#006d59}
+tr.focus td{font-weight:700}
+details{margin:16px 0 25px;padding:14px 18px}
+summary{font-weight:650}
+details p{margin-top:10px}
+details b{color:var(--ink)}
+@media(max-width:970px){.layout{gap:10px;grid-template-columns:1.25fr 1fr}section{padding:13px}.pair{gap:8px}.legend{gap:8px}.frame{gap:5px}}
+@media(max-width:825px){.layout{grid-template-columns:1fr;gap:14px}main,nav>div{width:min(94%,650px)}header{padding:15px 0}.actions{width:100%;justify-content:space-between}.score{gap:12px}}
+@media(max-width:520px){.tabs button,figcaption{font-size:12px}.tabs button{padding:6px 2px}.brand,.brand strong{font-size:15px}.brand{gap:5px}nav a,.legend,.sub,small{font-size:11px}nav>div{min-height:50px}header p{font-size:13px}section{padding:11px;gap:10px}.legend i{width:7px;height:7px;margin-right:3px}td,th{padding:7px 3px}#train,#demo{padding:7px 9px;font-size:13px}.actions{gap:4px;flex-wrap:wrap}h2{font-size:15px}.note{padding:10px}figcaption small{display:none}#pairResult{font-size:14px}.frame output{width:65px;font-size:12px}.row.brand svg{width:29px}.pair{gap:6px}}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <a href="/">← 第一课 · 预测运动</a>
+</div></nav>
+<main>
+<header class="spread">
+  <div><h1>换了背景，预测会跟着变吗？</h1><p>第二课 · 用同一组模型做三次对照，检查它会利用哪些线索。</p></div>
+  <div class="row actions"><span id="source" class="sub" role="status">正在读取实验…</span><button id="demo" hidden>内置实录</button><button id="train" disabled>从零训练两组</button></div>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div class="layout">
+<section>
+  <div class="spread"><h2>两段视频，只改一处</h2><select id="scene" aria-label="选择例题"></select></div>
+  <div class="tabs" id="changes" role="group" aria-label="改变条件">
+    <button value="swap" aria-pressed="true">只换背景</button>
+    <button value="clean" aria-pressed="false">移走干扰球</button>
+    <button value="reverse" aria-pressed="false">反转来向</button>
+  </div>
+  <div class="pair">
+    <figure><figcaption class="spread">A · 原始场景 <small id="errorA"></small></figcaption><canvas id="arenaA" width="640" height="640" aria-label="原始轨迹"></canvas></figure>
+    <figure><figcaption class="spread"><span id="changeTitle">B · 只换背景</span><small id="errorB"></small></figcaption><canvas id="arenaB" width="640" height="640" aria-label="对照轨迹"></canvas></figure>
+  </div>
+  <div class="legend"><span><i style="--color:#94a8b8"></i>观察 4 帧</span><span><i style="--color:#0fa486"></i>真实轨迹</span><span><i style="--color:#f1a839"></i>模型预测</span><span><i style="--color:#ae90df"></i>干扰球</span></div>
+  <div class="frame row"><button id="play">▶ 播放</button><input type="range" id="frame" aria-label="视频时间" min="0" max="15" value="15"><output id="time"></output></div>
+  <div class="note"><b id="pairResult"></b><span id="tip"></span></div>
+  <div class="pair"><canvas id="rawA" class="raw" width="140" height="32" aria-label="A 观察帧灰度图"></canvas><canvas id="rawB" class="raw" width="140" height="32" aria-label="B 观察帧灰度图"></canvas></div>
+  <small style="text-align:center">小图还原模型看到的 4 帧灰度图。上方大图增亮了背景，颜色和轨迹仅供讲解。</small>
+</section>
+<section class="score">
+  <div class="spread"><h2>选择模型看回放</h2><span class="sub" id="runinfo"></span></div>
+  <div class="tabs" id="models" role="group" aria-label="训练时的背景"><button value="fixed" aria-pressed="true">片内固定背景</button><button value="shuffle" aria-pressed="false">逐帧换背景</button></div>
+  <p id="explain"></p>
+  <div class="spread"><b>训练进度</b><div><output id="step">0</output><small id="total"></small></div></div>
+  <div class="track row"><button id="first">训练前</button><input type="range" aria-label="训练检查点" id="progress" min="0" max="0" value="0"><button id="last">最后一步</button></div>
+  <div class="spread"><h2>整份考卷</h2><small>距离单位为像素 · 越小越好</small></div>
+  <table><thead><tr><th>测试指标</th><th>片内固定</th><th>逐帧更换</th></tr></thead><tbody id="scores"></tbody></table>
+  <small id="scale"></small>
+  <div class="note"><b id="takeaway"></b><p id="reason"></p></div>
+</section>
+</div>
+<details><summary>拆开看训练与评分 · 为什么需要三种对照？</summary>
+<p><b>先控制训练条件。</b> 两组从相同权重开始，每批各看 64 段视频，目标球、两颗独立运动的暗球和首帧背景都相同。固定组每段抽一次背景，逐帧组每帧重抽。两组都预测未来 12 帧的 8 维特征，用同样的防坍塌约束。一直不变的背景很容易预测，所以模型可能分出一部分能力去记录它。</p>
+<p><b>只换背景，或只拿掉两颗暗球。</b> 两组模型考试时都看没训练过的静态背景。每个模型在每个检查点，用独立的 768 张标注图拟合一次线性探针，随后锁定。误差是预测与真值的距离，漂移是 A 和 B 两次预测之间的距离。先逐帧算距离，再对 256 段 × 12 帧取平均。两边平均误差相近，也可能每题都挪了很远。</p>
+<p><b>将来向反转。</b> 另取 256 对视频，最后一张观察图完全相同，前面三帧的亮球从相反方向接近。沿真实运动方向把场地分成前后两半，预测第 +3 帧相对观察终点的位移与真实位移点积大于零才算方向正确。两段方向都对才得 1 分，越高越好。第 +3 帧前不会撞墙。只看末帧的确定性模型两次输出相同，无法同时答对。</p>
+<p><b>结果的边界。</b> 八道例题独立于考卷，不能替代整组统计。暗球更暗且不与亮球碰撞。测到漂移说明预测受背景影响，无法仅凭这一点断定模型背下了某张图。方向题也允许用很简单的位移线索答对，不能证明掌握了通用物理定律。</p>
+</details>
+</main>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id)
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const labels={swap:'只换背景',clean:'移走干扰球',reverse:'反转来向'}
+let mode='fixed', change='swap', run, demo, latest, timer, training=false, polling
+
+// 用与 physics.render 相同的像素中心、过渡带和逐像素最大值还原灰度输入。
+function thumbnails(canvas,path,tiles,noise){
+  const c=canvas.getContext('2d')
+  c.clearRect(0,0,140,32)
+  for(let t=0;t<4;t++){
+    const image=c.createImageData(32,32)
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+      const ball=xy=>Math.min(1,Math.max(0,2.1-dist(xy,[x+.5,y+.5])))
+      let value=Math.max(tiles[y>>3][x>>3],ball(path[t]))
+      for(const d of noise)value=Math.max(value,ball(d[t])*run.dimBall)
+      const k=4*(y*32+x)
+      image.data[k]=image.data[k+1]=image.data[k+2]=Math.round(255*value)
+      image.data[k+3]=255
+    }
+    c.putImageData(image,36*t,0)
+  }
+}
+
+function draw(side,key,scene,predicted,frame){
+  const c=$('arena'+side).getContext('2d')
+  const path=key==='reverse'?scene.reverse:scene.xy
+  const tiles=key==='swap'?scene.b:scene.a, noise=key==='clean'?[]:scene.noise
+  const mint='#70f4cf', gold='#ffc16a'
+  c.setTransform(20,0,0,20,0,0)
+  c.fillStyle='#0c202b'; c.fillRect(0,0,32,32)
+  tiles.forEach((row,y)=>row.forEach((v,x)=>{
+    c.fillStyle='rgba(86,161,170,'+(.03+.39*v/run.bg)+')'
+    c.fillRect(8*x,8*y,8,8)
+  }))
+  for(let x=1;x<32;x+=2)for(let y=1;y<32;y+=2){
+    c.fillStyle='#bbdfef38'; c.fillRect(x-.06,y-.06,.12,.12)
+  }
+  function line(points,color,width=.23,dash=[]){
+    c.beginPath();c.lineCap='round';c.lineJoin='round'
+    points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+    c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])
+  }
+  function dot([x,y],r,color,fill=true){
+    c.beginPath();c.arc(x,y,r,0,2*Math.PI)
+    if(fill){c.fillStyle=color;c.fill()}
+    else{c.strokeStyle=color;c.lineWidth=.26;c.stroke()}
+  }
+  for(const d of noise){
+    line(d.slice(Math.max(frame-3,0),frame+1),'#ceb4fc78',.17)
+    dot(d[frame],1.6,'#aa8ddb99')
+    dot(d[frame],1.6,'#d2baff99',false)
+  }
+  const observed=path.slice(0,Math.min(4,frame+1))
+  line(observed,'#c4dde4',.18)
+  observed.forEach((point,i)=>dot(point,.48,'rgba(233,246,255,'+(.35+i*.18)+')'))
+  if(frame>3){
+    line(path.slice(3,frame+1),mint,.27)
+    line([path[3],...predicted.slice(0,frame-3)],gold,.24,[.56,.55])
+    predicted.slice(0,frame-3).forEach(point=>dot(point,.18,gold))
+  }
+  dot(path[frame],1.6,frame<4?'#e6f4fb':mint)
+  dot([path[frame][0]-.46,path[frame][1]-.46],.46,'#ffffff99')
+  if(frame>3){
+    const guess=predicted[frame-4]
+    dot(guess,1.64,gold,false);dot(guess,.32,gold)
+    $('error'+side).textContent='误差 '+dist(guess,path[frame]).toFixed(2)+' px'
+  }else $('error'+side).textContent='观察中'
+  thumbnails($('raw'+side),path,tiles,noise)
+}
+
+function showFrame(){
+  if(!run)return
+  const i=+$('scene').value, frame=+$('frame').value, scene=run.scenes[i]
+  const paths=run.history[+$('progress').value][mode].paths
+  const a=paths.base[i], b=paths[change][i]
+  draw('A','base',scene,a,frame);draw('B',change,scene,b,frame)
+  $('time').textContent=frame<4?'观察 '+(frame+1)+'/4':'未来 +'+(frame-3)+' 帧'
+  $('changeTitle').textContent='B · '+labels[change]
+  if(change==='reverse'){
+    const end=scene.xy[3]
+    const ok=(p,t)=>(p[2][0]-end[0])*(t[6][0]-end[0])+(p[2][1]-end[1])*(t[6][1]-end[1])>0
+    const count=Number(ok(a,scene.xy))+Number(ok(b,scene.reverse))
+    $('pairResult').textContent='本对第 +3 帧 · '+(count===2?'两个方向都答对了':'答对 '+count+' 个方向，未得分')
+    $('tip').textContent='看下方两组小图，第 4 张完全一样。往前看，亮球从相反方向来到同一点。大图保留了球影。'
+  }else{
+    const drift=a.reduce((sum,x,j)=>sum+dist(x,b[j]),0)/a.length
+    $('pairResult').textContent='本题 · 两次预测平均相差 '+drift.toFixed(2)+' 像素'
+    $('tip').textContent=change==='swap'?'绿色路线完全相同。比较两条金色虚线，再切换训练方式，看同一道题的预测如何变化。':'背景和亮球轨迹都保持不变。两颗暗球不会撞偏亮球，移走它们后，金色预测应尽量不变。'
+  }
+}
+
+function update(){
+  if(!run)return
+  const s=run.history[+$('progress').value], n=run.count
+  $('step').textContent=s.step.toLocaleString()
+  $('total').textContent=' / '+run.steps.toLocaleString()+' 步'
+  $('runinfo').textContent='种子 '+run.seed+' · 每批 '+run.batch+' 段'
+  $('explain').textContent=mode==='fixed'?'每段视频随机抽一次背景，连续 16 帧不变。记住色块就能预测下一帧的背景。':'每帧重新抽一张背景。上一帧的色块很难帮它预测下一帧，亮球的运动仍有连续性。'
+  const rows=[['error','原始位置误差'],['swapped','换背景后误差'],['clean','移走干扰后误差'],['drift','换背景漂移'],['distract','移走干扰后漂移'],['direction','反向双题通过率 ↑']]
+  const focus={swap:'drift',clean:'distract',reverse:'direction'}[change]
+  $('scores').replaceChildren()
+  for(const [key,label] of rows){
+    const tr=$('scores').insertRow()
+    if(key===focus)tr.className='focus'
+    tr.insertCell().textContent=label
+    for(const model of ['fixed','shuffle']){
+      const v=s[model][key]
+      const cell=tr.insertCell()
+      cell.textContent=key==='direction'?(100*v/n).toFixed(1)+'%':v.toFixed(2)
+      if(key==='direction')cell.title=v+' / '+n+' 对'
+    }
+  }
+  $('scale').textContent='位置与漂移取 '+n+' 段 × 12 帧均值。一直猜末帧位置，误差为 '+run.still.toFixed(2)+' 像素。另有 '+n+' 对反向题。'
+  $('takeaway').textContent='当前模型答对 '+s[mode].direction+' / '+n+' 对反向题'
+  $('reason').textContent=s.step===0?'此时几乎没有漂移，但位置误差很大。一个总猜同一处的模型也能做到零漂移。':
+    change==='reverse'?'两次都猜对才计分。只看末帧会给出同一个方向，整对得零分。通过这道题说明用到了前面的画面。':
+    '先看漂移，再看误差和方向。点「训练前」就能看到，预测很稳定也可能是因为它一直猜在同一处。'
+  showFrame()
+}
+
+function pause(){
+  clearInterval(timer);timer=null;$('play').textContent='▶ 播放'
+}
+$('play').onclick=()=>{
+  if(timer)return pause()
+  if(+$('frame').value===15)$('frame').value=0
+  showFrame()
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('frame').stepUp();showFrame()
+    if(+$('frame').value===15)pause()
+  },330)
+}
+$('frame').oninput=()=>{pause();showFrame()}
+$('scene').onchange=showFrame
+$('progress').oninput=update
+$('first').onclick=()=>{$('progress').value=0;update()}
+$('last').onclick=()=>{$('progress').value=$('progress').max;update()}
+for(const id of ['models','changes']){
+  for(const button of $(id).children)button.onclick=()=>{
+    for(const tab of $(id).children)tab.setAttribute('aria-pressed',String(button===tab))
+    if(id==='models')mode=button.value
+    else{
+      change=button.value
+      pause();$('frame').value=change==='reverse'?6:15
+    }
+    update()
+  }
+}
+
+function warn(msg=''){
+  $('notice').hidden=!msg;$('notice').textContent=msg
+}
+async function request(url,body){
+  const res=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  const data=await res.json()
+  if(!res.ok)throw Error(data.error||'本地请求失败')
+  return data
+}
+function inspect(data){
+  if(!data?.history?.length)return
+  run=data
+  if(!$('scene').length){
+    run.scenes.forEach((_,i)=>$('scene').add(new Option('例题 '+(i+1)+' / '+run.scenes.length,i)))
+    $('scene').value=4
+  }
+  $('progress').max=run.history.length-1;$('progress').value=$('progress').max
+  $('source').textContent=(training?'训练中':run.demo?'内置实录':'最近训练')+' · '+run.seconds.toFixed(1)+' 秒'
+  $('demo').hidden=training||!latest||!demo
+  $('demo').textContent=run.demo?'最近训练':'内置实录'
+  update()
+}
+async function refresh(){
+  clearTimeout(polling)
+  try{
+    const state=await request('/api/lesson2')
+    training=state.status==='training'
+    if(state.error)warn(state.error)
+    if(state.run&&!state.run.demo)latest=state.run
+    $('train').textContent=training?'停止训练':'从零训练两组'
+    $('train').classList.toggle('stop',training)
+    $('demo').hidden=true
+    if(training&&!state.run)$('source').textContent='正在初始化两组模型…'
+    else inspect(state.run||latest||demo)
+    if(training)polling=setTimeout(refresh,650)
+  }catch(e){warn('未能读取实验，请检查本机服务并刷新。'+e.message)}
+  finally{$('train').disabled=false}
+}
+$('demo').onclick=()=>inspect(run.demo?latest:demo)
+$('train').onclick=async()=>{
+  const button=$('train')
+  button.disabled=true;warn();pause();clearTimeout(polling)
+  try{
+    if(training)await request('/api/stop',{})
+    else await request('/api/train',{mode:'background'})
+  }catch(e){warn(e.message)}
+  await refresh()
+}
+async function init(){
+  try{demo=await request('/api/lesson2/demo');inspect(demo)}
+  catch(e){warn('未找到完整实录，可在安装依赖后从零训练。')}
+  await refresh()
+}
+init()
+</script>
+</body>
+</html>

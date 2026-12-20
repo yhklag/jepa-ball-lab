@@ -1,0 +1,234 @@
+"""小球实验室。只监听本机，训练线程和浏览器共享只读的进度快照。"""
+
+import argparse
+import errno
+import json
+import os
+import threading
+import traceback
+import webbrowser
+from http.client import HTTPConnection, HTTPException
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+HOST = "127.0.0.1"
+RESULTS = {1: "latest.json", 2: "lesson2-latest.json"}
+DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json", "/api/lesson2/demo": "lesson2.json"}
+LESSON2 = ("/lesson2", "/lesson2.html")
+
+
+def load_run(name):
+    path = ROOT / "runs" / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+
+
+class Lab(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
+
+    def __init__(self, port):
+        super().__init__((HOST, port), Handler)
+        self.address = f"{HOST}:{self.server_port}"
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.closing = False
+        self.active = None
+        self.states = {}
+        for lesson, name in RESULTS.items():
+            state = self.states[lesson] = dict(status="idle", error="", run=None)
+            try:
+                state["run"] = load_run(name)
+            except (OSError, ValueError):
+                state["error"] = "上次实验记录无法读取，可以重新训练。"
+            if lesson == 2 and state["run"] is None:
+                try:
+                    state["run"] = load_run("lesson2.json")
+                except (OSError, ValueError):
+                    state["error"] = "无法读取第二课演示数据。"
+
+    def publish(self, lesson, run):
+        # 训练循环会继续修改原字典。磁盘和网页均使用这一次的独立快照。
+        data = encode(run)
+        path = ROOT / "runs" / RESULTS[lesson]
+        path.parent.mkdir(exist_ok=True)
+        temp = path.with_suffix(".json.tmp")
+        temp.write_bytes(data)
+        temp.replace(path)
+        snapshot = json.loads(data)
+        with self.lock:
+            self.states[lesson]["run"] = snapshot
+
+    def start_training(self, mode):
+        with self.lock:
+            if self.closing or self.active is not None:
+                return False
+            lesson = self.active = 2 if mode == "background" else 1
+            self.stop.clear()
+            self.states[lesson] = dict(status="training", error="", run=None)
+            threading.Thread(target=self.worker, args=(lesson, mode), daemon=False).start()
+            return True
+
+    def worker(self, lesson, mode):
+        def publish(run):
+            self.publish(lesson, run)
+
+        error = ""
+        try:
+            if lesson == 2:
+                from lesson2 import train
+
+                if not self.stop.is_set():
+                    train(publish, self.stop.is_set)
+            else:
+                from experiment import train
+
+                if not self.stop.is_set():
+                    train(mode, publish, self.stop.is_set)
+        except Exception as exc:
+            traceback.print_exc()
+            error = f"{type(exc).__name__} · {exc}"
+        with self.lock:
+            status = "stopped" if self.stop.is_set() else "done"
+            self.states[lesson].update(status="error" if error else status, error=error)
+            self.active = None
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 10
+
+    def log_message(self, *args):
+        pass  # 进度轮询不刷屏，训练异常由 worker 打印。
+
+    def reply(self, obj, status=200):
+        html = isinstance(obj, bytes)
+        data = obj if html else encode(obj)
+        self.send_response(status)
+        self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-JEPA-Ball-Lab", "1")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def local_request(self):
+        address = self.server.address
+        if (self.headers.get("Host") != address
+                or self.headers.get("Origin") not in (None, "http://" + address)
+                or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+            self.reply({"error": "只接受本机实验页的请求。"}, 403)
+            return False
+        return True
+
+    def do_GET(self):
+        if not self.local_request():
+            return
+        route = self.path.partition("?")[0]
+        lab = self.server
+        if route in ("/api/state", "/api/lesson2"):
+            with lab.lock:
+                state = lab.states[2 if route == "/api/lesson2" else 1].copy()
+            self.reply(state)
+        elif route in DEMOS:
+            try:
+                demo = load_run(DEMOS[route])
+            except (OSError, ValueError):
+                return self.reply({"error": "无法读取演示数据。"}, 500)
+            self.reply(demo)
+        elif route in ("/", "/index.html"):
+            self.reply((ROOT / "index.html").read_bytes())
+        elif route in LESSON2:
+            self.reply((ROOT / "lesson2.html").read_bytes())
+        else:
+            self.reply({"error": "路径不存在。"}, 404)
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        if not self.local_request():
+            return
+        route = self.path.partition("?")[0]
+        lab = self.server
+        if route == "/api/train":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 512 or self.headers.get_content_type() != "application/json":
+                    raise ValueError
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body, dict) or body.get("mode") not in ("normal", "plain", "background"):
+                    raise ValueError
+            except ValueError:
+                return self.reply({"error": "请选择有效的训练方式。"}, 400)
+            if not lab.start_training(body["mode"]):
+                return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
+        elif route in ("/api/stop", "/api/quit"):
+            # 防止一个页面的旧按钮误停另一课刚开始的训练。
+            source = urlsplit(self.headers.get("Referer", "")).path
+            lesson = 2 if source in LESSON2 else 1
+            with lab.lock:
+                if source and lab.active not in (None, lesson):
+                    return self.reply({"error": "另一课正在训练，请先在对应页面停止训练。"}, 409)
+                if route == "/api/quit":
+                    lab.closing = True
+                lab.stop.set()
+            if route == "/api/quit":
+                self.reply({"ok": True})
+                lab.shutdown()
+                return
+        else:
+            return self.reply({"error": "路径不存在。"}, 404)
+        self.reply({"ok": True})
+
+
+def already_running(port):
+    conn = HTTPConnection(HOST, port, timeout=0.6)
+    try:
+        conn.request("HEAD", "/")
+        return conn.getresponse().getheader("X-JEPA-Ball-Lab") == "1"
+    except (OSError, HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=17936)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("端口应在 0 到 65535 之间")
+
+    for port in [*range(args.port, min(args.port + 16, 65536)), 0]:
+        try:
+            lab = Lab(port)
+        except OSError as exc:
+            if exc.errno not in (errno.EADDRINUSE, errno.EACCES) or not port:
+                raise
+            if not already_running(port):
+                continue
+            lab = None
+        url = f"http://{HOST}:{lab.server_port if lab else port}/"
+        print(f"JEPA 小球实验室  {url}", flush=True)
+        if not args.no_browser:
+            webbrowser.open_new_tab(url)
+        if lab is None:
+            return
+        print("保留此窗口即可继续使用。按 Ctrl+C 停止实验室。", flush=True)
+        with lab:
+            try:
+                lab.serve_forever(poll_interval=0.2)
+            except KeyboardInterrupt:
+                lab.stop.set()
+        return
+
+
+if __name__ == "__main__":
+    main()
