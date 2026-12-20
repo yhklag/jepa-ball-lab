@@ -20,13 +20,13 @@ DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json",
          "/api/lesson4/demo": "lesson4.json", "/api/lesson5/demo": "lesson5.json",
          "/api/lesson6/demo": "lesson6.json", "/api/lesson7/demo": "lesson7.json",
-         "/api/lesson8/demo": "lesson8.json"}
+         "/api/lesson8/demo": "lesson8.json", "/api/lesson9/demo": "lesson9.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson4": 4, "/lesson4.html": 4, "/lesson5": 5, "/lesson5.html": 5,
          "/lesson6": 6, "/lesson6.html": 6, "/lesson7": 7, "/lesson7.html": 7,
-         "/lesson8": 8, "/lesson8.html": 8}
+         "/lesson8": 8, "/lesson8.html": 8, "/lesson9": 9, "/lesson9.html": 9}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -71,6 +71,22 @@ def ood_fields(pairs):
             or type(onset) is not int or onset not in (0, 4, 8)
             or type(gravity) not in (int, float) or not 0 <= gravity <= 0.3
             or (speed is not None and (type(speed) not in (int, float) or not 0.35 <= speed <= 2.8))):
+        raise ValueError
+    return fields
+
+
+def adaptation_fields(pairs):
+    fields = dict(pairs)
+    if len(pairs) != 4 or fields.keys() != {"scene", "goal", "gravity", "onset"}:
+        raise ValueError
+    scene, onset = fields["scene"], fields["onset"]
+    goal, gravity = fields["goal"], fields["gravity"]
+    if (type(scene) is not int or not 1 <= scene <= 512
+            or type(onset) is not int or onset not in (4, 5, 6, 8)
+            or type(gravity) not in (int, float) or not 0 <= gravity <= 0.3):
+        raise ValueError
+    if goal is not None and (not isinstance(goal, list) or len(goal) != 2
+                             or not all(type(v) in (int, float) and 3 <= v <= 29 for v in goal)):
         raise ValueError
     return fields
 
@@ -236,17 +252,22 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self.reply({"error": "请选择有效的开场和动作。"}, 400)
             return self.reply(result)
-        if route in ("/api/lesson6/run", "/api/lesson7/run", "/api/lesson8/run"):
+        if route in ("/api/lesson6/run", "/api/lesson7/run", "/api/lesson8/run", "/api/lesson9/run"):
+            adapt = route == "/api/lesson9/run"
             ood = route == "/api/lesson8/run"
             with_risk = route == "/api/lesson7/run"
             try:
-                if ood:
+                if adapt:
+                    body = self.read_json(object_pairs_hook=adaptation_fields)
+                elif ood:
                     body = self.read_json(object_pairs_hook=ood_fields)
                 else:
                     body = self.read_json(object_pairs_hook=lambda pairs: mpc_fields(pairs, with_risk))
                 if not isinstance(body, dict):
                     raise ValueError
             except ValueError:
+                if adapt:
+                    return self.reply({"error": "请选择有效的题号、目标、重力和生效时刻。"}, 400)
                 if ood:
                     return self.reply({"error": "请选择有效的题号、速度、重力和生效时刻。"}, 400)
                 if with_risk:
@@ -255,7 +276,9 @@ class Handler(BaseHTTPRequestHandler):
             if not lab.mpc_lock.acquire(blocking=False):
                 return self.reply({"error": "正在模拟，请稍后重试。"}, 409)
             try:
-                if ood:
+                if adapt:
+                    from lesson9 import run_scene
+                elif ood:
                     from lesson8 import run_scene
                 elif with_risk:
                     from lesson7 import run_scene
