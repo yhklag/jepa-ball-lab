@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第八课 · 分布外检测 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+.tools,form{flex-wrap:wrap;gap:7px}
+.tools button{padding:6px 11px;font-size:13px}
+.tools button:last-child{margin-left:auto}
+.tools{margin-bottom:13px}
+form{padding:12px 16px;margin-bottom:14px;background:#e1efeb;border-radius:13px}
+form label{font-size:13px}
+form:not([hidden]){display:flex;align-items:center;justify-content:space-between}
+input[type=number]{width:66px;padding:5px}
+.layout,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,2.28fr) minmax(333px,1fr)}
+.fields{grid-template-columns:1fr 1fr;gap:13px}
+.fields>div{min-width:0}
+.fields .spread{margin-bottom:8px;flex-wrap:wrap;gap:2px}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px}
+.result{font-weight:700;font-size:13px;color:var(--sub)}
+.hit{color:var(--green)}
+.miss{color:#ac452a}
+.frame{padding-top:6px;border-top:1px solid var(--line)}
+.frame button{font-size:13px;white-space:nowrap}
+output{font-weight:700;color:var(--green)}
+
+#summary{min-height:72px}
+#summary b{font-weight:700}
+#jump{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+#jump button{font-size:12px;padding:4px 11px}
+#signals{gap:13px}
+#signals .spread,#study .spread{flex-wrap:wrap;gap:5px}
+#signals>div+div{padding-top:10px;border-top:1px solid var(--line)}
+#signals h2,.meter b{font-size:16px}
+.meter small{display:block}
+.meter .track{margin:7px 0;position:relative;height:7px;background:#e0eae8;border-radius:4px}
+.track:after{content:"";position:absolute;width:2px;left:66.67%;height:13px;top:-3px;background:var(--ink)}
+.track div{height:100%;border-radius:4px;background:var(--green)}
+.track div.hot{background:#dc643a}
+#chart{background:#f2f7f6;margin:8px 0 4px}
+#message{margin-top:auto}
+#zoom{display:flex;align-items:center;gap:12px}
+#cloud{width:77px;flex:none;border-radius:9px}
+#zoom small{display:block}
+#study{margin-top:16px}
+#tablewrap{overflow:auto}
+table{border-collapse:collapse;text-align:center;width:100%}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.current{background:var(--pale);font-weight:700;color:var(--green)}
+td small{display:block;font-size:11px}
+tr.current small{font-weight:400}
+#study .note{line-height:1.8}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.tools button:last-child{margin-left:0}#chart{max-width:410px}main,nav>div{width:min(94%,760px)}}
+@media(max-width:630px){
+  body{font-size:13px}nav>div{padding:8px 0;flex-wrap:wrap}nav .row{gap:10px;font-size:12px}.brand svg{width:29px;height:29px}
+  header{padding:15px 0 10px}section{padding:10px;gap:9px}.layout,.fields{gap:8px}.tools button{font-size:12px;padding:6px 8px}
+  .fields .spread{display:block}h2{font-size:15px}.result,.legend,.frame button{font-size:11px}.legend,.frame{gap:6px}
+  .frame button,#play{padding:6px;min-width:0}.frame output{font-size:12px;width:56px}
+  td small{display:block;margin:0}th,td{font-size:12px;padding:7px 3px}th,td{font-size:11px;padding:6px 2px}td small{font-size:10px}#jump button{padding:4px 7px} #signals h2,.meter b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>五个模型都同意，也会一起猜错吗？</h1>
+  <p>第八课 · 分布外检测（OOD）　同时看两个世界。只在开场预测一次，观察陌生规律何时露出迹象。</p></div>
+  <span class="sub" id="source" role="status">读取实录…</span>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="presets">
+    <button data-mode="delayed">中途出现重力</button><button data-mode="gravity">开场出现重力</button>
+    <button data-mode="late">末段出现重力</button><button data-mode="fast">超高速</button>
+    <button data-mode="near">略微加速</button><button data-mode="normal">常规对照</button>
+    <button id="custom" aria-expanded="false" aria-controls="settings">自定义实验 ↓</button>
+  </div>
+  <form id="settings" hidden>
+    <label>题号 <input type="number" id="scene" min="1" max="512" required></label>
+    <label>初速 <input type="number" id="speed" min="0.35" max="2.8" step="any" placeholder="原速"></label>
+    <label>重力 <input type="number" id="gravity" min="0" max="0.3" step="any" required></label>
+    <label>开始时刻 <select id="onset"><option value="0">开场后</option><option value="4">+4 后</option><option value="8">+8 后</option></select></label>
+    <button class="primary" id="run">重新运行</button>
+    <small>题号 1–512，初速留空用该题原速（可填 0.35–2.8 像素/帧）。重力是每帧增加的向下速度（0–0.30）。</small>
+  </form>
+  <div class="layout">
+    <section>
+      <div class="fields">
+        <div><div class="spread"><h2>熟悉的世界</h2><span class="result" id="left"></span></div>
+          <canvas width="768" height="768" id="normal" aria-label="同一题的原始环境轨迹与预测"></canvas></div>
+        <div><div class="spread"><h2 id="world">实验环境</h2><span class="result" id="right"></span></div>
+          <canvas width="768" height="768" id="test" aria-label="实验环境轨迹与五个模型的预测"></canvas></div>
+      </div>
+      <div class="legend"><span><i style="--color:#28b895"></i>实际轨迹</span><span><i style="--color:#f2af36"></i>平均预测</span>
+        <span><i style="--color:#688cec"></i>五个预测落点</span><span><i style="--color:#f57b65"></i>向下加速</span></div>
+      <div class="row frame"><button class="primary" id="play">播放</button><input id="time" type="range" min="0" max="12" value="12" aria-label="当前帧"><output id="frame"></output><button id="end">看终点</button></div>
+      <div id="jump"><button data-t="0">看开场</button><button data-t="4">+4 帧</button><button data-t="8">+8 帧</button><button id="alarm">首次报警</button></div>
+      <div class="note" id="summary" aria-live="polite"></div>
+    </section>
+    <section id="signals">
+      <div class="spread"><h2>右侧环境的检测信号</h2>
+        <label class="sub">门槛 <select id="level" aria-label="校准分位数"><option>90%</option><option selected>95%</option><option>99%</option></select></label>
+      </div>
+      <div class="meter" id="novelty"></div>
+      <div class="meter" id="spread"></div>
+      <div id="zoom"><canvas id="cloud" width="210" height="210" aria-label="五个预测器的终点相对平均预测的放大图"></canvas>
+        <div><b>五个落点放大看</b><small id="diameter"></small><small>点越挤，分歧越小。重合时会遮住。</small></div>
+      </div>
+      <div><div class="spread"><b>③ 新画面符合预测吗？</b><b id="status"></b></div>
+        <canvas id="chart" width="640" height="236" aria-label="已观察画面的特征偏差，虚线为报警阈值"></canvas>
+        <small id="residual"></small>
+      </div>
+      <p class="note" id="message"></p>
+    </section>
+  </div>
+  <section id="study">
+    <div class="spread"><h2>陌生、报警和猜错，是三件事</h2><small>每行相同的 512 道题 · 调门槛可比较误报和漏报</small></div>
+    <p>参考库用 4,096 个常规开场，门槛由另外 1,024 道常规题确定。每项信号各有自己的门槛，任意一项超过就报警。下表显示报警或猜错的题数。</p>
+    <div id="tablewrap">
+      <table><thead><tr><th>环境</th><th>① 开场<br>陌生</th><th>② 成员<br>分歧大</th><th>③ 偏差<br>截至 +8</th><th>任一报警<br>截至 +12</th><th>均值<br>大错</th><th>低分歧<br>且全错</th></tr></thead>
+      <tbody id="results"></tbody></table>
+    </div>
+    <div id="explain" class="note"></div>
+    <p class="sub" id="criterion"></p>
+    <p class="sub">① 四帧编码与参考库第 5 个近邻的标准化距离。② 五个终点相对均值的均方根距离，单位为像素。③ 新图像编码和开场预测特征的距离，以每道校准题 12 帧的最大值定门槛。三者的数值不能直接比较。</p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const presets=[...document.querySelectorAll('[data-mode]')]
+const fmt=(n,k=2)=>n.toFixed(k)
+const pct=(n,total)=>fmt(100*n/total,1)+'%'
+const signed=t=>t?'+'+t:'0'
+const names={normal:'常规',near:'初速 1.2',fast:'初速 2.8',gravity:'开场重力',delayed:'+4 后重力',late:'+8 后重力'}
+const level=()=>parseInt($('level').value)
+let data, trial, normal, timer, mode, busy=false
+function draw(key,r,t,margin){
+  const ctx=$(key).getContext('2d'),path=[r.past.at(-1),...r.actual]
+  const c=ctx.canvas.width/(32+2*margin)
+  ctx.setTransform(c,0,0,c,c*margin,c*margin)
+  ctx.fillStyle='#233f48'
+  ctx.fillRect(-margin,-margin,32+2*margin,32+2*margin)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  for(let i=4;i<32;i+=4){
+    line([[i,0],[i,32]],'#20434b',.07)
+    line([[0,i],[32,i]],'#20434b',.07)
+  }
+  line([[0,0],[32,0],[32,32],[0,32],[0,0]],'#66848a',.13)
+  line(r.past,'#92afba',.15)
+  r.past.forEach(p=>dot(p,.22,'#96b2b9'))
+  line(path.slice(0,t+1),'#6ce9c7',.27)
+  for(let i=0;i<=t;i++) dot(path[i],.22,'#7de8ce')
+  dot(path[0],.58,'#12353c','#d6faf5')
+
+  for(const member of r.paths){
+    line([path[0],...member],'#91baff55',.09)
+    dot(member.at(-1),.32,'#8ab9fa','#345e9a',.06)
+  }
+  line([path[0],...r.forecast],'#ffbf52',.21,[.52,.4])
+  dot(r.forecast.at(-1),.36,'#ffbf52','#65411e')
+  const [x,y]=path[t], shade=ctx.createRadialGradient(x-.5,y-.6,0,x,y,1.65)
+  shade.addColorStop(0,'#eafff9');shade.addColorStop(.45,'#74edcc');shade.addColorStop(1,'#20aa90')
+  dot(path[t],1.6,shade,'#b1f8e5',.08)
+  if(r.gravity && t>r.onset){
+    for(const x of [3,6,9]){
+      const y=3+9*r.gravity
+      line([[x,2],[x,y]],'#f99173',.24)
+      line([[x-.55,y-.7],[x,y],[x+.55,y-.7]],'#f99173',.24)
+    }
+  }
+}
+function meter(id,label,value,cut,unit){
+  const high=value>cut
+  const width=Math.min(100,value/cut*100/1.5)
+  $(id).innerHTML='<div class="spread"><b>'+label+'</b><b class="'+(high?'miss':'hit')+'">'+(high?'报警':'未报警')+'</b></div>'+
+    '<div class="track"><div class="'+(high?'hot':'')+'" style="width:'+width+'%"></div></div>'+
+    '<small>开场值 '+fmt(value,3)+unit+'　门槛 '+fmt(cut,3)+unit+'</small>'
+}
+function plot(values,cut){
+  const ctx=$('chart').getContext('2d')
+  ctx.clearRect(0,0,640,236)
+  const max=Math.max(1.35*cut,...values)*1.1
+  const y=v=>195-v/max*174
+  ctx.fillStyle='#4e666e'
+  ctx.font='23px system-ui'
+  ctx.textAlign='center'
+  for(let i=0;i<12;i++){
+    const x=40+50*i
+    if(i<values.length){
+      ctx.fillStyle=values[i]>cut?'#d96442':'#20957e'
+      ctx.fillRect(x-14,y(values[i]),28,195-y(values[i]))
+    }
+    ctx.fillStyle='#536a73'
+    ctx.fillText(i+1,x,224)
+  }
+  ctx.setLineDash([8,7])
+  ctx.strokeStyle='#193840'
+  ctx.lineWidth=2
+  ctx.beginPath()
+  ctx.moveTo(10,y(cut))
+  ctx.lineTo(630,y(cut))
+  ctx.stroke()
+}
+function zoom(r){
+  const ctx=$('cloud').getContext('2d')
+  const [x,y]=r.forecast.at(-1)
+  const offsets=r.paths.map(p=>[p.at(-1)[0]-x,p.at(-1)[1]-y])
+  const width=Math.max(1,Math.ceil(2.5*Math.max(...offsets.flat().map(Math.abs))))
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,210,210)
+  ctx.fillStyle='#3e6069'
+  ctx.fillRect(0,104,210,2)
+  ctx.fillRect(104,0,2,210)
+  for(const [dx,dy] of offsets){
+    ctx.beginPath()
+    ctx.arc(105+dx*210/width,105+dy*210/width,8,0,2*Math.PI)
+    ctx.fillStyle='#8ab9fa'
+    ctx.fill()
+  }
+  ctx.fillStyle='#ffbf52'
+  ctx.fillRect(100,100,10,10)
+  $('diameter').textContent='图宽 '+width+' 像素，金点为平均落点。'
+}
+function firstAlarm(r,cuts,t){
+  if(r.novelty>cuts.novelty || r.spread>cuts.spread) return 0
+  const j=r.residual.slice(0,t).findIndex(v=>v>cuts.residual)
+  return j<0?null:j+1
+}
+function frame(t){
+  $('time').value=t
+  $('frame').textContent=signed(t)+' / 12'
+  const cuts=data.thresholds[level()]
+  const far=Math.max(...[trial,normal].flatMap(r=>r.paths).flat(2).map(x=>Math.abs(x-16)))
+  const margin=Math.max(1,Math.ceil(far-15))
+  for(const [key,id,r] of [['normal','left',normal],['test','right',trial]]){
+    draw(key,r,t,margin)
+    $(id).className='result'
+    if(t===12){
+      $(id).textContent='偏差 '+fmt(r.error)+' px'
+      $(id).classList.add(r.error>3?'miss':'hit')
+    }else $(id).textContent='初速 '+fmt(r.startSpeed)
+  }
+  meter('novelty','① 开场像熟悉样本吗？',trial.novelty,cuts.novelty,'')
+  meter('spread','② 五个预测器分歧大吗？',trial.spread,cuts.spread,' px')
+  const observed=trial.residual.slice(0,t)
+  plot(observed,cuts.residual)
+  const first=firstAlarm(trial,cuts,t)
+  const high=observed.some(v=>v>cuts.residual)
+  $('status').textContent=high?'已报警':t?'未报警':'待观察'
+  $('status').className=high?'miss':'hit'
+  $('residual').textContent=(t?'当前 '+fmt(observed.at(-1),3):'等待第 1 帧')+'　虚线门槛 '+fmt(cuts.residual,3)
+  $('alarm').textContent=t===12 && first===null?'全程未报警':'首次报警'
+  const when=trial.gravity?'从 '+signed(trial.onset)+' 帧后每帧向下加速 '+fmt(trial.gravity,3):'无重力'
+  let detail='模型只看开场四帧。蓝点代表五个预测终点，真实结果到 +12 才揭晓。'
+  if(t===12){
+    detail='五个模型各自偏差 '+trial.memberErrors.map(x=>fmt(x)).join('、')+' 像素。'
+    if(trial.blind) detail+='<b>分歧低，五个都错了。</b>'
+    else if(trial.error<=3 && first!==null) detail+='虽然报警，平均预测仍在 3 像素内。'
+  }else if(trial.speed===null && trial.gravity && t<=trial.onset){
+    detail='此时两边看到的画面完全相同。重力设定只告诉你，预测器和检测器都看不到。'
+  }
+  $('summary').innerHTML='<b>第 '+trial.scene+' 题 · 实验初速 '+fmt(trial.startSpeed)+' · '+when+'</b><br>'+detail
+  let why=first===null?'截至当前未报警。后续画面仍可能推翻预测。':
+    first===0?'开场即报警。新输入或分歧超出门槛，先保留判断，等实际画面来验证。':
+    '第 <b>+'+first+' 帧</b>首次报警。偏移发生后，新画面才提供证据。'
+  if(t===12 && trial.blind) why+=' 这次五个落点很集中，却都离实际终点超过 3 像素。'
+  $('message').innerHTML=why
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='播放'
+}
+function jump(t){pause();frame(t)}
+$('time').oninput=e=>jump(+e.target.value)
+$('end').onclick=()=>jump(12)
+$('play').onclick=()=>{
+  if(timer) return pause()
+  if(+$('time').value===12) frame(0)
+  $('play').textContent='暂停'
+  timer=setInterval(()=>{
+    const t=+$('time').value+1
+    frame(t)
+    if(t===12) pause()
+  },540)
+}
+
+$('jump').querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>jump(+btn.dataset.t))
+$('alarm').onclick=()=>{
+  const t=firstAlarm(trial,data.thresholds[level()],12)
+  jump(t===null?12:t)
+}
+function study(){
+  const q=level()
+  $('results').replaceChildren()
+  for(const [id,r] of Object.entries(data.exam)){
+    const tr=$('results').insertRow()
+    if(id===mode) tr.className='current'
+    const x=r.levels[q]
+    tr.insertCell().textContent=names[id]
+    for(const n of [x.novelty,x.spread,x.by8,x.any,r.wrong,r.blind]){
+      tr.insertCell().innerHTML=n+'<small>'+pct(n,r.n)+'</small>'
+    }
+  }
+  const n=data.exam.normal, d=data.exam.delayed, late=data.exam.late, v=d.levels[q]
+  $('explain').innerHTML='把每项门槛设为常规校准题的第 '+q+' 百分位。合并三项后，普通环境误报 <b>'+n.levels[q].any+' / '+n.n+'</b>，末段重力全程漏报 <b>'+late.levels[q].silent+' / '+late.n+'</b>。<br>'+
+    '在 +4 后重力组，有 <b>'+d.blind+' 题</b>低分歧且五个都错。开场就报警的有 '+v.blindBefore+' 题。<b>截至 +8，画面偏差已发现 '+v.blindBy8+' 题</b>。'
+  $('criterion').textContent='均值大错指平均预测终点距真实终点超过 3 像素。低分歧且全错要求分歧不超过常规校准中位数 '+fmt(data.median,3)+' 像素，且五个模型各自都错超过 3 像素。两项判据不随报警门槛改变。'
+}
+$('level').onchange=()=>{study();jump(+$('time').value)}
+function display(run,id){
+  trial=run
+  mode=id
+  normal=run.normal||data.cases.normal
+  $('world').textContent=id?names[id]:'自定义环境'
+  $('notice').hidden=true
+  $('source').textContent=(id?'内置实录':'本机推理')+' · 第七课五个预测器'
+  presets.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.mode===id))
+  $('scene').value=run.scene
+  $('speed').value=run.speed??''
+  $('gravity').value=run.gravity
+  $('onset').value=run.onset
+  zoom(run)
+  study()
+  jump(id?12:0)
+}
+function warn(msg){
+  $('notice').textContent=msg
+  $('notice').hidden=false
+}
+$('custom').onclick=()=>{
+  const form=$('settings')
+  form.hidden=!form.hidden
+  $('custom').setAttribute('aria-expanded',!form.hidden)
+  $('custom').textContent=form.hidden?'自定义实验 ↓':'收起参数 ↑'
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  if(busy) return
+  pause()
+  busy=true
+  const config={scene:+$('scene').value,speed:$('speed').value===''?null:+$('speed').value,
+    gravity:+$('gravity').value,onset:+$('onset').value}
+  const controls=[...presets,...e.target.elements]
+  controls.forEach(el=>el.disabled=true)
+  $('run').textContent='推理中…'
+  try{
+    const res=await fetch('/api/lesson8/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result)
+    $('play').click()
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='重新运行'
+    controls.forEach(el=>el.disabled=false)
+    busy=false
+  }
+}
+
+async function init(){
+  const r=await fetch('/api/lesson8/demo')
+  if(!r.ok) throw new Error('第八课实录读取失败。')
+  data=await r.json()
+  presets.forEach(btn=>btn.onclick=()=>display(data.cases[btn.dataset.mode],btn.dataset.mode))
+  $('lab').hidden=false
+  display(data.cases.delayed,'delayed')
+}
+init().catch(err=>{$('source').textContent='未载入';warn(err.message)})
+</script>
+</body>
+</html>
