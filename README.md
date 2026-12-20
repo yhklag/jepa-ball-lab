@@ -342,6 +342,41 @@ for seed in (73001, 73002, 73003):
             print(seed, row["risk"], row["bold"], row["safe"])
 ```
 
+### 换掉所有预测器，结论还成立吗？
+
+保留视觉编码器和位置探针，每次重新训练五个预测器，共 12 组、60 个不同种子。每组用相同的校准题重新定分歧门槛，再做相同的 512 道新题（种子 74001）。这检验的是换一批预测器后的稳定性。12 组重复做同一套题，独立开场仍然只有 512 个。
+
+| 干扰 | 保守比激进多命中的题数范围 | 平均多命中 | 激进尾部均值 | 保守尾部均值 |
+| --- | ---: | ---: | ---: | ---: |
+| 无 | 18–39 | 25.17 | 6.43 | 4.63 |
+| +1 后 | 24–41 | 31.58 | 9.19 | 6.89 |
+| +5 后 | 24–42 | 30.00 | 8.75 | 5.93 |
+| +9 后 | 6–18 | 10.25 | 6.92 | 5.51 |
+
+每一行的 12 组里，保守策略的尾部平均距离都更小。看激进组 +8 的分歧预警，+5 后受扰时各组的低分歧大错率均为 0%，高分歧组为 30.67%–43.84%。当冲击推迟到 +9，低分歧组大错率却达 53.26%–56.75%，甚至高过部分高分歧组。换掉预测器也消除不了观测时刻带来的共同盲点。[第八课](#lesson8)接着检验看到新画面后能否发现它。
+
+如需复现，单独开一个 Python 进程在项目目录运行以下代码。它依次训练 60 个预测器，只替换本进程内的预测头，临时文件退出时清理。不要在正在服务网页的进程里执行。
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import torch
+from lesson5 import train
+from lesson7 import evaluate, models
+
+_, nets, _ = models()
+for group in range(12):
+    with TemporaryDirectory() as tmp:
+        filename = str(Path(tmp) / "member")
+        for j, net in enumerate(nets):
+            seed = 7700 + 5 * group + j
+            train(lambda _: None, lambda: False, seed=seed, filename=filename)
+            state = torch.load(filename + ".pt", map_location="cpu", weights_only=True)
+            net.load_state_dict(state["predictor"])
+    for row in evaluate(n=512, seed=74001)["rows"]:
+        print(group, row["when"], row["bold"], row["safe"], row["groups"])
+```
+
 <a id="lesson8"></a>
 ## 第八课 · 当五个预测器一起猜错
 
