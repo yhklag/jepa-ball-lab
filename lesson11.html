@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十一课 · 多世界模型记忆 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1110px,94%);margin:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+header{padding:21px 0 18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.45}
+h2{font-size:17px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+button,select,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:white;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:600}
+select{padding:5px 8px;font-size:13px}
+button:hover,select:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+#notice{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px;margin-bottom:12px}
+section,details{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--sub);font-size:12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.frame input{flex:1;min-width:0}
+.frame output{width:78px;text-align:right}
+#play{padding:5px 10px;min-width:70px}
+.note{background:#eff7f4;border-radius:11px;padding:12px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+
+
+main{padding-bottom:40px}
+nav .row{flex-wrap:wrap;justify-content:flex-end}
+.brand{white-space:nowrap}
+header p{margin-top:4px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+.layout,.fields{display:grid;gap:16px;grid-template-columns:minmax(0,2.28fr) minmax(340px,1fr)}
+.fields{grid-template-columns:1fr 1fr;gap:13px}
+.fields>div{min-width:0}
+.fields .spread{margin-bottom:8px;flex-wrap:wrap;gap:2px}
+canvas{display:block;width:100%;height:auto;background:#102e36;border-radius:12px}
+.frame{padding-top:6px;border-top:1px solid var(--line)}
+.frame button{font-size:13px;white-space:nowrap}
+output{font-weight:700;color:var(--green)}
+
+form,.choose,.tools{flex-wrap:wrap}
+form.row{gap:6px}
+input[type=number]{width:84px;padding:6px}
+form button{font-size:13px}
+.tools{margin-bottom:10px;gap:7px}
+.tools button{font-size:13px;padding:7px 14px}
+#source{margin-left:auto}
+.fields .spread span{font-size:13px;font-weight:600;color:var(--sub)}
+.plain{color:#b25521}
+.replay{color:var(--green)}
+#visits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+#visits button{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px}
+#visits small{font-weight:400;color:inherit}
+#visits button[aria-pressed=true]{background:#163940;border-color:#163940}
+.timeline{padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.timeline input{min-width:0;flex:1}
+.timeline button,.choose button{padding:4px 9px;font-size:13px}
+.timeline output{text-align:center;font-size:13px;min-width:66px}
+#decision{display:grid;grid-template-columns:1fr 16px 1fr;align-items:center;text-align:center;gap:5px}
+#decision div{background:#f0f4f5;padding:9px 4px;border-radius:10px}
+#decision div:last-child{background:#e2f4ed;color:var(--green)}
+#decision b{display:block;font-size:15px}
+#decision small{display:block}
+#evidence{padding-top:10px;border-top:1px solid var(--line)}
+#models{display:grid;gap:9px}
+.model{display:grid;grid-template-columns:98px 1fr 50px;align-items:center;gap:8px;font-size:13px}
+.model div{background:#edf1f2;border-radius:4px;overflow:hidden}
+.model i{display:block;height:8px;background:#92a6af;border-radius:4px}
+.model b{text-align:right}
+.model.best{color:var(--green);font-weight:bold}
+.model.best i{background:var(--green)}
+#detail{margin-top:auto}
+.observing :is(#result,#upcoming,#reason,#models,#evidence,#compare,#detail){visibility:hidden}
+#decision #waiting{display:none}
+.observing #decision #waiting{display:block}
+.observing #upcoming{display:none}
+#study .score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.score div{padding:10px 14px;background:#f2f6f6;border-radius:10px}
+.score b{font-size:20px;display:block}
+#study details{border:0;border-radius:0;box-shadow:none;padding:5px 0 0;margin:0}
+#study table{margin-top:10px}
+#study summary{font-size:13px}
+#study,details{margin-top:16px}
+#study .spread{flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td button{padding:3px 9px;font-size:13px}
+tr.selected{background:#eff7f4}
+details summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}main,nav>div{width:min(94%,760px)}#source{margin-left:0}}
+@media(max-width:680px){
+  body{font-size:13px}nav>div{padding:8px 0;flex-wrap:wrap}nav .row:not(.brand){display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;font-size:12px}.brand svg{width:29px;height:29px}
+  header{padding:14px 0}section,details{padding:10px;gap:9px}.layout,.fields{gap:8px}
+  form button,.tools button{font-size:12px;padding:6px 8px}
+  .tools{gap:5px}.choose,.choose .row{gap:5px;flex-wrap:wrap}#visits{gap:4px}#visits button{display:block;font-size:12px;padding:5px 0}#visits small{display:block;font-size:11px}
+  #study .score{grid-template-columns:1fr 1fr;gap:6px}.score div{padding:7px}.score b{font-size:17px}
+  .timeline{gap:5px}.timeline button,.choose button{padding:4px;font-size:12px}
+  .timeline output{min-width:50px;font-size:12px}
+  .tools button{font-size:12px;padding:6px}
+  .fields .spread{display:grid;gap:1px}h2{font-size:15px}.fields .spread span,.legend,.frame button{font-size:11px}.legend,.frame{gap:6px}
+  .frame button,#play{padding:6px;min-width:0}.frame output{font-size:12px;width:52px}
+  td,th{font-size:11px;padding:6px 1px}td button{font-size:11px;padding:3px;white-space:nowrap}td span,th span{display:block}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a></div>
+</div></nav>
+
+<main>
+<header class="spread">
+  <div><h1>这个世界，我以前见过吗？</h1>
+  <p>第十一课 · 环境识别与多世界模型记忆　五种规律随机轮换。模型看不到环境名称，也收不到切换通知。</p></div>
+  <form class="row" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="73"></label>
+    <button id="run" class="primary">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="lab" hidden>
+  <div class="row tools" id="rounds" aria-label="实验轮次">
+    <button>第一轮 · 建立记忆</button><button>第二轮 · 首次回访</button><button>第三轮 · 再次回访</button>
+    <span class="sub" id="source" role="status"></span>
+  </div>
+  <div id="visits" aria-label="本轮实际环境顺序"></div>
+  <div class="layout">
+    <section>
+      <div class="spread choose">
+        <h2 id="title"></h2>
+        <div class="row">
+          <button id="first">刚切换</button><button id="second">观察 1 批后</button><button id="last">本段结束</button>
+        </div>
+      </div>
+      <div class="row timeline">
+        <button id="prev">上一批</button><input type="range" min="0" id="time" aria-label="选择本段第几批">
+        <output id="step"></output><button id="next">下一批</button>
+      </div>
+      <div class="fields">
+        <div><div class="spread"><b class="plain">单模型 · 一直在线学</b><span id="singleError"></span></div>
+          <canvas id="single" width="720" height="720" aria-label="持续更新同一个预测器的轨迹"></canvas></div>
+        <div><div class="spread"><b class="replay" id="which"></b><span id="memoryError"></span></div>
+          <canvas id="memory" width="720" height="720" aria-label="调用记忆模型的轨迹"></canvas></div>
+      </div>
+      <div class="legend">
+        <span><i style="--color:#96adb7"></i>已看 4 帧</span><span><i style="--color:#199975"></i>真实运动</span>
+        <span><i style="--color:#e39329"></i>各自预测</span><span>画面取本批第 1 段视频</span>
+      </div>
+      <div class="row frame">
+        <button id="play">▶ 回放</button><input type="range" min="0" max="12" value="12" id="frame" aria-label="视频预测帧">
+        <output id="tick"></output><button id="end">看终点</button>
+      </div>
+      <div class="note" id="result"></div>
+    </section>
+    <section>
+      <div class="spread"><h2>模型怎么选？</h2><small id="count"></small></div>
+      <div id="decision">
+        <div><small>本批已用</small><b id="current"></b></div>→
+        <div><small>下一批将用</small><b id="upcoming"></b><b id="waiting">等待后 12 帧</b></div>
+      </div>
+      <p id="reason"></p>
+      <div class="spread" id="evidence"><b>本批揭晓后的特征误差</b><small>越小越好</small></div>
+      <div id="models"></div>
+      <small>名称由出题端事后补上。模型只看到画面，依据编号和误差做选择。</small>
+      <p id="compare"></p>
+      <div id="detail" class="note"></div>
+    </section>
+  </div>
+  <section id="study">
+    <div class="spread"><h2>回访时，还需要重学吗？</h2><small id="unit"></small></div>
+    <div class="score">
+      <div><small>调用正确旧模型</small><b id="rate"></b><small id="total"></small></div>
+      <div><small>首批就选对</small><b id="immediate"></b><small id="latency"></small></div>
+      <div><small>平均末帧误差 · 像素</small><b id="errors"></b><small>单模型 ／ 多模型</small></div>
+      <div><small>权重更新次数</small><b id="updates"></b><small>单模型 ／ 多模型</small></div>
+    </div>
+    <p id="retrospect"></p>
+    <p class="note" id="cost"></p>
+    <details>
+      <summary>逐段核对回访成绩，点环境跳到切换的第一批</summary>
+      <table>
+        <thead><tr><th>实际环境</th><th>命中批数</th><th>等待批数</th><th class="plain">单模型误差</th><th class="replay">多模型误差</th><th>多模型更新</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </details>
+  </section>
+  <details>
+    <summary>从一份记忆到多份记忆，系统究竟学会了什么？</summary>
+    <p><b>① 环境识别。</b>这一批采用谁的预测，在真实未来出现前就已确定。每份记忆都用前 4 帧猜后 12 帧的特征。后 12 帧出现后，比较 16 段视频的平均特征误差。通常由最小者预测下一批。一次观察指 16 段独立视频，不能当作只看了一帧。</p>
+    <p><b>② 发现新环境。</b>最初只有第一课的 M0。看满 5 批后，若最近 5 批中有至少 4 批让所有模型的误差都超过各自日常水平的 1.8 倍，系统从第一课权重复制一个新预测器，接着独占学习 64 批，然后冻结。日常水平取 M0 在独立旧视频上的误差，或新模型最后 12 批训练前误差的均值。</p>
+    <p><b>③ 调用旧记忆。</b>同一个视觉编码器搭配多套单独保存的预测权重。初访给足了连续学习时间。回访时即使模型数量已经足够，系统仍然可以判断失误或重复建模。回访只承认本次进入前已冻结、且训练来源与实际环境一致的记忆，跨环境学成的模型不算命中。</p>
+    <p><b>④ 读懂分数。</b>左侧是同一批视频上的位置偏差，右侧是挑模型用的特征均方误差，单位不同。回访统计包括切换首批。等待批数从切换算到首次正确调用，不保证后来每批都选对。</p>
+    <p id="parameters"></p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names={old:'弹性墙',force:'持续外力',drag:'空气阻力',wall:'耗能墙',mixed:'三种混合',cross:'跨环境'}
+const rounds=[...document.querySelectorAll('#rounds button')]
+const fmt=(n,k=2)=>n.toFixed(k)
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const best=a=>a.indexOf(Math.min(...a))
+const avg=(a,key)=>a.reduce((sum,row)=>sum+row[key],0)/a.length
+let data,visit,record,timer
+
+function draw(key,past,actual,forecast,t,margin){
+  const ctx=$(key).getContext('2d')
+  const c=ctx.canvas.width/(32+2*margin)
+  ctx.setTransform(c,0,0,c,c*margin,c*margin)
+  ctx.fillStyle='#233f48'
+  ctx.fillRect(-margin,-margin,32+2*margin,32+2*margin)
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  function line(points,color,width,dash=[]){
+    ctx.beginPath()
+    for(const [x,y] of points) ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function dot([x,y],r,fill,stroke,width=.14){
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fillStyle=fill
+    ctx.fill()
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  for(let i=4;i<32;i+=4){
+    line([[i,0],[i,32]],'#20434b',.07)
+    line([[0,i],[32,i]],'#20434b',.07)
+  }
+  line([[0,0],[32,0],[32,32],[0,32],[0,0]],'#66848a',.13)
+  line(past,'#b4c7d0',.16)
+  past.forEach(p=>dot(p,.25,'#bacdd8'))
+  const start=past.at(-1)
+  line([start,...forecast],'#ffbf56',.24,[.74,.42])
+  line([start,...actual.slice(0,t)],'#6ce9c7',.28)
+  for(const p of actual.slice(0,t)) dot(p,.21,'#6ce9c7')
+  dot(start,.51,'#183a43','#cde1e8')
+  if(t){
+    const i=t-1
+    dot(forecast[i],1.25,'#ffbf5623','#ffbf56',.22)
+    dot(forecast[i],.20,'#ffbf56')
+    dot(actual[i],1.6,'#65eac04a','#6ce9c7',.19)
+    dot(actual[i],.4,'#6ce9c7')
+  }
+}
+function renderFrame(){
+  const t=+$('frame').value,past=record.xy.slice(0,4),actual=record.xy.slice(4)
+  const coords=record.paths.flat(2)
+  const margin=Math.max(.5,1.7-Math.min(...coords),Math.max(...coords)-30.3)
+  for(const [i,k] of ['single','memory'].entries()){
+    const path=record.paths[i]
+    draw(k,past,actual,path,t,margin)
+    $(k+'Error').textContent=t?'偏差 '+fmt(dist(path[t-1],actual[t-1]))+' 像素':'刚看完 4 帧'
+  }
+  $('tick').textContent='+'+t+' / 12'
+  $('lab').classList.toggle('observing',t<12)
+}
+
+function explain(index){
+  const r=record,slot=data.slots[r.chosen],winner=best(r.scores),one=best(r.example)
+  const label=id=>'M'+id+' '+(id>=r.scores.length?'新建':names[data.slots[id].world])
+  $('count').textContent=r.scores.length+' 份记忆'
+  $('current').textContent=label(r.chosen)
+  $('upcoming').textContent=label(r.next)
+  $('which').textContent='多模型 · M'+r.chosen+(r.fitting?' 学习中':' 已冻结')
+  const created=r.next===r.scores.length
+  if(created){
+    $('reason').textContent='最近 5 批里，至少 4 批让所有记忆都失准。新建 M'+r.next+'，从下一批开始学。'
+  }else if(r.fitting){
+    const n=index-slot.start+2
+    $('reason').textContent='正在训练 M'+r.chosen+'，已更新 '+n+' / '+data.fit+' 批。'+(n===data.fit?'本批结束后冻结。':'这段时间固定使用新模型。')
+  }else if(r.chosen!==r.next){
+    $('reason').textContent='本批预测已经提交。对照实际画面后，M'+winner+' 误差最小，下一批才换用它。'
+  }else{
+    $('reason').textContent=r.scores.length===1?'只有 M0 可选。先积累几批证据，避免因一次失误就新建预测器。':
+      'M'+winner+' 对这批视频的预测最接近实际特征，下一批继续用它。'
+  }
+  $('models').replaceChildren()
+  r.scores.forEach((score,id)=>{
+    const item=document.createElement('div')
+    item.className='model'+(id===winner?' best':'')
+    item.innerHTML='<span>'+label(id)+'</span><div><i style="width:'+Math.max(2,100*score/Math.max(...r.scores))+'%"></i></div><b>'+fmt(score,4)+'</b>'
+    $('models').append(item)
+  })
+  $('compare').textContent='只看图中这段，M'+one+' 的误差最小。'+(one===winner?'整批也支持它。':'合看 '+data.batch+' 段，最小的却是 M'+winner+'。')
+  if(visit.returning){
+    $('detail').textContent=r.hit?'调用正确。M'+r.chosen+(slot.frozen===0?' 来自第一课。':' 在第 '+slot.frozen+' 批结束时已冻结。')+'本批直接使用旧权重。':
+      '本批没有调用匹配的旧记忆。'+(index===visit.start?'刚切换时，系统还在沿用上一批的判断。':'这一次也计入回访成绩。')
+  }else{
+    $('detail').textContent='首次进入这个世界，'+(r.fitting?'学习中的权重会随视频更新。':created?'目前已有的记忆无法稳定解释新画面。':'先看预测能否跟上，再决定是否要学。')+'初访不计入回访命中率。'
+  }
+}
+function selectBatch(offset){
+  pause()
+  const index=visit.start+offset
+  record=data.records[index]
+  $('time').value=offset
+  $('step').textContent=(offset+1)+' / '+visit.length
+  $('title').textContent='第 '+(index+1)+' 批 · '+names[visit.world]
+  $('first').textContent=visit.start===0?'本段开始':'刚切换'
+  $('prev').disabled=offset===0
+  $('next').disabled=offset===visit.length-1
+  for(const [id,pos] of [['first',0],['second',1],['last',visit.length-1]]){
+    $(id).setAttribute('aria-pressed',offset===pos)
+  }
+  $('frame').value=12
+  renderFrame()
+  explain(index)
+  $('result').textContent='全批 '+data.batch+' 段视频的末帧平均偏差，单模型 '+fmt(record.single)+'，多模型 '+fmt(record.memory)+' 像素。两边先预测再对答案，切换当批的错误也算。'
+}
+
+function selectVisit(i,offset=0){
+  visit=data.visits[i]
+  const n=Object.keys(data.rules).length,round=Math.floor(i/n)
+  rounds.forEach((b,k)=>b.setAttribute('aria-pressed',k===round))
+  $('visits').replaceChildren()
+  for(let j=round*n;j<(round+1)*n;j++){
+    const b=document.createElement('button'),v=data.visits[j]
+    b.innerHTML='<small>'+String(j+1).padStart(2,'0')+'</small>'+names[v.world]
+    b.setAttribute('aria-pressed',i===j)
+    b.onclick=()=>selectVisit(j)
+    $('visits').append(b)
+  }
+  $('time').max=visit.length-1
+  selectBatch(offset)
+}
+function summary(){
+  const segments=data.visits.filter(v=>v.returning)
+  const rows=data.records.slice(segments[0].start)
+  const hits=rows.filter(r=>r.hit).length
+  $('rate').textContent=fmt(100*hits/rows.length,1)+'%'
+  $('total').textContent=hits+' / '+rows.length+' 批'
+  $('immediate').textContent=segments.filter(v=>v.delay===0).length+' / '+segments.length+' 次'
+  $('latency').textContent='等 1 批后首次选对 '+segments.filter(v=>v.delay===1).length+' 次'
+  $('unit').textContent='共 '+segments.length+' 次回访，计入换环境后的首批'
+  $('errors').textContent=fmt(avg(rows,'single'))+' ／ '+fmt(avg(rows,'memory'))
+  $('updates').textContent=rows.length+' ／ '+rows.filter(r=>r.fitting).length
+  function matches(key){
+    let count=0
+    for(const v of segments){
+      for(const r of data.records.slice(v.start,v.start+v.length)){
+        const slot=data.slots[best(r[key])]
+        if(slot.world===v.world&&slot.frozen!==null&&slot.frozen<=v.start) count++
+      }
+    }
+    return count
+  }
+  $('retrospect').textContent='等本批播完，再猜刚才是什么环境。只按画面中那 1 段的最低误差，能认对 '+matches('example')+' / '+rows.length+
+    ' 批。合看 '+data.batch+' 段，能认对 '+matches('scores')+' / '+rows.length+' 批。上方的调用命中率要求提前选好，不能事后改答案。'
+  $('cost').textContent='第一轮多模型更新了 '+data.records.slice(0,segments[0].start).filter(r=>r.fitting).length+
+    ' 次。保存多套预测器需要额外内存，每批都需要让各模型预测。调用旧权重可以省去训练，仍要花时间观察和比较。'
+  $('rows').replaceChildren()
+  for(const [i,v] of data.visits.entries()){
+    if(!v.returning) continue
+    const r=$('rows').insertRow(),b=document.createElement('button')
+    b.textContent=(i+1)+' '+names[v.world]
+    b.onclick=()=>{selectVisit(i);$('rounds').scrollIntoView()}
+    r.insertCell().append(b)
+    for(const x of [v.hits+'/'+v.length,v.delay??'未命中',fmt(v.single),fmt(v.memory),v.updates]) r.insertCell().textContent=x
+  }
+  const {force,drag,restitution}=data.rules.mixed
+  $('parameters').textContent='本次模拟器的隐藏参数为持续加速度 ('+force.map(x=>fmt(x,3)).join(', ')+') 像素/帧²，每帧阻力损失 '+fmt(100*drag,1)+'% 速度，耗能墙保留 '+fmt(100*restitution,1)+'% 法向速率。每轮顺序和段长随机，同一轮内五个环境各出现一次。'
+}
+
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('play').onclick=()=>{
+  if(timer) return pause()
+  if(+$('frame').value===12) $('frame').value=0
+  renderFrame()
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('frame').value=+$('frame').value+1
+    renderFrame()
+    if(+$('frame').value===12) pause()
+  },260)
+}
+$('end').onclick=()=>{pause();$('frame').value=12;renderFrame()}
+$('frame').oninput=()=>{pause();renderFrame()}
+$('time').oninput=()=>selectBatch(+$('time').value)
+$('prev').onclick=()=>selectBatch(+$('time').value-1)
+$('next').onclick=()=>selectBatch(+$('time').value+1)
+$('first').onclick=()=>selectBatch(0)
+$('second').onclick=()=>selectBatch(1)
+$('last').onclick=()=>selectBatch(visit.length-1)
+rounds.forEach((b,i)=>b.onclick=()=>selectVisit(i*Object.keys(data.rules).length))
+
+function display(result,source){
+  data=result
+  $('source').textContent=source+' · 种子 '+data.seed+' · '+data.records.length+' 批'
+  $('seed').value=data.seed
+  summary()
+  selectVisit(data.visits.findIndex(v=>v.returning))
+  $('lab').hidden=false
+}
+function warn(text){
+  $('notice').hidden=false
+  $('notice').textContent=text
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  pause()
+  $('notice').hidden=true
+  const form=e.target
+  for(const el of form.elements) el.disabled=true
+  $('run').textContent='实验中…'
+  try{
+    const res=await fetch('/api/lesson11/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})})
+    const result=await res.json()
+    if(!res.ok) throw new Error(result.error)
+    display(result,'本机重跑')
+  }catch(err){warn('未切换实验。'+err.message)}
+  finally{
+    $('run').textContent='重新实验'
+    for(const el of form.elements) el.disabled=false
+  }
+}
+async function init(){
+  const res=await fetch('/api/lesson11/demo')
+  if(!res.ok) throw new Error('第十一课实录读取失败。')
+  display(await res.json(),'内置实录')
+}
+init().catch(err=>warn(err.message))
+</script>
+</body>
+</html>
