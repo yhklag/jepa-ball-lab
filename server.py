@@ -15,14 +15,16 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json",
-           4: "lesson4-latest.json"}
+           4: "lesson4-latest.json", 5: "lesson5-latest.json"}
 DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json",
-         "/api/lesson4/demo": "lesson4.json"}
-STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4}
+         "/api/lesson4/demo": "lesson4.json", "/api/lesson5/demo": "lesson5.json"}
+STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
+          "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
-         "/lesson4": 4, "/lesson4.html": 4}
-MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4}
+         "/lesson4": 4, "/lesson4.html": 4, "/lesson5": 5, "/lesson5.html": 5}
+MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
+         "planning": 5}
 
 
 def load_run(name):
@@ -51,7 +53,7 @@ class Lab(ThreadingHTTPServer):
                 state["run"] = load_run(name)
             except (OSError, ValueError):
                 state["error"] = "上次实验记录无法读取，可以重新训练。"
-            if lesson in (2, 3, 4) and state["run"] is None:
+            if lesson in (2, 3, 4, 5) and state["run"] is None:
                 try:
                     state["run"] = load_run(f"lesson{lesson}.json")
                 except (OSError, ValueError):
@@ -85,13 +87,15 @@ class Lab(ThreadingHTTPServer):
 
         error = ""
         try:
-            if lesson in (2, 3, 4):
+            if lesson in (2, 3, 4, 5):
                 if lesson == 2:
                     from lesson2 import train
                 elif lesson == 3:
                     from lesson3 import train
-                else:
+                elif lesson == 4:
                     from lesson4 import train
+                else:
+                    from lesson5 import train
 
                 if not self.stop.is_set():
                     train(publish, self.stop.is_set)
@@ -162,17 +166,39 @@ class Handler(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
+    def read_json(self, **options):
+        length = int(self.headers.get("Content-Length", "0"))
+        if not 0 < length <= 512 or self.headers.get_content_type() != "application/json":
+            raise ValueError
+        return json.loads(self.rfile.read(length), **options)
+
     def do_POST(self):
         if not self.local_request():
             return
         route = self.path.partition("?")[0]
         lab = self.server
+        if route == "/api/lesson5/execute":
+            from lesson5_world import execute
+
+            def action_fields(pairs):
+                fields = dict(pairs)
+                if len(pairs) != 2 or fields.keys() != {"scene", "action"}:
+                    raise ValueError
+                if any(type(v) is not int or v < 0 for v in fields.values()):
+                    raise ValueError
+                return fields
+
+            try:
+                body = self.read_json(object_pairs_hook=action_fields)
+                if not isinstance(body, dict):
+                    raise ValueError
+                result = execute(body["scene"], body["action"])
+            except ValueError:
+                return self.reply({"error": "请选择有效的开场和动作。"}, 400)
+            return self.reply(result)
         if route == "/api/train":
             try:
-                length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 512 or self.headers.get_content_type() != "application/json":
-                    raise ValueError
-                body = json.loads(self.rfile.read(length))
+                body = self.read_json()
                 mode = body.get("mode") if isinstance(body, dict) else None
                 if not isinstance(mode, str) or mode not in MODES:
                     raise ValueError
