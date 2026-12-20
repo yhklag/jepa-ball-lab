@@ -14,9 +14,12 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
-RESULTS = {1: "latest.json", 2: "lesson2-latest.json"}
-DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json", "/api/lesson2/demo": "lesson2.json"}
-LESSON2 = ("/lesson2", "/lesson2.html")
+RESULTS = {1: "latest.json", 2: "lesson2-latest.json", 3: "lesson3-latest.json"}
+DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
+         "/api/lesson2/demo": "lesson2.json", "/api/lesson3/demo": "lesson3.json"}
+STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3}
+PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3}
+MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3}
 
 
 def load_run(name):
@@ -45,11 +48,11 @@ class Lab(ThreadingHTTPServer):
                 state["run"] = load_run(name)
             except (OSError, ValueError):
                 state["error"] = "上次实验记录无法读取，可以重新训练。"
-            if lesson == 2 and state["run"] is None:
+            if lesson in (2, 3) and state["run"] is None:
                 try:
-                    state["run"] = load_run("lesson2.json")
+                    state["run"] = load_run(f"lesson{lesson}.json")
                 except (OSError, ValueError):
-                    state["error"] = "无法读取第二课演示数据。"
+                    state["error"] = f"无法读取第 {lesson} 课演示数据。"
 
     def publish(self, lesson, run):
         # 训练循环会继续修改原字典。磁盘和网页均使用这一次的独立快照。
@@ -67,7 +70,7 @@ class Lab(ThreadingHTTPServer):
         with self.lock:
             if self.closing or self.active is not None:
                 return False
-            lesson = self.active = 2 if mode == "background" else 1
+            lesson = self.active = MODES[mode]
             self.stop.clear()
             self.states[lesson] = dict(status="training", error="", run=None)
             threading.Thread(target=self.worker, args=(lesson, mode), daemon=False).start()
@@ -79,8 +82,11 @@ class Lab(ThreadingHTTPServer):
 
         error = ""
         try:
-            if lesson == 2:
-                from lesson2 import train
+            if lesson in (2, 3):
+                if lesson == 2:
+                    from lesson2 import train
+                else:
+                    from lesson3 import train
 
                 if not self.stop.is_set():
                     train(publish, self.stop.is_set)
@@ -132,9 +138,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         route = self.path.partition("?")[0]
         lab = self.server
-        if route in ("/api/state", "/api/lesson2"):
+        if route in STATES:
             with lab.lock:
-                state = lab.states[2 if route == "/api/lesson2" else 1].copy()
+                state = lab.states[STATES[route]].copy()
             self.reply(state)
         elif route in DEMOS:
             try:
@@ -144,8 +150,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(demo)
         elif route in ("/", "/index.html"):
             self.reply((ROOT / "index.html").read_bytes())
-        elif route in LESSON2:
-            self.reply((ROOT / "lesson2.html").read_bytes())
+        elif route in PAGES:
+            self.reply((ROOT / f"lesson{PAGES[route]}.html").read_bytes())
         else:
             self.reply({"error": "路径不存在。"}, 404)
 
@@ -162,16 +168,17 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < length <= 512 or self.headers.get_content_type() != "application/json":
                     raise ValueError
                 body = json.loads(self.rfile.read(length))
-                if not isinstance(body, dict) or body.get("mode") not in ("normal", "plain", "background"):
+                mode = body.get("mode") if isinstance(body, dict) else None
+                if not isinstance(mode, str) or mode not in MODES:
                     raise ValueError
             except ValueError:
                 return self.reply({"error": "请选择有效的训练方式。"}, 400)
-            if not lab.start_training(body["mode"]):
+            if not lab.start_training(mode):
                 return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
         elif route in ("/api/stop", "/api/quit"):
             # 防止一个页面的旧按钮误停另一课刚开始的训练。
             source = urlsplit(self.headers.get("Referer", "")).path
-            lesson = 2 if source in LESSON2 else 1
+            lesson = PAGES.get(source, 1)
             with lab.lock:
                 if source and lab.active not in (None, lesson):
                     return self.reply({"error": "另一课正在训练，请先在对应页面停止训练。"}, 409)

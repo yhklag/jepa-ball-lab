@@ -12,3 +12,5 @@ runs/*
 !runs/plain.pt
 !runs/lesson2.json
 !runs/lesson2.pt
+!runs/lesson3.json
+!runs/lesson3.pt
