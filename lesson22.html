@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十二课 · 记忆解耦与精准编辑 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+.top{margin-bottom:12px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+select{color:var(--ink);font:inherit;background:white;border:1px solid var(--line);border-radius:8px;padding:6px;font-weight:600;cursor:pointer}
+h3{font-size:15px}
+.top{gap:8px 20px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#source{margin-left:auto}
+#demo{font-size:12px;padding:4px 8px}
+#tasks,#methods{gap:6px}
+#tasks button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+.legend{justify-content:center;gap:2px 14px;color:var(--sub);font-size:12px}
+.edit{color:#067660}
+.goal{color:#a35409}
+.guide{font-size:12px;gap:7px 12px;flex-wrap:wrap;color:var(--sub)}
+.real{color:#6952a3}
+#methods,#frames{gap:5px}
+#methods button,#frames button{padding:5px 9px}
+#methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#methods button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#readings th,#readings td{padding:7px 4px}
+#readings .change{background:#eaf7f2;color:var(--green);font-weight:700}
+.warn{color:#a4490f}
+#play{min-width:70px}
+#heat{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:348px;width:100%;margin:auto}
+#heat button{border:0;border-radius:4px;padding:0;line-height:1.1;aspect-ratio:1.7;font-size:10px}
+#heat button:hover,#heat button[aria-pressed=true]{outline:2px solid #8c42b7}
+#signed{padding:6px 10px}
+#tip{margin-top:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metrics div{padding:9px 12px;border-radius:10px;background:#f4f7f6;font-size:12px;color:var(--sub)}
+.metrics b{display:block;font-size:20px;color:var(--ink)}
+.metrics div:nth-child(2){background:var(--pale)}
+.metrics div:nth-child(2) b{color:var(--green)}
+#results,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+table:not(#readings) tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+#results h3{margin-top:6px}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:915px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select,#methods button,#tasks button,#frames button{padding:5px 7px;font-size:12px}
+  .metrics{gap:4px}
+  .metrics div{padding:7px}
+  .metrics b{font-size:16px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #readings th,#readings td{padding:6px 2px}
+  #heat button{aspect-ratio:1.35}
+  #source{margin-left:0}
+  #settings{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>只改一段记忆，其他细节会跟着变吗？</h1>
+    <p>第二十二课 · 记忆解耦与精准编辑　先看记忆里改了什么，再对照小球真正走过的轨迹。</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="2"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="row wrap top">
+    <label>模型 <select id="version"></select></label>
+    <div class="row wrap" id="tasks" aria-label="选择编辑任务"></div>
+    <span id="source" class="sub"></span><button id="demo">回到实录</button>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2 id="request"></h2><span class="pill">固定延迟 5 帧</span></div>
+      <div id="methods" class="row wrap" aria-label="选择编辑或对照方法"></div>
+      <p id="methodInfo"></p>
+      <svg id="field" viewBox="0 0 600 288" role="img" aria-label="四帧局部轨迹与反事实对照"></svg>
+      <div class="row wrap legend">
+        <span>○ 原预测</span><b id="chosen" class="edit"></b>
+        <label class="goal"><input id="truth" type="checkbox" checked> ◇ 反事实实测</label>
+        <label class="real"><input id="actual" type="checkbox"> □ 原世界实测</label>
+      </div>
+      <div class="row wrap"><button id="play" class="primary">▶ 回放</button>
+        <div class="row wrap" id="frames" aria-label="选择预测帧"></div>
+      </div>
+      <div class="metrics">
+        <div>原预测误差<b id="before"></b></div>
+        <div>所选方法误差<b id="after"></b></div>
+        <div>距重放预测<b id="ref"></b></div>
+      </div>
+      <p id="compare" class="sub"></p>
+      <p class="note" id="tip" aria-live="polite"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2>记忆里改对了几项？</h2><span id="match" class="pill"></span></div>
+      <p class="sub">第 31 帧读出。浅绿列是修改目标，其他列应维持原值。</p>
+      <div class="tableWrap"><table id="readings" aria-label="记忆属性及其探针读数"></table></div>
+      <p id="result" class="note"></p>
+      <div class="spread wrap"><h3>第 30 帧 · 100 格记忆改变量</h3><small id="summary"></small></div>
+      <div id="heat" role="group" aria-label="当前方法与原状态的差，按方向键检查相邻格"></div>
+      <div class="row legend"><b class="edit">青色 增大</b><span>浅色 接近零</span><b class="goal">橙色 减小</b></div>
+      <div id="signed" class="note" aria-live="polite"></div>
+      <p class="sub">点格子看数值变化。改动分散在多格也可能只改变一项读数。再次切换方法，可比较同一格的差值。</p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2>GPU 分组实测 · 改对属性，轨迹也能改对吗？</h2><span id="device" class="sub"></span></div>
+    <p id="setup"></p>
+    <div class="spread wrap"><h3 id="groupTitle"></h3><div id="views" class="row wrap" aria-label="选择批量对照视角"></div></div>
+    <div class="tableWrap"><table id="scores" aria-label="属性编辑的准确率及反事实预测误差"></table></div>
+    <p class="sub">「另两项全对」统计全部样本。「保留率」只看原本另两项都读对的样本，检查现在是否仍读对这两项。植入时三项都要写入，不计算保留。「四帧改善率」是四帧平均误差严格小于保留原记忆的样本占比。</p>
+    <p id="groupInfo" class="note"></p>
+    <h3>再做一次对照 · 前四次试推能否教会模型等待？</h3>
+    <p>两组小球视频逐帧相同。一组在试推生效时发令，另一组把四次发令都提前五帧。最后一推都从已等 2 帧改为 5 帧。比较第 32 帧，预测位置的变化和物理变化夹角小于 90° 就算同向。</p>
+    <div class="tableWrap"><table id="timing" aria-label="相同视频下改变试推发令时间"></table></div>
+    <p class="sub">这里只看变化方向，不考力度或后续轨迹。重放时 GRU 能利用旧指令的时间线索。编辑器只在即时试推的开场上训练，换了历史就不够可靠。</p>
+  </section>
+  <details>
+    <summary>怎样判断改动是精准的？</summary>
+    <p>① 第 30 帧读完后，试着只改一个概念。比如把推力调大，同时让方向和已经等待的时间保持原样。两组模型的 GRU 权重都已冻结。</p>
+    <p>② 再给网络看同一张第 31 帧图像。另一个学过解码的网络叫探针，只读这时的记忆，分别判断方向、力度和已等帧数。它的读数不送给预测头。三个读数各自允许选「无」或 0，偶尔会互相矛盾。</p>
+    <p>③ 让预测头自己向前推演四帧，中间不补真实画面。反事实实验从同一开场出发，在过去真的换一条指令，模拟出另一种未来。预测离这条轨迹越近，越符合编辑请求。</p>
+    <p>「条件编辑」先从成对实验中学习。给定旧记忆和修改请求，编辑器需要写出接近目标指令所形成的记忆。训练「只保留约束」时，辅助网络还会检查应保留的两项，读错就增加惩罚。「双重约束」再加上目标项读错的惩罚。两者共用辅助网络，最终评分用独立训练的探针。</p>
+    <p>「重放目标指令」把目标动作真的给 GRU 看，提供一条模型预测作参照。即使编辑后完全复现了该预测，也可能与真实物理轨迹有偏差。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+let data,group,item,timer,method=4,task=0,frame=0,view=0,cell=0
+const attr=['方向','力度','已等帧数']
+const descriptions=[
+  '不改 GRU。用它原先的预测去回答新问题，量出起点误差。',
+  '把相同请求在训练样本中的平均改变量加到旧记忆上。',
+  '编辑网络只读旧记忆和本次请求，改写一次。它看不到目标轨迹。',
+  '训练时在条件编辑基础上，额外惩罚弄错应保留的属性。植入任务没有保留项。',
+  '在保留约束的基础上，再惩罚目标属性读错。输入依旧只有旧记忆和修改请求。',
+  '参照实验。让同一 GRU 从头看目标指令，再用自己的预测头推演。'
+]
+function draw(){
+  const paths=item.states.map(s=>s.path)
+  const orig=paths[0],pred=paths[method],counter=item.counter
+  // 同一个任务的所有方法共用缩放，切换时保持方向和比例。
+  const pts=[item.start,...paths.flat(),...counter,...item.factual]
+  const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+    const v=pts.map(p=>p[k])
+    return [Math.min(...v),Math.max(...v)]
+  })
+  const scale=Math.min(480,520/(x1-x0),192/(y1-y0))
+  const place=([x,y])=>[300+scale*(x-(x0+x1)/2),132+scale*(y-(y0+y1)/2)]
+  const origin=place(item.start)
+  const unit=[.1,.2,.5,1,2,4,8,16].filter(u=>scale*u<=106).pop()
+  const trail=(path,color,dash,shape)=>{
+    const line=path.slice(0,frame+1).map(place)
+    const [x,y]=line[frame]
+    const mark={
+      old:'<circle r="11"/>',
+      edit:'<circle r="5" fill="'+color+'"/>',
+      truth:'<path d="M0 -15L15 0L0 15L-15 0Z"/>',
+      real:'<rect x="-8" y="-8" width="16" height="16"/>'
+    }
+    return '<g stroke="'+color+'" stroke-width="2.6" fill="none"><polyline points="'+[origin,...line].join(' ')+
+      '" stroke-dasharray="'+dash+'"/>'+line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2"/>').join('')+
+      '<g transform="translate('+x+' '+y+')">'+mark[shape]+'</g></g>'
+  }
+  $('field').innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="288" fill="url(#grid)"/>'+
+    ($('actual').checked?trail(item.factual,'#cebeff','3 6','real'):'')+
+    ($('truth').checked?trail(counter,'#ffbd68','none','truth'):'')+
+    trail(orig,'#c8d8e0','7 6','old')+trail(pred,'#65efc8','none','edit')+
+    '<circle cx="'+origin[0]+'" cy="'+origin[1]+'" r="4" fill="#fff" stroke="#0f2f35"/>'+
+    '<path d="M24 255v9m0 -4h'+unit*scale+'m0 -5v9" stroke="#bfdcdd" stroke-width="2"/>'+
+    '<g fill="#d9ecee" font-size="16"><text x="'+(32+unit*scale)+'" y="265">'+unit+' 像素</text>'+
+    '<text x="574" y="265" text-anchor="end">第 31 帧起点 ●　→　第 '+(32+frame)+' 帧</text></g>'
+  const before=dist(orig[frame],counter[frame])
+  const after=dist(pred[frame],counter[frame])
+  const ref=dist(pred[frame],paths.at(-1)[frame])
+  $('before').textContent=fmt(before)
+  $('after').textContent=fmt(after)
+  $('ref').textContent=fmt(ref)
+  $('compare').textContent='第 '+(32+frame)+' 帧，前两项都以反事实实测为准。第三项对照同一 GRU 重放目标指令后的预测。单位为像素。'
+  const diff=before-after
+  const verdict=method===0?'先记住这个误差，再试试「条件编辑」。':Math.abs(diff)<.0005?'误差几乎没变。':
+    '比保留原记忆'+(diff>0?'少错':'多错')+' '+fmt(Math.abs(diff))+' 像素。'
+  const moment=a=>a[0]==='无'?'无推力':'第 '+(37-a[2])+' 帧起见效'
+  $('tip').textContent='原世界'+moment(item.source)+'，反事实世界'+moment(item.target)+'。'+verdict
+  mark('frames',frame)
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('truth').onchange=$('actual').onchange=draw
+choices('frames',['32 帧','33 帧','34 帧','35 帧'],i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===3)stop()
+  },740)
+}
+function inspect(i){
+  const list=$('heat').children
+  list[cell].tabIndex=-1
+  list[cell].setAttribute('aria-pressed','false')
+  cell=i
+  list[i].tabIndex=0
+  list[i].setAttribute('aria-pressed','true')
+  const v=item.states[method].delta[i]
+  $('signed').textContent='第 '+(i+1)+' 格　'+data.methods[method]+'　'+(v>0?'+':'')+fmt(v)
+}
+for(let i=0;i<100;i++){
+  const b=document.createElement('button')
+  b.textContent=i+1
+  b.tabIndex=-1
+  b.onclick=b.onfocus=()=>inspect(i)
+  b.onkeydown=e=>{
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[e.key]
+    if(!step)return
+    e.preventDefault()
+    $('heat').children[Math.max(0,Math.min(99,i+step))].focus()
+  }
+  $('heat').appendChild(b)
+}
+function heat(reset){
+  const delta=item.states[method].delta
+  const mag=delta.map(Math.abs)
+  const max=Math.max(...mag)
+  const span=Math.max(.00001,...item.states.flatMap(s=>s.delta.map(Math.abs)))
+  Array.from($('heat').children).forEach((b,i)=>{
+    const t=Math.sqrt(mag[i]/span)
+    const rgb=delta[i]>0?[2,114,95]:[176,80,5]
+    b.style.backgroundColor='rgb('+rgb.map(v=>Math.round(246+(v-246)*t)).join(',')+')'
+    b.style.color=t>.72?'white':'#142f32'
+    b.title='第 '+(i+1)+' 格，变化 '+fmt(delta[i])
+  })
+  $('summary').textContent='最大绝对变化 '+fmt(max)
+  inspect(reset?mag.indexOf(max):cell)
+}
+function read(){
+  const value=(i,x)=>i===0?x:i===1?fmt(x):x+' 帧'
+  const orig=item.states[0].read,now=item.states[method].read
+  const changed=item.target.map((v,i)=>v!==item.source[i])
+  const goal=changed.map((v,i)=>v?value(i,item.source[i])+' → '+value(i,item.target[i]):null).filter(Boolean)
+  $('request').textContent=task===4?'植入推力 · 向'+item.target[0]+' · 力度 '+fmt(item.target[1])+' · 已等 '+item.target[2]+' 帧':attr[changed.indexOf(true)]+'　'+goal[0]
+  const pass=item.target.map((v,i)=>now[i]===v)
+  const rows=[['原指令',item.source],['目标指令',item.target],['未编辑读数',orig],['当前读数',now]].map(([label,values],row)=>[
+    label,...values.map((v,i)=>row===3?'<span class="'+(pass[i]?'edit':'warn')+'">'+(pass[i]?'✓ ':'× ')+value(i,v)+'</span>':value(i,v))])
+  table('readings',['属性',...attr],rows,3)
+  Array.from($('readings').rows).forEach(row=>changed.forEach((v,i)=>{
+    if(v)row.cells[i+1].className='change'
+  }))
+  $('match').textContent=pass.filter(Boolean).length+' / 3 符合目标'
+  const errors=attr.filter((_,i)=>!pass[i])
+  $('result').textContent=errors.length?'当前读数与目标有差异，检查'+errors.join('、')+'。探针也会误读，先对照未编辑读数，再看轨迹。':
+    '三项读数都符合目标。还要看落点是否接近反事实世界，尤其要检查推力生效的那一帧。'
+}
+function report(){
+  const names=view===0?data.methods:data.tasks
+  const rows=view===0?group.scores[task]:group.scores.map(s=>s[method])
+  $('groupTitle').textContent=view===0?data.tasks[task]+' · 比较六种方法':data.methods[method]+' · 比较五种任务'
+  table('scores',[view===0?'方法':'任务','目标命中','另两项全对','保留率','三项全对','下一帧误差','四帧平均误差','四帧改善率'],
+    rows.map((s,i)=>[names[i],percent(s.hit),s.keep===null?'—':percent(s.keep),s.safe===null?'—':percent(s.safe),
+      percent(s.all),fmt(s.err),fmt(s.ade),percent(s.win)]),view===0?method:task)
+  const base=group.scores[task][0],reference=group.scores[task].at(-1)
+  const chosen=group.scores[task][method]
+  $('groupInfo').textContent=data.tasks[task]+' · '+data.methods[method]+'。四帧平均误差为 '+fmt(chosen.ade)+' 像素，保留原记忆为 '+fmt(base.ade)+'，重放目标指令为 '+fmt(reference.ade)+'。若改用重放预测作参照，所选方法与它相距 '+fmt(chosen.ref)+' 像素（下一帧）和 '+fmt(chosen.ref4)+' 像素（四帧平均）。'
+  $('groupInfo').textContent+=' 在全部样本中，三项读对且四帧误差下降的占 '+percent(chosen.joint)+'。'
+  table('timing',['试推历史','重放目标指令 · 同向率','双重约束 · 同向率','双重约束 · 四帧误差'],
+    [group.timing.instant[0],group.timing.delayed[0]].map((s,i)=>[i?'延迟五帧':'即时生效',
+      percent(s[5].aligned),percent(s[4].aligned),fmt(s[4].ade)]),-1)
+  mark('views',view)
+}
+function refresh(reset){
+  stop()
+  group=data.groups[+$('version').value]
+  item=group.examples[task]
+  mark('tasks',task)
+  mark('methods',method)
+  $('methodInfo').textContent=descriptions[method]
+  $('chosen').textContent='● '+data.methods[method]
+  $('device').textContent=data.device+' · '+data.models[+$('version').value]
+  $('setup').textContent=(+$('version').value?'变力度版训练时见过三档非零推力。':'上课原版训练时只有 1.35 一档非零推力。')+
+    '每项复用 '+(data.n/24)+' 个开场，组合 8 方向与 3 档力度，共 '+data.n+' 条。误差单位为像素，越小越好。换种子只改变上方实验。'
+  draw()
+  read()
+  heat(reset)
+  report()
+}
+$('version').onchange=()=>refresh(true)
+choices('views',['按方法','按任务'],i=>{view=i;report()})
+async function load(demo){
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson22/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('version').options.length){
+      data.models.forEach((name,i)=>$('version').add(new Option(name,i)))
+      choices('tasks',data.tasks,i=>{task=i;refresh(true)})
+      choices('methods',data.methods,i=>{method=i;refresh(false)})
+    }
+    if(demo){
+      task=view=frame=0
+      method=4
+      $('version').value='0'
+      $('truth').checked=true
+      $('actual').checked=false
+    }
+    refresh(true)
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
