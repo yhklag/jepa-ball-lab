@@ -11,7 +11,7 @@ GROUPS = {"id": "熟悉规律", "delay": "延迟 7～8 帧", "period": "周期 9
           "lock": "锁定 7～8 帧", "echo": "新机制 · 两段回声"}
 
 
-def scenes(n, seed, group="id", pair_delay=None):
+def scenes(n, seed, group="id", pair_delay=None, varied=False):
     """动作 t 在看到画面 t 后发出。配对实验只改变一条旧指令的方向。"""
     rng = generator(seed)
     x = 8 + 16 * torch.rand(n, 2, generator=rng)
@@ -19,6 +19,9 @@ def scenes(n, seed, group="id", pair_delay=None):
     angle = torch.rand(n, STEPS, generator=rng) * (2 * math.pi)
     pushed = torch.rand(n, STEPS, generator=rng) < .32
     actions = unit(angle) * pushed[..., None] * 1.35
+    if varied:
+        # 第二十一课对照。独立随机流只改变力度，保留开场、动作时刻、方向和环境。
+        actions *= .5 * torch.randint(1, 4, (n, STEPS, 1), generator=generator(seed + 21000000))
     # 0 即时，1 延迟，2 周期，3 锁定，4 回声。增加延迟题，确保能见到足够的旧指令。
     kind = torch.tensor([0, 1, 1, 1, 1, 2, 2, 3])[torch.randint(8, (n,), generator=rng)]
     lag = torch.randint(1, 6, (n,), generator=rng)

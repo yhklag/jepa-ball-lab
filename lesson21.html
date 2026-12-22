@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十一课 · 记忆解码与移植 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+h3{font-size:14px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,59fr) minmax(0,41fr);gap:16px}
+.top{margin-bottom:12px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+select{color:var(--ink);font:inherit;background:white;border:1px solid var(--line);border-radius:8px;padding:6px;font-weight:600;cursor:pointer}
+h3{font-size:15px}
+.top{gap:8px 20px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+.a{color:#087765}
+.b{color:#a35309}
+#source{margin-left:auto}
+#demo{font-size:12px;padding:4px 8px}
+#twins{width:100%;display:block;border-radius:12px;background:#102e36}
+#twins text{fill:#fff;letter-spacing:.02em;font-weight:600}
+#actions{display:flex;flex-wrap:wrap;gap:6px}
+#actions button,#features button{padding:5px 9px}
+#actions button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.guide{justify-content:center;gap:3px 15px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metrics div{padding:9px 12px;border-radius:10px;background:#f4f7f6;font-size:12px;color:var(--sub)}
+.metrics b{display:block;font-size:20px;color:var(--ink)}
+.metrics div:last-child{background:var(--pale)}
+.metrics div:last-child b{color:var(--green)}
+#verdict{margin-top:auto}
+#map{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,322px);margin:0 auto}
+#map button{aspect-ratio:1;display:grid;place-items:center;border:2px solid transparent;padding:0;font-size:11px;font-weight:500;border-radius:6px;line-height:1.15}
+#map button.hot{border-color:#20424c;font-weight:750}
+#map button[aria-pressed=true]{outline:2px solid #9954d2;outline-offset:1px}
+#map button:hover{border-color:#9954d2}
+#features{gap:5px}
+#readout{line-height:1.65;padding:7px 10px}
+#features span{font-size:12px;color:var(--sub)}
+#rank{color:var(--ink)}
+#results,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:10px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+#results h3{margin-top:6px}
+#sample th,#sample td{padding:5px 4px}
+#timeline{font-weight:650;color:#365b57}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:915px){
+  main,nav>div{width:min(95%,705px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select,#features button,#actions button{padding:5px 7px;font-size:12px}
+  .metrics{gap:4px}
+  .metrics div{padding:7px}
+  .metrics b{font-size:16px}
+  .guide{gap:2px 8px}
+  table{font-size:12px}
+  #source{margin-left:0}
+  #settings{flex-wrap:wrap}
+  #map button{font-size:10px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>交换记忆，预测也会跟着交换吗？</h1>
+    <p>第二十一课 · 记忆解码与移植　保留相同的画面，改动 GRU 藏着旧推力的 100 个数。</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="2"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="spread wrap top">
+    <label>模型 <select id="version"></select></label>
+    <div class="row wrap" id="delays" aria-label="延迟帧数"></div>
+    <span id="source" class="sub"></span><button id="demo">回到实录</button>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>沿用同一对球，改变内部记忆</h2><small>第 31 帧 → 第 32 帧</small></div>
+      <p id="event"></p>
+      <div id="actions" aria-label="第 28 帧后的干预方式"></div>
+      <svg id="twins" viewBox="0 0 620 224" role="img" aria-label="对比 A、B 两球原始与干预后的预测落点"></svg>
+      <div class="row guide"><b class="a">青色 A</b><b class="b">橙色 B</b><span>白点 起点</span><span>○ 预测</span>
+        <label><input id="truth" type="checkbox"> 显示实际落点 ●</label>
+      </div>
+      <div class="metrics">
+        <div>预测间距 / 像素<b id="gap"></b></div>
+        <div>落点误差 / 像素<b id="err"></b></div>
+        <div>距对方原预测 / 像素<b id="donor"></b></div>
+      </div>
+      <p class="note" id="verdict" aria-live="polite"></p>
+      <h3>第 31 帧 · 探针从记忆里读到了什么？</h3>
+      <div class="tableWrap"><table id="sample" aria-label="解码读数和已发出指令的对照"></table></div>
+      <p class="sub">探针是单独训练的读出器。等待时间指发令后经过了多久。网络的预测不使用这些读数。</p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2>第 28 帧 · 100 格隐藏状态</h2><span class="pill" id="stage"></span></div>
+      <p class="sub">每格显示 A 减 B 的差。比较原始和交换全部，找找哪些格子翻转了颜色。</p>
+      <div class="row wrap" id="features" aria-label="热图深框显示的维度组"></div>
+      <div id="map" role="group" aria-label="记忆差值，按方向键检查相邻格"></div>
+      <div class="row guide"><b class="a">青色 A 较大</b><span>浅色 差值小</span><b class="b">橙色 B 较大</b></div>
+      <div class="note" id="readout" aria-live="polite"></div>
+      <p id="rank" class="sub"></p>
+      <p class="sub">深框标出在第 31 帧对所选因素最敏感的 10 格或本例随机对照。这里看的是它们在第 28 帧的值。切换深框只改高亮。点格子查看读数。不同因素可能共用同一格。</p>
+      <p class="note" id="timeline">读完第 28 帧后改动记忆，再分别读入相同的第 29～31 帧。只改网络里的数，真实小球依然按各自收到的推力运动。</p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2>GPU 分组实测 · 能把记忆带到更长时间吗？</h2><span class="sub" id="device"></span></div>
+    <p id="setup"></p>
+    <div class="tableWrap"><table id="decode" aria-label="按延迟长度统计记忆解码表现"></table></div>
+    <p class="sub">方向从八个方向中选，力度从三档中选。已等帧数是连续读数。平均读数接近真值时，还要看每次偏差的绝对值取平均后有多大。</p>
+    <div class="spread wrap"><h3 id="effectTitle"></h3><small>单位为像素</small></div>
+    <div class="tableWrap"><table id="effect" aria-label="各干预组预测间距、落点误差及交换距离"></table></div>
+    <p class="note" id="explain"></p>
+    <h3>只改读出时刻的 10 格，解码能力会变吗？</h3>
+    <p id="eraseNote"></p>
+    <div class="tableWrap"><table id="ablate" aria-label="直接擦除部分记忆后解码能力的变化"></table></div>
+    <p class="note" id="control"></p>
+    <h3>换个读出器，能找回等待时间吗？</h3>
+    <p>固定同一份 GRU 记忆，分别交给两种探针。第二个探针见过更长的等待标签，成绩只用来排查读数偏差。两组都按等待时间的平均绝对误差计分，越小越好。</p>
+    <div class="tableWrap"><table id="range" aria-label="两种探针的等待时间平均绝对误差"></table></div>
+  </section>
+  <details>
+    <summary>为什么交换全部会让预测对调？</summary>
+    <p>GRU 每一步用旧记忆和新观察计算下一组记忆。交换全部 100 个数之后，A 收到 B 的记忆，又继续看到与 B 完全相同的画面和指令，因此会沿着 B 的计算过程走下去。完整交换是用来检查实验是否接对的基准。</p>
+    <p>部分移植更能帮助定位。只交换与方向关系密切的 10 格，比较预测移向对方的程度，再和随机交换相同数量的格子对照。局部干预也可能影响其他信息，单格的作用还可能随模型而变化。</p>
+    <p>擦除一次推力时，用同场景没有发出那条推力的参考球提供对应的记忆值。网络仍然能看到球的其他历史。若预测合并，只能说明这次动作造成的差异被消除了。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const names=['方向','力度','时间','随机']
+const tips=[
+  '先看两个预测圈，再点「交换全部 100 格」。如果青色和橙色互换位置，说明预测跟着记忆走。',
+  '把方向最敏感的 10 格换成没有这条推力时的值。比较两球间距，再换成随机 10 格作对照。',
+  '只替换随机 10 格，参考值仍取自同一开场下没有这条推力的球。',
+  '改用未发令时的记忆，两球预测合并。探针没有「未发令」选项，仍会强行猜方向和力度。下方读数在此条件下无效。',
+  '只交换与方向关系最强的 10 格。看两球离对方原预测还有多远，再比较随机移植。',
+  '用相同数量的随机格测试。上方只展示第一组随机选择，下方汇总多组随机结果。',
+  '两颗球后续看到的画面和指令完全相同。换完整组记忆，预测就随之对调。勾选实际落点，真实轨迹没有交换。'
+]
+let data,group,item,mode=0,delayIndex=0,feature=0,cell=0
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+function draw(){
+  const origin=item.paths[0][31],truth=item.paths.map(p=>p[32])
+  const original=item.states[0].pred,changed=item.states[mode].pred
+  const reveal=$('truth').checked
+  const points=[origin,...item.states.flatMap(s=>s.pred),...(reveal?truth:[])]
+  const bounds=[0,1].map(k=>{
+    const values=points.map(p=>p[k])
+    return [Math.min(...values),Math.max(...values)]
+  })
+  const [[l,r],[u,d]]=bounds
+  const scale=Math.min(380,246/(r-l),134/(d-u))
+  const colors=['#64efca','#ffbf70']
+  const circle=([x,y],rad,c,ring)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(ring?'none':c)+'" stroke="'+c+'" stroke-width="'+(ring?3:1)+'"/>'
+  const map=([x,y])=>[155+(x-(l+r)/2)*scale,126+(y-(u+d)/2)*scale]
+  const here=map(origin)
+  const pointsHTML=(pred,k)=>{
+    const vectors=pred.map((p,i)=>'<path d="M'+here+'L'+map(p)+'" stroke="'+colors[i]+'" stroke-width="2" stroke-dasharray="4 4"/>')
+    const actual=reveal?truth.map((p,i)=>circle(map(p),6,colors[i],false)).join(''):''
+    const rings=pred.map((p,i)=>circle(map(p),11+i*4,colors[i],true))
+    const title=k?(mode===0?'尚未干预':data.modes[mode]):'原预测'
+    return '<g transform="translate('+(310*k)+' 0)"><text x="155" y="28" font-size="17" text-anchor="middle">'+title+
+      '</text>'+vectors.join('')+actual+rings.join('')+circle(here,4,'white',false)+'</g>'
+  }
+  $('twins').innerHTML='<defs><pattern id="grid" width="31" height="32" patternUnits="userSpaceOnUse"><path d="M31 0H0V32" fill="none" stroke="#2a4d54"/></pattern></defs>'+
+    '<rect y="40" width="620" height="184" fill="url(#grid)"/><path d="M310 0V224" stroke="#547179"/>'+pointsHTML(original,0)+pointsHTML(changed,1)
+  $('gap').textContent=fmt(dist(...changed))
+  $('err').textContent=fmt((dist(changed[0],truth[0])+dist(changed[1],truth[1]))/2)
+  $('donor').textContent=fmt((dist(changed[0],original[1])+dist(changed[1],original[0]))/2)
+  $('verdict').textContent=tips[mode]
+}
+$('truth').onchange=draw
+function inspect(i){
+  const buttons=$('map').children
+  buttons[cell].tabIndex=-1
+  buttons[cell].setAttribute('aria-pressed','false')
+  cell=i
+  buttons[cell].tabIndex=0
+  buttons[cell].setAttribute('aria-pressed','true')
+  const [a,b]=item.states[mode].memory.map(h=>h[i])
+  $('readout').textContent='第 '+(i+1)+' 格　A '+fmt(a)+'　B '+fmt(b)+'　差 '+fmt(a-b)
+}
+for(let i=0;i<100;i++){
+  const b=document.createElement('button')
+  b.textContent=i+1
+  b.tabIndex=-1
+  b.onclick=b.onfocus=()=>inspect(i)
+  b.onkeydown=e=>{
+    const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[e.key]
+    if(!move)return
+    e.preventDefault()
+    $('map').children[Math.min(99,Math.max(0,i+move))].focus()
+  }
+  $('map').appendChild(b)
+}
+function heat(reset){
+  const marked=feature<3?group.top[feature]:item.random
+  const [a,b]=item.states[mode].memory
+  const diff=a.map((v,i)=>v-b[i])
+  const span=Math.max(.00001,...item.states.flatMap(s=>s.memory[0].map((v,i)=>Math.abs(v-s.memory[1][i]))))
+  Array.from($('map').children).forEach((el,i)=>{
+    const t=Math.sqrt(Math.abs(diff[i])/span)
+    const target=diff[i]>0?[2,114,95]:[176,80,5]
+    el.style.backgroundColor='rgb('+target.map(v=>Math.round(246+(v-246)*t)).join(',')+')'
+    el.style.color=t>.72?'#fff':'#142f32'
+    el.className=marked.includes(i)?'hot':''
+    el.title='第 '+(i+1)+' 格，差 '+fmt(diff[i])
+  })
+  $('stage').textContent=mode===0?'原始状态':'干预后'
+  $('rank').textContent=names[feature]+(feature===3?'对照':'敏感格')+'　'+marked.map(i=>i+1).join('、')
+  mark('features',feature)
+  inspect(reset?marked[0]:cell)
+}
+function command([x,y]){
+  return '→↘↓↙←↖↑↗'[(Math.round(Math.atan2(y,x)*4/Math.PI)+8)%8]+' '+fmt(Math.hypot(x,y))
+}
+function intervene(i){
+  mode=i
+  mark('actions',i)
+  const rows=item.states[i].decoded.map(([dir,power,age],j)=>[
+    '<b class="'+(j?'b':'a')+'">'+(j?'B':'A')+'</b>',command(item.pushes[j]),dir,fmt(power),age.toFixed(2)])
+  table('sample',['球','原推力','读出方向','读出力度','已等 / 帧'],rows)
+  $('event').textContent='第 '+item.issued+' 帧，两颗球收到相反推力。第 31 帧画面依然完全相同。'+
+    '两条指令都已等了 '+item.delay+' 帧。'
+  draw()
+  if(i===1||i===4)feature=0
+  if(i===2||i===5)feature=3
+  heat(true)
+  const s=group.scores[delayIndex]
+  $('effectTitle').textContent='延迟 '+s.delay+' 帧时，擦除与移植怎样改变预测？'
+  table('effect',['干预','预测间距','落点误差','距对方原预测'],s.stats.map((s,i)=>[data.modes[i],fmt(s.gap),fmt(s.err),fmt(s.donor)]),mode)
+  $('explain').textContent='两球实际平均间距为 '+fmt(s.gap)+' 像素。落点误差按各自真值算。最后一列越小，预测越接近对方原预测。随机组平均了 '+data.randomN+' 套选格方案。'
+}
+function selectDelay(i){
+  delayIndex=i
+  item=group.examples[i]
+  mark('delays',i)
+  table('decode',['延迟','方向正确率','力度正确率','平均读出 / 帧','平均绝对误差 / 帧'],
+    group.scores.map(s=>[s.delay+' 帧',percent(s.dir),percent(s.power),s.ageRead.toFixed(2),s.age.toFixed(2)]),i)
+  intervene(mode)
+}
+function selectModel(){
+  const i=+$('version').value
+  group=data.groups[i]
+  $('device').textContent=data.device+' · '+data.models[i]
+  $('setup').textContent=(i?'变力度版用 0.675、1.350 和 2.025 三档力度训练。':'上课原版的训练推力固定为 1.350。')+
+    '训练最长延迟 5 帧。每种延迟复用 '+data.n/24+' 个开场，组合 8 个方向和 3 档力度，合计 '+data.n+' 颗球（'+data.n/2+' 对）。网页种子只改变上方示例。'
+  $('eraseNote').textContent='这组实验单独做。合并已等 1～5 帧的 '+data.testN+' 条记录，在第 31 帧把选中格替换为探针拟合样本的平均值，再让探针读数。'
+  const labels=['保留原记忆','擦除方向 10 格','擦除力度 10 格','擦除时间 10 格','擦除随机 10 格']
+  table('ablate',['读出前干预','方向正确率','力度正确率','等待误差 / 帧'],group.ablate.map((s,i)=>[labels[i],percent(s.dir),percent(s.power),s.age.toFixed(2)]))
+  const c=data.untrained
+  $('control').textContent='同样的读出器训练方法，换成从未训练过的随机 GRU，也能读对 '+percent(c.dir)+' 的方向，但力度只对 '+percent(c.power)+'，等待误差为 '+c.age.toFixed(2)+' 帧。延迟 5 帧时，随机网络自己的预测头只把两球分开 '+fmt(c.gap5)+' 像素。'
+  table('range',['真实等待','只学过 1～5 帧','另学过 1～12 帧'],group.scores.map(s=>[s.delay+' 帧',s.age.toFixed(2)+' 帧',s.longRead.age.toFixed(2)+' 帧']))
+  selectDelay(delayIndex)
+}
+$('version').onchange=selectModel
+choices('features',names,i=>{feature=i;heat(true)})
+async function load(demo){
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson21/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('version').options.length){
+      data.models.forEach((name,i)=>$('version').add(new Option(name,i)))
+      choices('delays',data.groups[0].examples.map(e=>'延迟 '+e.delay+' 帧'),selectDelay)
+      choices('actions',data.modes,intervene)
+    }
+    if(demo){
+      mode=feature=delayIndex=0
+      $('version').value='0'
+      $('truth').checked=false
+    }
+    selectModel()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
