@@ -34,7 +34,7 @@ DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson30/demo": "lesson30.json", "/api/lesson31/demo": "lesson31.json",
          "/api/lesson32/demo": "lesson32.json", "/api/lesson33/demo": "lesson33.json",
          "/api/lesson34/demo": "lesson34.json", "/api/lesson35/demo": "lesson35.json",
-         "/api/lesson36/demo": "lesson36.json"}
+         "/api/lesson36/demo": "lesson36.json", "/api/lesson37/demo": "lesson37.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
@@ -54,7 +54,7 @@ PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson30": 30, "/lesson30.html": 30, "/lesson31": 31, "/lesson31.html": 31,
          "/lesson32": 32, "/lesson32.html": 32, "/lesson33": 33, "/lesson33.html": 33,
          "/lesson34": 34, "/lesson34.html": 34, "/lesson35": 35, "/lesson35.html": 35,
-         "/lesson36": 36, "/lesson36.html": 36}
+         "/lesson36": 36, "/lesson36.html": 36, "/lesson37": 37, "/lesson37.html": 37}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -309,7 +309,7 @@ class Handler(BaseHTTPRequestHandler):
                      "/api/lesson22/run", "/api/lesson23/run", "/api/lesson24/run", "/api/lesson25/run",
                      "/api/lesson26/run", "/api/lesson27/run", "/api/lesson28/run", "/api/lesson29/run",
                      "/api/lesson30/run", "/api/lesson31/run", "/api/lesson32/run", "/api/lesson33/run",
-                     "/api/lesson34/run", "/api/lesson35/run", "/api/lesson36/run"):
+                     "/api/lesson34/run", "/api/lesson35/run", "/api/lesson36/run", "/api/lesson37/run"):
             continual = {"/api/lesson10/run": 10, "/api/lesson11/run": 11,
                          "/api/lesson12/run": 12, "/api/lesson13/run": 13,
                          "/api/lesson14/run": 14, "/api/lesson15/run": 15,
@@ -322,12 +322,13 @@ class Handler(BaseHTTPRequestHandler):
                          "/api/lesson30/run": 30, "/api/lesson31/run": 31,
                          "/api/lesson32/run": 32, "/api/lesson33/run": 33,
                          "/api/lesson34/run": 34, "/api/lesson35/run": 35,
-                         "/api/lesson36/run": 36}.get(route)
+                         "/api/lesson36/run": 36, "/api/lesson37/run": 37}.get(route)
+            control = continual in (36, 37)
             adapt = route == "/api/lesson9/run"
             ood = route == "/api/lesson8/run"
             with_risk = route == "/api/lesson7/run"
             try:
-                if continual == 36:
+                if control:
                     body = self.read_json(object_pairs_hook=control_fields)
                 elif continual:
                     body = self.read_json(object_pairs_hook=continual_fields)
@@ -340,7 +341,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(body, dict):
                     raise ValueError
             except ValueError:
-                if continual == 36:
+                if control:
                     return self.reply({"error": "请输入有效的种子、环境和目标坐标（3 到 29）。"}, 400)
                 if continual:
                     return self.reply({"error": "请输入 1 到 999999 之间的整数种子。"}, 400)
@@ -360,11 +361,14 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
                     lab.active = continual
             try:
-                if continual == 36:
+                if control:
                     from lesson36_world import WORLDS
                     if body["world"] >= len(WORLDS):
                         return self.reply({"error": "请选择有效的环境。"}, 400)
-                    from lesson36 import run_experiment as run_scene
+                    if continual == 37:
+                        from lesson37 import run_experiment as run_scene
+                    else:
+                        from lesson36 import run_experiment as run_scene
                 elif continual == 35:
                     from lesson35 import run_experiment as run_scene
                 elif continual == 34:
