@@ -23,7 +23,8 @@ DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson8/demo": "lesson8.json", "/api/lesson9/demo": "lesson9.json",
          "/api/lesson10/demo": "lesson10.json", "/api/lesson11/demo": "lesson11.json",
          "/api/lesson12/demo": "lesson12.json", "/api/lesson13/demo": "lesson13.json",
-         "/api/lesson14/demo": "lesson14.json", "/api/lesson15/demo": "lesson15.json"}
+         "/api/lesson14/demo": "lesson14.json", "/api/lesson15/demo": "lesson15.json",
+         "/api/lesson16/demo": "lesson16.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
@@ -32,7 +33,8 @@ PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson8": 8, "/lesson8.html": 8, "/lesson9": 9, "/lesson9.html": 9,
          "/lesson10": 10, "/lesson10.html": 10, "/lesson11": 11, "/lesson11.html": 11,
          "/lesson12": 12, "/lesson12.html": 12, "/lesson13": 13, "/lesson13.html": 13,
-         "/lesson14": 14, "/lesson14.html": 14, "/lesson15": 15, "/lesson15.html": 15}
+         "/lesson14": 14, "/lesson14.html": 14, "/lesson15": 15, "/lesson15.html": 15,
+         "/lesson16": 16, "/lesson16.html": 16}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -269,10 +271,11 @@ class Handler(BaseHTTPRequestHandler):
         if route in ("/api/lesson6/run", "/api/lesson7/run", "/api/lesson8/run",
                      "/api/lesson9/run", "/api/lesson10/run", "/api/lesson11/run",
                      "/api/lesson12/run", "/api/lesson13/run", "/api/lesson14/run",
-                     "/api/lesson15/run"):
+                     "/api/lesson15/run", "/api/lesson16/run"):
             continual = {"/api/lesson10/run": 10, "/api/lesson11/run": 11,
                          "/api/lesson12/run": 12, "/api/lesson13/run": 13,
-                         "/api/lesson14/run": 14, "/api/lesson15/run": 15}.get(route)
+                         "/api/lesson14/run": 14, "/api/lesson15/run": 15,
+                         "/api/lesson16/run": 16}.get(route)
             adapt = route == "/api/lesson9/run"
             ood = route == "/api/lesson8/run"
             with_risk = route == "/api/lesson7/run"
@@ -306,7 +309,9 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
                     lab.active = continual
             try:
-                if continual == 15:
+                if continual == 16:
+                    from lesson16 import run_experiment as run_scene
+                elif continual == 15:
                     from lesson15 import run_experiment as run_scene
                 elif continual == 14:
                     from lesson14 import run_experiment as run_scene

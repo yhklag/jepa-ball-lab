@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十六课 · 动态隐藏变量与信念状态 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1130px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+h3{font-size:14px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:11px}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.top{margin-bottom:12px}
+#events{gap:6px}
+#events button{padding:5px 10px}
+#events button[aria-pressed=true]{color:var(--green);border-color:#7db8aa;background:var(--pale)}
+.frameLabel{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+canvas{display:block;width:100%;height:auto}
+#field{max-width:420px;border-radius:12px;background:#102e36;margin:auto}
+.guide{justify-content:center;text-align:center;flex-wrap:wrap;font-size:12px;color:var(--sub);gap:3px 13px}
+.guide i{display:inline-block;vertical-align:middle;width:16px;height:0;margin-right:5px;border-top:2px solid var(--green)}
+.guide i.band{border:0;height:9px;background:#c4eadf;border-radius:2px}
+.guide i.truth{border-top:2px dashed #344554}
+.controls{gap:7px;margin-top:auto}
+.controls input{flex:1;min-width:60px;margin:0 2px}
+.controls button{padding:6px 10px}
+#play{min-width:72px}
+#current{font-weight:bold;font-size:13px}
+#status{color:var(--green);font-size:13px;font-weight:600}
+#panel{gap:12px}
+.toggle{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--green);font-size:13px;font-weight:600}
+.toggle input{width:16px;height:16px;margin:0}
+.chart{min-width:0}
+.chart h3 b{color:var(--green);font-size:18px;margin-left:9px}
+.chart .spread{gap:2px 8px}
+.chart canvas{height:104px;cursor:crosshair;touch-action:pan-y}
+.rule{border-top:1px solid var(--line);padding-top:12px}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.methods button{display:flex;gap:3px;flex-direction:column;align-items:flex-start;padding:8px 12px}
+.methods button[aria-pressed=true]{background:var(--tint);border-color:var(--edge)}
+.methods button[aria-pressed=false]{color:var(--sub)}
+.methods button[aria-pressed=false] i{background:white}
+.methods b{font-size:19px;line-height:1.45}
+.methods i,.bar i{display:inline-block;width:9px;height:9px;border:2px solid var(--dot);background:var(--dot);border-radius:50%;margin-right:6px}
+.note{background:#eff7f4;border-radius:11px;padding:11px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+#panel .note{margin-top:auto}
+#batch,details{margin-top:16px}
+.results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.bar{display:grid;grid-template-columns:84px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:8px 0}
+.bar b{text-align:right}
+.bar div{height:11px;border-radius:3px;background:#f1f5f5}
+.bar div span{display:block;height:100%;border-radius:3px;background:var(--dot)}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+@media(max-width:1060px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start}
+  .methods button{padding:8px}
+}
+@media(max-width:900px){
+  main,nav>div{width:min(95%,690px)}
+  .layout,.results{grid-template-columns:1fr}
+  .results{gap:14px}
+  header{padding:14px 0}
+  #field{max-width:400px}
+  .chart canvas{height:112px}
+  #panel .note{margin-top:0}
+  .controls{margin-top:0}
+}
+@media(max-width:640px){
+  body{font-size:13px}.brand svg{width:29px;height:29px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,.controls button,#events button{padding:6px 8px;font-size:12px}
+  #events{gap:5px}
+  #play{min-width:62px}
+  .methods button{padding:7px 6px}
+  .methods b{font-size:16px}
+  .methods{gap:5px}
+  .chart canvas{height:100px}
+  .guide{font-size:11px;gap:3px 9px}
+  .chart .sub{font-size:11px}
+  .results table{font-size:12px}
+  .bar{grid-template-columns:80px 1fr 56px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>自旋突然反向，小球的下一步还能猜准吗？</h1>
+    <p>第十六课 · 动态隐藏变量与信念状态　跟着轨迹，逐帧判断球往哪边转、减速有多快。</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="73"></label>
+    <button id="run" class="primary">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p id="notice" role="status">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="spread wrap top">
+    <div class="row wrap" id="events" aria-label="跳转到关键帧">
+      <button id="start">从头看</button><button id="reverse">自旋反向</button><button id="change">阻力改变</button>
+      <button id="collision">碰墙</button><button id="kick">推球</button>
+    </div>
+    <span id="source" class="sub" role="status"></span>
+  </div>
+
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>小球轨迹</h2><span class="frameLabel" id="frame"></span></div>
+      <canvas id="field" width="900" height="900" role="img" aria-label="实线为实际轨迹，彩色虚线为从当前帧出发的三组预测"></canvas>
+      <div id="fieldnote" class="row guide"></div>
+      <div class="row controls">
+        <button class="primary" id="play">▶ 播放</button>
+        <button id="prev" aria-label="上一帧">−1</button>
+        <input id="time" type="range" min="0" step="1" aria-label="预测起点">
+        <button id="next" aria-label="下一帧">+1</button>
+        <output id="current" for="time"></output>
+      </div>
+      <div class="spread wrap"><span id="status"></span><small id="force"></small></div>
+    </section>
+
+    <section id="panel">
+      <div class="spread wrap">
+        <h2>模型现在相信什么？</h2>
+        <label class="toggle"><input type="checkbox" checked id="reveal">揭晓真值与未来</label>
+      </div>
+      <div class="row guide">
+        <span><i></i>当前估计</span><span><i class="band"></i>10% 至 90% 分位区间</span><span id="truthkey"><i class="truth"></i>真实值</span>
+      </div>
+      <div class="chart">
+        <div class="spread wrap"><h3>自旋<b id="spinValue"></b></h3><span class="sub" id="spinRange"></span></div>
+        <canvas id="spin" role="img" aria-label="自旋的逐帧估计与分位区间"></canvas>
+      </div>
+      <div class="chart">
+        <div class="spread wrap"><h3>每帧阻力损失<b id="dragValue"></b></h3><span class="sub" id="dragRange"></span></div>
+        <canvas id="drag" role="img" aria-label="阻力的逐帧估计与分位区间"></canvas>
+      </div>
+      <div class="spread wrap rule"><h3 id="compare"></h3><small>点选下方色块可隐藏或显示预测线</small></div>
+      <div class="methods" id="methods" aria-label="选择显示的预测线"></div>
+      <div class="note" id="explain"></div>
+    </section>
+  </div>
+
+  <section id="batch">
+    <div class="spread wrap"><h2 id="examTitle">换一批球，追踪两种变化有用吗？</h2><span class="sub" id="count"></span></div>
+    <div class="results">
+      <div>
+        <h3 id="endTitle"></h3>
+        <div id="bars"></div>
+        <p class="sub" id="wins"></p>
+      </div>
+      <div>
+        <table><thead><tr><th>隐藏变量</th><th>平均绝对误差</th><th>区间覆盖率</th></tr></thead><tbody id="scores"></tbody></table>
+        <p class="sub" style="margin-top:8px">覆盖率统计真值落进浅绿色区间的比例。区间取中间 80% 的估计分布，实际覆盖率要用新球核对。</p>
+      </div>
+    </div>
+    <div class="note" id="rank"></div>
+  </section>
+  <details>
+    <summary>怎样读懂信念状态，怎样做公平对照？</summary>
+    <p><b>先回到反向前。</b>关闭「揭晓真值与未来」，向前走一帧，比较三种预测。再揭晓答案，看新的观测是否足以修正原来的判断。上方按钮只控制回放，标注的突变时间不会交给预测器。</p>
+    <p><b>自旋决定转向，阻力影响减速。</b>屏幕上向右和向下为正。自旋为正时顺时针偏转，每单位约对应每帧 8°。阻力 7% 表示仅考虑阻力时，每帧损失当前速度大小的 7%。碰墙和推力也会改变运动，判断时要分开看。</p>
+    <p><b>为什么画一个区间？</b>近似相同的轨迹可能对应不止一种解释。模型给每种可能的状态分配权重，这些权重合在一起就是信念状态。深绿线是估计均值，浅绿带从第 10 百分位延伸到第 90 百分位。带子窄表示估计集中，仍有可能偏离真值。</p>
+    <p><b>三组共用同一套预测权重。</b>每组都看同样的已知推力计划。「在线追踪」每帧更新两项估计。「固定估计」从第 4 帧起沿用当时的估计。「只追自旋」更新自旋，把阻力固定为 7%。模拟器真值仅作展示与评分。重新实验会更换球和考题，保留已训练权重。</p>
+    <p><b>评分方式。</b>时间条表示预测起点。走到最后一个可选起点仍然留出完整的未来窗口。比较预测终点到实际球心的直线距离。相邻窗口可能来自同一条轨迹，不能把每个窗口都当成独立的小球。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=(x,n=2)=>x.toFixed(n)
+const pct=x=>fmt(100*x,1)+'%'
+const value=(k,x)=>k==='spin'?(x>0?'+':'')+fmt(x):pct(x)
+const modes={
+  online:{label:'在线追踪',line:'#55efc8',dot:'#0c9c80',edge:'#8bcbbb',tint:'#e3f7f0'},
+  fixed:{label:'固定估计',line:'#ffb96d',dot:'#d9832b',edge:'#e7bd89',tint:'#fff5e8'},
+  spinOnly:{label:'只追自旋',line:'#c0adff',dot:'#8268ce',edge:'#c3b4ec',tint:'#f5f1ff'}
+}
+const ids=Object.keys(modes)
+const shown=new Set(ids)
+let data,last,timer
+const current=()=>Number($('time').value)
+const reveal=()=>$('reveal').checked
+function line(ctx,points,color,width,dash=[]){
+  ctx.beginPath()
+  for(const [x,y] of points) ctx.lineTo(x,y)
+  ctx.lineWidth=width
+  ctx.strokeStyle=color
+  ctx.setLineDash(dash)
+  ctx.stroke()
+  ctx.setLineDash([])
+}
+function dot(ctx,[x,y],r,fill,stroke,width=.1){
+  ctx.beginPath()
+  ctx.arc(x,y,r,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function drawField(t){
+  const {path,forecasts,size,radius,horizon}=data
+  const ctx=$('field').getContext('2d'),s=ctx.canvas.width/(size+1),here=path[t]
+  ctx.setTransform(s,0,0,s,s/2,s/2)
+  ctx.fillStyle='#254b52'
+  ctx.fillRect(-.5,-.5,size+1,size+1)
+  const bg=ctx.createLinearGradient(0,0,size,size)
+  bg.addColorStop(0,'#163e46')
+  bg.addColorStop(1,'#0b2730')
+  ctx.fillStyle=bg
+  ctx.fillRect(0,0,size,size)
+  ctx.lineCap='round'
+  ctx.lineJoin='round'
+  for(let i=0;i<=size;i+=4){
+    line(ctx,[[i,0],[i,size]],'#34565c',.045)
+    line(ctx,[[0,i],[size,i]],'#34565c',.045)
+    for(let j=0;j<=size;j+=4) dot(ctx,[i,j],.085,'#527079')
+  }
+  const trail=path.slice(0,t+1)
+  line(ctx,trail,'#97b3ba',.14)
+  trail.slice(0,-1).forEach(p=>dot(ctx,p,.16,'#c2d7dc'))
+  dot(ctx,path[0],.34,'#12343a','#b3d3da',.12)
+  if(reveal()){
+    const future=path.slice(t,t+horizon+1)
+    line(ctx,future,'#f6fffe',.2)
+    future.slice(1).forEach(p=>dot(ctx,p,.2,'#fff'))
+    dot(ctx,future.at(-1),.72,'#ffffff19','#fff',.13)
+  }
+  for(const k of [...ids].reverse()){
+    if(!shown.has(k)) continue
+    const pred=forecasts[t][k],color=modes[k].line
+    line(ctx,[here,...pred],color,.19,[.42,.28])
+    dot(ctx,pred.at(-1),.42,color,'#0c2b33',.11)
+  }
+  dot(ctx,here,radius,'#ffffff15','#e5ffff',.11)
+  dot(ctx,here,.39,'#fff','#0d323a',.09)
+  $('fieldnote').textContent='灰线为已走轨迹，彩色虚线为预测'+(reveal()?'，白线为实际未来':'')
+}
+const chartLeft=42,chartRight=14
+function drawChart(k,t){
+  const a=data[k],spin=k==='spin',canvas=$(k),ctx=canvas.getContext('2d')
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,3)
+  if(!w||!h) return
+  const cw=Math.round(w*dpr),ch=Math.round(h*dpr)
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  ctx.setTransform(cw/w,0,0,ch/h,0,0)
+  ctx.clearRect(0,0,w,h)
+  const ymin=spin?-1.5:0,ymax=spin?1.5:.16
+  const x=i=>chartLeft+(w-chartLeft-chartRight)*i/last
+  const y=v=>11+(h-33)*(ymax-v)/(ymax-ymin)
+  ctx.font='11px "Microsoft YaHei UI", sans-serif'
+  ctx.textBaseline='middle'
+  ctx.textAlign='right'
+  ctx.fillStyle='#566e75'
+  for(const v of [ymax,(ymin+ymax)/2,ymin]){
+    line(ctx,[[x(0),y(v)],[x(last),y(v)]],v===0&&spin?'#a8babd':'#d9e5e4',1,[4,3])
+    ctx.fillText(spin?String(v):Math.round(v*100)+'%',x(0)-7,y(v))
+  }
+  ctx.textAlign='center'
+  for(let i=0;i<=5;i++){
+    const step=Math.round(last*i/5)
+    ctx.fillText(String(step),x(step),h-8)
+  }
+  const points=series=>series.slice(0,t+1).map((v,i)=>[x(i),y(v)])
+  ctx.fillStyle='rgba(68,187,152,.25)'
+  ctx.beginPath()
+  for(const [u,v] of [...points(a.high),...points(a.low).reverse()])ctx.lineTo(u,v)
+  ctx.closePath()
+  ctx.fill()
+  line(ctx,points(a.mean),'#087b66',2.2)
+  if(reveal())line(ctx,points(a.truth),'#344554',1.6,[4,3])
+  line(ctx,[[x(t),y(ymax)],[x(t),y(ymin)]],'#76a99e',1)
+  line(ctx,[[x(t),y(a.low[t])],[x(t),y(a.high[t])]],'#8bcbbb',4)
+  if(reveal())dot(ctx,[x(t),y(a.truth[t])],3.2,'#344554','#fff',1)
+  dot(ctx,[x(t),y(a.mean[t])],4.1,'#087b66','#fff',1.3)
+  $(k+'Value').textContent=value(k,a.mean[t])
+  $(k+'Range').textContent='区间 '+value(k,a.low[t])+' 至 '+value(k,a.high[t])+
+    (reveal()?'　真值 '+value(k,a.truth[t]):'')
+}
+function explain(t){
+  const {reverse,change,forecasts,horizon}=data
+  if(!reveal()) return '<b>先猜再核对。</b> 哪条虚线会离第 '+(t+horizon)+' 帧的球心更近？开启「揭晓真值与未来」检查。'
+  const errors=forecasts[t].error
+  const best=Math.min(...Object.values(errors))
+  const winner=ids.filter(k=>errors[k]===best).map(k=>modes[k].label).join('、')
+  let hint='切换上面的标记帧，比较方向和速度各自发生的变化。'
+  if(t<4)hint='前 4 帧两组一起更新。从第 4 帧起，橙色组就一直沿用当时的估计。'
+  else if(t===reverse-1)hint='反向还没发生，模型无法提前看到突变。点 +1，观察新画面怎样改变估计。'
+  else if(t===change-1)hint='阻力即将改变。试试再走几帧，哪一组能及时修正速度？'
+  else if(t>=reverse&&t<=reverse+3)hint='自旋在第 '+reverse+' 帧反向。观察深绿线多久才跟上黑色虚线。'
+  else if(t>=change&&t<=change+3)hint='第 '+change+' 帧阻力改变了。紫色组却始终按每帧损失 7% 的速度推演。'
+  return '<b>这一帧最接近的是'+winner+'。</b> '+hint
+}
+function refresh(){
+  const t=current(),end=t+data.horizon
+  $('frame').textContent='第 '+t+' 帧 → 第 '+end+' 帧'
+  $('current').textContent=t+' / '+last
+  $('prev').disabled=t===0
+  $('next').disabled=t===last
+  $('time').setAttribute('aria-valuetext','第 '+t+' 帧')
+  $('truthkey').hidden=!reveal()
+  const labels=data.events.filter(e=>e.t===t&&(reveal()||['推球','碰墙'].includes(e.label)))
+  $('status').textContent=labels.map(e=>e.label).join(' · ')||(t===0?'初始画面':'连续观察中')
+  $('force').textContent='本帧推力 ('+data.push[t].map(v=>fmt(v)).join(', ')+')'
+  for(const b of $('events').children)b.setAttribute('aria-pressed',Number(b.dataset.t)===t)
+  $('compare').textContent=reveal()?'第 '+end+' 帧的落点误差':'第 '+end+' 帧的位置预测'
+  for(const k of ids){
+    $(k).setAttribute('aria-pressed',shown.has(k))
+    $(k).querySelector('b').textContent=reveal()?fmt(data.forecasts[t].error[k])+' px':(shown.has(k)?'已显示':'已隐藏')
+  }
+  $('explain').innerHTML=explain(t)
+  drawField(t)
+  drawChart('spin',t)
+  drawChart('drag',t)
+}
+function report(){
+  const {exam:e,horizon}=data
+  $('count').textContent=e.n+' 颗新球 · '+e.windows+' 个预测窗口'
+  $('endTitle').textContent=horizon+' 帧后平均落点误差 · 越低越好'
+  const max=Math.max(...Object.values(e.errors))||1
+  $('bars').innerHTML=ids.map(k=>'<div class="bar" style="--dot:'+modes[k].dot+'"><span><i></i>'+modes[k].label+
+    '</span><div><span style="width:'+100*e.errors[k]/max+'%"></span></div><b>'+fmt(e.errors[k])+' px</b></div>').join('')
+  $('wins').textContent='在 '+pct(e.wins)+' 的窗口中，在线追踪比固定估计更接近真实落点。'
+  $('scores').innerHTML='<tr><td>自旋</td><td>'+fmt(e.maeSpin,3)+'</td><td>'+pct(e.coverageSpin)+'</td></tr>'+
+    '<tr><td>阻力</td><td>'+fmt(100*e.maeDrag,2)+' 个百分点</td><td>'+pct(e.coverageDrag)+'</td></tr>'
+  $('rank').innerHTML='<b>为什么研究两个量？</b> 让 192 颗校准球从同一点向 8 个方向试射。从画面量出 8 个球心，得到 16 个坐标。前两个主方向解释了 '+
+    pct(e.share)+' 的差异。要解释至少 95% 的差异，球心坐标需要 '+e.rank+' 个主方向，冻结编码器的图像特征需要 '+e.featureRank+' 个。线性维数受表示方式影响，不能直接等同于物理变量个数。'
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent=current()===last?'▶ 回放':'▶ 播放'
+}
+function seek(t){
+  $('time').value=Math.min(last,Math.max(0,t))
+  pause()
+  refresh()
+}
+$('play').onclick=()=>{
+  if(timer){pause();return}
+  if(current()===last)seek(0)
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('time').stepUp()
+    refresh()
+    if(current()===last)pause()
+  },360)
+}
+$('prev').onclick=()=>seek(current()-1)
+$('next').onclick=()=>seek(current()+1)
+$('time').oninput=()=>seek(current())
+$('reveal').onchange=refresh
+for(const k of ['spin','drag']){
+  $(k).onclick=e=>{
+    const ratio=(e.offsetX-chartLeft)/($(k).clientWidth-chartLeft-chartRight)
+    seek(Math.round(last*ratio))
+  }
+}
+for(const k of ids){
+  const m=modes[k],button=document.createElement('button')
+  button.id=k
+  button.style.cssText='--dot:'+m.dot+';--edge:'+m.edge+';--tint:'+m.tint
+  button.innerHTML='<span><i></i>'+m.label+'</span><b></b>'
+  button.onclick=()=>{
+    if(shown.has(k))shown.delete(k)
+    else shown.add(k)
+    refresh()
+  }
+  $('methods').append(button)
+}
+window.addEventListener('resize',()=>{if(data)refresh()})
+function display(result,source){
+  data=result
+  last=Math.min(data.path.length-1-data.horizon,data.forecasts.length-1)
+  $('time').max=last
+  $('source').textContent=source+' · 种子 '+data.seed
+  $('seed').value=data.seed
+  $('notice').hidden=true
+  $('lab').hidden=false
+  const first=label=>data.events.find(e=>e.label===label&&e.t<=last)?.t
+  const jumps={start:0,reverse:data.reverse-1,change:data.change-1,collision:first('碰墙'),kick:first('推球')}
+  for(const [id,t] of Object.entries(jumps)){
+    const b=$(id)
+    b.hidden=t==null||t<0||t>last
+    b.dataset.t=t
+    b.onclick=()=>seek(t)
+  }
+  $('reverse').textContent='反向前一帧'
+  $('change').textContent='阻力改变前一帧'
+  report()
+  seek(data.reverse+2)
+}
+function warn(msg){
+  $('notice').className='error'
+  $('notice').hidden=false
+  $('notice').textContent=msg
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+async function experiment(demo){
+  const form=$('settings')
+  pause()
+  for(const el of form.elements)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  if(!demo)$('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson16/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    display(result,demo?'内置实录':'本机重跑')
+  }catch(err){warn((demo?'实录读取失败，请尝试重新实验。':'实验未切换。')+err.message)}
+  finally{
+    $('run').textContent='重新实验'
+    for(const el of form.elements)el.disabled=false
+  }
+}
+$('settings').onsubmit=e=>{e.preventDefault();experiment(false)}
+experiment(true)
+</script>
+</body>
+</html>
