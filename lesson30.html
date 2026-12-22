@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十课 · 元认知与自主校准 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,51fr) minmax(0,49fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+#controls{display:grid;gap:9px;margin-bottom:14px}
+.choose{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
+.choose>div{display:flex;flex-wrap:wrap;gap:6px}
+.choose button{flex:auto;padding:6px}
+.choose button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#field{display:block;width:100%;border-radius:12px;background:#102e36}
+#plan{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px}
+#legend{display:flex;align-items:center;justify-content:center;gap:5px 17px;flex-wrap:wrap;font-size:13px}
+#legend b{white-space:nowrap}
+#scrub{min-width:60px;flex:1}
+#play{min-width:76px}
+#frame{min-width:5em;text-align:right}
+.note.warn{background:#fff3de;color:#8b530d}
+
+#advance{flex:1}
+#review,#wiringTruth{cursor:pointer;font-size:13px}
+#reality,#known{color:#7a4810;background:#fff5e8}
+#history{font-size:13px;color:var(--sub);display:grid;gap:4px}
+#history>div{border-left:3px solid #9fcfc3;padding-left:8px}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#actions>div{border:1px solid var(--line);background:#f8faf9;border-radius:11px;padding:9px 12px}
+#actions>div.chosen{border-color:var(--green);background:var(--pale);color:#04644f}
+#actions>div.off{background:white;color:#73848b}
+#actions b{font-size:13px}
+#actions strong{font-size:19px;line-height:1.3;letter-spacing:-.03em}
+#actions .spread{flex-wrap:wrap;gap:1px 7px}
+#actions .chosen b:before{content:"✓ ";font-weight:700}
+#actions small{display:block;margin-top:3px}
+#reading,#policy{font-size:13px}
+.track{height:9px;background:#e4eeeb;border-radius:7px;overflow:hidden}
+.track span{display:block;height:100%;background:var(--green)}
+#beliefs,#alternatives{display:grid;gap:6px}
+.meter{display:grid;grid-template-columns:5.4em minmax(30px,1fr) auto;align-items:center;gap:10px;font-size:13px}
+.meter strong{text-align:right}
+.meter.fault span{background:#bd6a25}
+.meter.other span{background:#466caf}
+#controller{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:center}
+#controller>div{display:grid;gap:9px}
+#circuit{display:block;width:100%;border-radius:12px;background:#102e36}
+#round{flex:1;min-width:40px}
+#roundLabel{font-size:13px;text-align:center}
+#linkChart{width:100%;display:block}
+#linkControls button{font-size:12px}
+#wiringDetails{font-size:12px;color:var(--sub);overflow-x:auto}
+#wiringDetails th,#wiringDetails td{padding:4px 6px;font-size:12px}
+section.group,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+.blue{color:#3562a2}
+.teal{color:var(--green)}
+.gold{color:#935615}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout,#controller{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select,.choose button{padding:5px 7px;font-size:12px}
+  .choose{gap:6px 8px}
+  .choose>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #methods button{padding:5px 1px}
+  #legend{gap:4px 10px;font-size:12px}
+  #actions>div{padding:8px}
+  #actions b{font-size:12px}
+  #actions strong{font-size:16px}
+  table{font-size:12px}
+}
+@media(max-width:440px){
+  #methods{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a><a href="/lesson25">第二十五课</a><a href="/lesson26">第二十六课</a><a href="/lesson27">第二十七课</a><a href="/lesson28">第二十八课</a><a href="/lesson29">第二十九课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>该继续追球，还是先检查光门？</h1>
+    <p>第三十课 · 元认知与自主校准</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div id="controls">
+    <div class="spread wrap">
+      <p>每局只有 9 点。先猜下一步最值得做什么，再比较各项行动的预计损失。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="choose"><b>现场</b><div id="cases" role="group" aria-label="切换实验现场"></div></div>
+    <div class="choose"><b>策略</b><div id="methods" role="group" aria-label="选择实验策略"></div></div>
+  </div>
+  <div class="layout">
+    <section id="plot">
+      <div class="spread wrap">
+        <h2 id="title"></h2><select id="checkStep" aria-label="复盘哪次测量" hidden></select>
+        <span class="pill" id="gate"></span>
+      </div>
+      <div id="plan"></div>
+      <svg id="field" viewBox="0 0 600 334" role="img" aria-label="光门与小球"></svg>
+      <div id="legend" class="wrap"></div>
+      <div class="row" id="player">
+        <button id="play">▶ 回放</button>
+        <input id="scrub" type="range" min="32" max="43" step="1" aria-label="当前帧">
+        <span id="frame"></span>
+      </div>
+      <p id="motion" class="sub"></p>
+      <p class="note" id="policy"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2 id="stage"></h2><span class="pill" id="cost"></span></div>
+      <div id="beliefs"></div>
+      <div class="spread wrap"><h3 id="riskTitle">预计损失</h3><small id="riskHint"></small></div>
+      <div id="actions"></div>
+      <p id="reading" aria-live="polite"></p>
+      <p id="verdict" class="note" aria-live="polite"></p>
+      <div class="row">
+        <button id="prev">← 上一步</button><button class="primary" id="advance">揭晓光门读数</button>
+      </div>
+      <div id="history"></div>
+      <label id="review" hidden><input type="checkbox" id="reveal"> 揭示真值复盘</label>
+      <div class="note" id="reality" hidden></div>
+    </section>
+  </div>
+  <section class="group">
+    <div class="spread wrap"><h2>一 · 校准能查出以前漏掉的故障吗？</h2><span class="pill" id="device"></span></div>
+    <p id="historySetup"></p>
+    <div class="tableWrap"><table id="old" aria-label="在上一课同一批现场中比较故障检出率"></table></div>
+    <p class="note" id="matched"></p>
+  </section>
+  <section class="group">
+    <h2>二 · 让系统自己决定何时停手</h2>
+    <p id="setup"></p>
+    <div class="tableWrap"><table id="scores" aria-label="新现场各策略决策表现"></table></div>
+    <p id="outcomes" class="note"></p>
+    <p class="sub">答错、暂缓、做过校准和提前停手的比例以全部新现场为分母。已答准确率只看实际作答的现场。表中是事后按真值算出的平均损失。上方回放展示每次行动前的预计损失。</p>
+    <h3>按主门真实状态拆开看</h3>
+    <div class="tableWrap"><table id="faults" aria-label="各类状态下的主门报警率"></table></div>
+    <p class="sub">正常一行是误报率。其余行分别是各类故障下的检出率。系统报警只说明它怀疑主门有问题，具体类型由模拟器揭示。</p>
+  </section>
+  <section class="group">
+    <div class="spread wrap"><h2>三 · 哪扇门与主门共用控制器？</h2><span class="pill">跨轮观察</span></div>
+    <p id="wiringIntro"></p>
+    <div id="controller">
+      <div>
+        <svg id="circuit" viewBox="0 0 480 204" role="img" aria-label="控制器接线假设"></svg>
+        <p id="evidence"></p>
+        <div id="wiringDetails" hidden><table id="positions" aria-label="本轮实验的校准位置"></table></div>
+      </div>
+      <div>
+        <div class="spread"><h3>接线假设的可信度</h3><b class="pill" id="roundLabel"></b></div>
+        <div id="alternatives"></div>
+        <svg id="linkChart" role="img" aria-label="接线假设历轮概率" viewBox="0 0 490 106"></svg>
+        <div class="row" id="linkControls">
+          <button id="backRound">上一轮</button>
+          <input type="range" min="0" step="1" id="round" aria-label="观察到第几轮">
+          <button id="nextRound">下一轮</button>
+        </div>
+      </div>
+    </div>
+    <label id="wiringTruth"><input type="checkbox" id="showWires"> 揭晓真实接线</label>
+    <p id="known" class="note" hidden></p>
+    <div class="tableWrap"><table id="links" aria-label="隐藏接线识别率"></table></div>
+    <p class="sub" id="wiringNote"></p>
+  </section>
+  <details>
+    <summary>读懂元认知与自主校准</summary>
+    <p><b>先问小球，再问仪器。</b> 未知位置的小球没有触发光门，可能是预测错了，也可能是光门漏检。把球放在已知位置，可以减少一种解释。若现在和两帧前的位置不同，还能检查采样是否延迟。</p>
+    <p><b>为什么检查仪器也能改变对世界的判断？</b> 第一次主门测量同时依赖球的位置和门的可靠性。后来发现主门不可信，就要重新衡量第一条证据。即使没有重新追球，原结论也可能动摇。</p>
+    <p><b>元认知在这里做什么？</b> 系统估计自己和仪器各有多大机会出错，再计算多买一条证据可能挽回多少损失。若继续测量不划算，它还要比较立即作答和暂缓。选择暂缓也有代价。</p>
+    <p><b>怎样计分？</b> 每次测量占 3 点预算，计入 0.015 损失。答错加 1，暂缓加 0.12，答对不加。主门故障漏报加 0.18，正常误报加 0.27。结束时，可信度达到 88% 就作答，因为预计答错损失不超过 0.12。主门故障概率达到 60% 时报警。改变这些代价，最值得做的事也可能随之改变。</p>
+    <p><b>为什么接受或暂缓也有预计损失？</b> 两种决定都还要承担仪器误报或漏报的风险。继续测量时，系统先推演亮与不亮两条分支，每条分支再选后续行动，最后把损失按概率加权。表中的预计损失从当前时刻算起，不再加上已经支付的费用。</p>
+    <p><b>怎样读接线图？</b> 两扇门偶尔同亮，并不能证明它们共享控制器。需要在多轮条件变化中观察这种一致性是否超过偶然。接线实验另行计费，不把以后才得到的证据带回上方的单局实验。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>n>.999&&n<1?'>99.9%':n>0&&n<.001?'<0.1%':(100*n).toFixed(1)+'%'
+const rate=n=>(100*n).toFixed(2)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+const labels=['模型偏移','双机共偏']
+const pair=p=>'('+p.map(x=>Number(x.toFixed(2))).join(', ')+')'
+
+const active=()=>data.methods.length-1
+const pct=n=>n==null?'—':rate(n)
+const actions=['继续追球','检查仪器','接受结论','暂缓判断']
+const policies=[
+  '只追球，不使用已知位置校准。',
+  '第二次固定将球从远处移到主门中心，第三次换门追球。',
+  '第二次选择最能判断主门是否故障的校准位置，第三次换门追球。',
+  '比较继续追球与检查仪器，必须用完 9 点才能停。',
+  '比较四种行动的预计损失。停手时，可信度达到 88% 就作答，主门故障概率达到 60% 就报警。'
+]
+const light=hit=>hit?'亮':'不亮'
+const lead=p=>Math.abs(p-.5)<.00001?'两种解释各半':labels[Number(p>.5)]+' '+percent(Math.max(p,1-p))
+let data,example,run,step,timer,scene=0,method,phase=0,opened=false
+function meter(label,value,style='',before=null){
+  return '<div class="meter '+style+'"><b>'+label+'</b><div class="track"><span style="width:'+value*100+
+    '%"></span></div><strong>'+(before==null?'':percent(before)+' → ')+percent(value)+'</strong></div>'
+}
+function draw(){
+  const step=plotStep()
+  const calibration=step.action===1
+  const frame=calibration?step.frame:+$('scrub').value
+  $('frame').textContent='第 '+frame+' 帧'
+  const field=$('field')
+  const truth=opened&&$('reveal').checked
+  const paths=calibration?[]:step.paths
+  const positions=calibration?[...step.fixture]:paths.flat()
+  const site=data.sites[step.site]
+  positions.push(site.map(v=>v-data.radius),site.map(v=>v+data.radius))
+  if(truth)positions.push(step.actual,step.center.map(v=>v-data.radius),step.center.map(v=>v+data.radius))
+  // 复盘之前，缩放范围只用已知的读数和反事实推演。
+  const [[x0,x1],[y0,y1]]=[0,1].map(axis=>{
+    const coords=positions.map(p=>p[axis])
+    return [Math.min(...coords),Math.max(...coords)]
+  })
+  const scale=Math.min(90,530/(x1-x0),245/(y1-y0))
+  const place=([x,y])=>[300+(x-(x0+x1)/2)*scale,148+(y-(y0+y1)/2)*scale]
+  const unit=[.5,1,2,4,8,16].filter(v=>v*scale<108).pop()
+  const colors=['#6cf1c7','#91c8ff']
+  const dash=['none','8 4']
+  const symbols=['<circle r="6" fill="currentColor"/>','<rect x="-7" y="-7" width="14" height="14"/>']
+  const tracks=paths.map((path,i)=>{
+    const line=path.slice(0,frame-31).map(place)
+    return '<g color="'+colors[i]+'" stroke="currentColor" fill="none" stroke-width="2.8">'+
+      '<polyline points="'+line.join(' ')+'" stroke-dasharray="'+dash[i]+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.35"/>').join('')+
+      '<g transform="translate('+line.at(-1)+')">'+symbols[i]+'</g></g>'
+  }).join('')
+  const sample=truth?step.readFrame:step.frame
+  let known=''
+  if(calibration){
+    const [earlier,now]=step.fixture.map(place)
+    known='<line x1="'+earlier[0]+'" y1="'+earlier[1]+'" x2="'+now[0]+'" y2="'+now[1]+'" stroke="#99caca" stroke-width="2" stroke-dasharray="4 4"/>'+
+      '<g transform="translate('+earlier+')"><circle r="14" fill="none" stroke="#91c8ff" stroke-width="3" stroke-dasharray="4 3"/></g>'+
+      '<g transform="translate('+now+')"><circle r="8" fill="#6cf1c7" stroke="#113939" stroke-width="1.5"/></g>'
+  }
+  const sampled=calibration||frame===sample
+  const triggered=opened&&step.hit&&sampled
+  const gate='<g transform="translate('+place(site)+')" stroke="#ffc766" stroke-width="2.5">'+
+      '<circle r="'+scale*data.radius+'" fill="#ffca62" fill-opacity="'+(triggered ? .33 : .08)+'" stroke-dasharray="'+(triggered?'none':'7 4')+'"/>'+
+      '<path d="M-8 0H8M0 -8V8"/></g>'
+  const shifted=truth&&Math.hypot(...step.center.map((v,i)=>v-site[i]))>.01
+  const realGate=shifted?'<circle cx="'+place(step.center)[0]+'" cy="'+place(step.center)[1]+'" r="'+scale*data.radius+'" stroke="#ff937b" stroke-width="2.5" fill="none"/>':''
+  const actual=truth&&sampled?'<g transform="translate('+place(step.actual)+')" stroke="#ff937b" stroke-width="3.5"><path d="M-10 -10L10 10M-10 10L10 -10"/></g>':''
+  const caption=sampled?opened?(step.hit?'已触发':'未触发'):'等待揭晓':(truth?'实际':'计划')+'第 '+sample+' 帧采样'
+  field.innerHTML='<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#294c54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="340" fill="url(#grid)"/>'+gate+realGate+known+tracks+actual+
+    '<path d="M22 304v12m0 -6h'+unit*scale+'m0 -6v12" stroke="#b4d7d2" stroke-width="2"/>'+
+    '<g font-size="18" fill="#e5f5f3"><text x="'+(31+unit*scale)+'" y="316">'+unit+' 像素</text>'+
+    '<text x="578" y="316" text-anchor="end">'+caption+'</text></g>'
+  field.setAttribute('aria-label',caption+'。'+(calibration?'两帧前与现在的校准位置为'+step.fixture.map(pair).join('、'):'第 '+frame+' 帧，'+paths.map((p,i)=>labels[i]+pair(p[frame-32])).join('，')))
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('scrub').oninput=()=>{stop();draw()}
+$('play').onclick=()=>{
+  if(timer)return stop()
+  const step=plotStep()
+  const end=$('reveal').checked?step.readFrame:step.frame
+  $('scrub').value=32
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    $('scrub').value=+$('scrub').value+1
+    draw()
+    if(+$('scrub').value>=end)stop()
+  },300)
+}
+
+function plotStep(){
+  return $('reveal').checked?run.steps[+$('checkStep').value]:step
+}
+function showPlot(){
+  stop()
+  const s=plotStep()
+  const review=$('reveal').checked
+  const calibrate=s.action===1
+  const site=data.sites[s.site]
+  $('title').textContent=(review?'复盘 · ':'')+(calibrate?'用已知位置校准':'用未知轨迹追球')
+  $('gate').textContent=data.gates[s.gate]
+  $('plan').innerHTML='<b>'+(calibrate?'两帧前 '+pair(s.fixture[0])+' → 现在 '+pair(s.fixture[1]):
+    '向'+data.dirs[s.dir]+'推 · 第 '+s.frame+' 帧')+'</b><b>门心 '+pair(site)+'</b>'
+  $('legend').innerHTML=(calibrate?
+    '<b class="teal">● 现在</b><b class="blue">◌ 两帧前</b>':
+    '<b class="teal">● 模型偏移时</b><b class="blue">□ 双机共偏时</b>')+
+    '<b class="gold">◌ 计划光门</b>'+(review?'<b style="color:#ae442b">× 实际采样球心'+
+      (s.center.some((x,i)=>Math.abs(x-site[i])>.01)?'　○ 实际光门':'')+'</b>':'')
+  $('motion').textContent=review?
+    '设备状态为“'+data.faults[example.issues[s.gate]]+'”。实采第 '+s.readFrame+' 帧，门心 '+pair(s.center)+
+      '，球心距门心 '+Math.hypot(...s.actual.map((v,i)=>v-s.center[i])).toFixed(2)+' 像素。':
+    calibrate?'光门半径 '+data.radius+' 像素。球的位置已知，若亮灭与预期不符，就有理由重新评估主门的可靠性。':
+      '两条轨迹描绘同一颗球的两种可能位置。虚线圆是光门，半径 '+data.radius+' 像素。'
+  $('player').hidden=calibrate
+  $('scrub').value=review?s.readFrame:s.frame
+  draw()
+}
+$('checkStep').onchange=showPlot
+function showTruth(){
+  const review=$('reveal').checked
+  $('reality').hidden=!review
+  $('checkStep').hidden=!review||run.steps.length<=2
+  $('checkStep').replaceChildren()
+  $('reality').replaceChildren()
+  if(review){
+    const result=run.answer<0?'暂缓':run.answer===example.truth?'答对':'误判'
+    const broken=example.issues[0]!==0
+    const diagnosis=run.alarm?(broken?'正确报警':'误报'):(broken?'漏报':'正确未报')
+    const title='真实情况为'+labels[example.truth]+'，本次'+result+'。主门'+data.faults[example.issues[0]]+'，'+diagnosis+'。'
+    const cost=(run.answer<0 ? .12:run.answer!==example.truth?1:0)+(broken===run.alarm?0:broken ? .18:.27)+run.cost/3*.015
+    $('reality').innerHTML='<b>'+title+'</b><div>本局实际损失 '+fmt(cost)+'。主门与 '+data.gates[example.partner]+' 共用控制器。</div>'
+    $('checkStep').innerHTML=run.steps.slice(0,-1).map((s,i)=>'<option value="'+i+'">第 '+(i+1)+' 次 · '+data.gates[s.gate]+'</option>').join('')
+    $('checkStep').value='0'
+  }
+  showPlot()
+}
+$('reveal').onchange=showTruth
+function compare(decision){
+  const loss=decision.loss
+  const action=decision.action
+  const canCompare=loss?.some(v=>v!=null)
+  const stop=action>=2
+  $('riskTitle').textContent=canCompare?'预计损失 · 越低越好':'行动选择'
+  $('riskHint').textContent=canCompare?'✓ 已选　— 不可选':decision.cost===0?'第一测各组相同':'本步按固定规则执行'
+  const short=['换门观察小球','用已知位置试主门','立即作答','保留疑问']
+  $('actions').innerHTML=actions.map((name,i)=>{
+    if(decision.cost===0&&i===0)name='先测一次'
+    const v=loss?.[i]
+    const off=canCompare&&v==null
+    const desc=off?(i<2?'预算已用完':'本组必须用完预算'):i===2?lead(decision.pre.world):
+      i===3?'暂缓损失 0.12':(decision.cost===0&&i===0?'主门首次观测':short[i])+' · 3 点'
+    return '<div class="'+(action===i?'chosen':off?'off':'')+'"><div class="spread"><b>'+name+
+      '</b><strong>'+(v==null?(canCompare?'—':''):fmt(v))+'</strong></div><small>'+desc+'</small></div>'
+  }).join('')
+  if(canCompare&&stop&&decision.cost<9){
+    $('riskHint').textContent='虽然还有预算，但继续测量未必划算'
+  }
+}
+function showPhase(index){
+  phase=index
+  const turn=Math.floor(index/2)
+  step=run.steps[turn]
+  opened=index%2===1
+  const final=opened&&run.steps[turn+1].action>=2
+  const decision=opened?run.steps[turn+1]:step
+  const count=turn+Number(opened)
+  const belief=opened?step.post:step.pre
+  $('stage').textContent=final?'最终决策':('第 '+(turn+1)+' 次 · '+(opened?'更新判断':'行动前'))
+  $('cost').textContent='已花 '+(step.cost+3*Number(opened))+' / 9 点'
+  $('policy').textContent=policies[method]
+  $('beliefs').innerHTML=meter('模型偏移',1-belief.world,'',opened?1-step.pre.world:null)+
+    meter('双机共偏',belief.world,'other',opened?step.pre.world:null)+
+    meter('主门故障',belief.fault,'fault',opened?step.pre.fault:null)
+  compare(decision)
+  $('reading').textContent=opened?
+    '第 '+count+' 次测量 · '+data.gates[step.gate]+'读数为“'+light(step.hit)+'”。上方箭头表示测量前后概率的变化。':
+    '如果模型偏移，预计亮灯 '+percent(step.p[0])+'。如果双机共偏，预计亮灯 '+percent(step.p[1])+'。'
+  $('verdict').className='note'+(final&&run.answer<0?' warn':'')
+  $('verdict').textContent=final?
+    (run.answer<0?'暂缓判断。':'接受结论 · '+labels[run.answer]+'。')+(run.alarm?'主门故障概率达到 60%，报警。':'主门故障概率未达到 60%，不报警。'):
+    opened?'还剩 '+(9-step.cost-3)+' 点。下一步选“'+actions[decision.action]+'”，'+
+      (decision.action===1?'用已知位置检查主门。':'换一扇副门观察小球。'):
+      step.action===1?'这次把球放在已知位置，检查主门。根据这条证据，也可以重新衡量之前的观测。':
+      step.cost===0?'先用主门观察小球。球的位置与光门的可靠性都还不确定。':
+        '换一扇门看球。副门接线未知，多个读数一致仍可能来自同一个错误。'
+  $('prev').disabled=phase===0
+  $('advance').textContent=final?'回到起点':opened?'看下一步实验':'揭晓光门读数'
+  $('review').hidden=!final
+  $('reveal').checked=false
+  $('history').hidden=!count
+  $('history').innerHTML=run.steps.slice(0,count).map((s,i)=>'<div>'+(i+1)+' · '+data.gates[s.gate]+' · '+
+    (s.action===1?'校准':'追球')+' · '+light(s.hit)+' · '+lead(s.post.world)+' · 主门故障 '+percent(s.post.fault)+'</div>').join('')
+  showTruth()
+}
+$('prev').onclick=()=>showPhase(phase-1)
+$('advance').onclick=()=>showPhase(phase+1===2*(run.steps.length-1)?0:phase+1)
+const traces=['#087b66','#3562a2','#a85420']
+function drawWiring(){
+  const w=data.wiring
+  const r=+$('round').value
+  const current=w.trace[r-1]
+  const probs=current?current.prob:[1/3,1/3,1/3]
+  const revealed=$('showWires').checked&&r===w.rounds
+  const names=data.gates.slice(1)
+  $('roundLabel').textContent='第 '+r+' / '+w.rounds+' 轮'
+  $('backRound').disabled=r===0
+  $('nextRound').disabled=r===w.rounds
+  $('alternatives').innerHTML=names.map((name,i)=>meter('主门与 '+name,probs[i],['','other','fault'][i])).join('')
+  const x=n=>12+466*n/w.rounds
+  const y=p=>88-83*p
+  const line=probs.map((p,i)=>{
+    const points=[[x(0),y(1/3)],...w.trace.slice(0,r).map((item,n)=>[x(n+1),y(item.prob[i])])]
+    return '<polyline points="'+points.join(' ')+'" fill="none" stroke="'+traces[i]+'" stroke-width="2"/>'+
+      '<circle cx="'+x(r)+'" cy="'+y(p)+'" r="4" fill="'+traces[i]+'"/>'
+  }).join('')
+  $('linkChart').innerHTML='<path d="M12 88H478 M12 5H478 M12 5V88" stroke="#dae5e3" fill="none"/>'+
+    '<path d="M12 '+y(1/3)+'H478" stroke="#8ca5aa" stroke-dasharray="4 3"/>'+line+
+    '<g fill="#536a73" font-size="12"><text x="12" y="104">开场</text><text x="478" y="104" text-anchor="end">第 '+w.rounds+' 轮</text></g>'
+  const tone=['#77edcc','#91c8ff','#ffc980']
+  const paths=probs.map((p,i)=>{
+    const dy=36+i*66
+    const known=revealed&&i+1===w.partner
+    return '<path d="M136 102 C217 102 224 '+dy+' 306 '+dy+'" fill="none" stroke="'+tone[i]+
+      '" opacity="'+(known?1:.32+.65*p)+'" stroke-width="'+(known?6:1+p*5)+'" stroke-dasharray="'+(known?'none':'6 5')+'"/>'
+  }).join('')
+  const badges=data.gates.map((name,i)=>{
+    const idx=current?current.gates.indexOf(i):-1
+    const text=idx<0?(r?'未测':'待测'):light(current.hits[idx])
+    const fill=idx<0?'#91a5ac':current.hits[idx]?'#ffca62':'#d2e7ef'
+    const pos=i?[306,36+66*(i-1)]:[14,102]
+    const color=i?tone[i-1]:'#c4dce0'
+    const label=name+(revealed&&w.partner===i?' ✓':'')
+    return '<g transform="translate('+pos+')"><rect y="-23" width="'+(i?154:122)+'" height="46" rx="12" stroke="'+color+
+      '" stroke-width="2" fill="#183e46"/><text x="12" y="6" font-size="17" font-weight="700" fill="'+color+'">'+label+'</text>'+
+      '<text x="'+(i?139:110)+'" y="6" font-size="16" text-anchor="end" fill="'+fill+'">'+text+'</text></g>'
+  }).join('')
+  $('circuit').innerHTML=paths+badges
+  const evidence=current?current.gates.map((g,i)=>data.gates[g]+' '+light(current.hits[i])).join('、'):'尚未读数，三种接线机会均等'
+  $('evidence').textContent=evidence+'。虚线粗细表示当前估计的可信度。'
+  $('wiringDetails').hidden=!current||!w.fixtureMap
+  if(current&&w.fixtureMap){
+    table('positions',['本轮光门','两帧前相对门心','当前相对门心','结果'],
+      current.gates.map((g,i)=>[data.gates[g],...w.fixtureMap[current.fixtures[i]].map(pair),light(current.hits[i])]))
+  }else $('positions').replaceChildren()
+  $('circuit').setAttribute('aria-label',evidence)
+  $('wiringTruth').hidden=r!==w.rounds
+  $('known').hidden=!revealed
+  $('known').textContent=revealed?'与主门共用控制器的是 '+data.gates[w.partner]+'。最后一轮，系统给这条接线的概率为 '+rate(probs[w.partner-1])+'。':''
+}
+function roundTo(n){
+  $('showWires').checked=false
+  $('round').value=n
+  drawWiring()
+}
+$('backRound').onclick=()=>roundTo(+$('round').value-1)
+$('nextRound').onclick=()=>roundTo(+$('round').value+1)
+$('round').oninput=()=>roundTo(+$('round').value)
+$('showWires').onchange=drawWiring
+function showScene(){
+  mark('cases',scene)
+  mark('methods',method)
+  example=data.examples[scene]
+  run=example.runs[method]
+  showPhase(0)
+  const old=data.historical
+  table('old',['策略','复核子集检出率','复核子集误报率','全体故障检出率','全体正常误报率','答错率','暂缓率','均费'],
+    old.scores.map((s,i)=>[data.methods[i],pct(s.matched),pct(s.matchedFalse),pct(s.detect),pct(s.falseAlarm),pct(s.wrong),pct(s.abstain),fmt(s.cost)]),method)
+  const row=old.scores[method]
+  $('matched').textContent='在同一批 '+old.old.n+' 局主门故障中，上课故障感知证伪的检出率为 '+rate(old.old.detect)+
+    '。本课“'+data.methods[method]+'”为 '+pct(row.matched)+'。同一批 '+old.old.normal+' 局正常主门的误报率从 '+
+    pct(old.old.falseAlarm)+' 变为 '+pct(row.matchedFalse)+'。上课任一次复核报警都算，本课只看终局，且事先不知道接线。'
+  const s=data.fresh
+  const result=s.scores[method]
+  $('outcomes').textContent='“'+data.methods[method]+'”提前作答 '+result.earlyAccept+' 局，提前暂缓 '+result.earlyWait+
+    ' 局。未校准、校准一次、校准两次的局数分别为 '+result.checkCounts.join('、')+'。'
+  table('scores',['策略','实际损失','均费','曾做校准','提前停手','答错','暂缓','已答准确率','故障检出','正常误报'],
+    s.scores.map((item,i)=>[data.methods[i],fmt(item.loss),fmt(item.cost),pct(item.calibrate),pct(item.early),
+      pct(item.wrong),pct(item.abstain),pct(item.answered),pct(item.detect),pct(item.falseAlarm)]),method)
+}
+function prepare(){
+  choices('cases',data.examples.map(e=>e.name),i=>{scene=i;showScene()})
+  choices('methods',data.methods,i=>{method=i;showScene()})
+  $('device').textContent=data.device
+  const old=data.historical
+  $('historySetup').textContent='重放第 29 课的 '+old.n+' 局，其中 '+old.broken+' 局主门有故障。把副门标签打乱，让系统自己判断证据是否可靠。各组每次测量花 3 点，单局上限 9 点。'
+  const s=data.fresh
+  $('setup').textContent='新现场共 '+s.n+' 局，其中 '+s.broken+' 局主门有故障。主门故障概率在终局达到 60% 就报警。更换种子会更新教学回放，表格保留 GPU 批量结果。'
+  table('faults',['主门状态','局数',...data.methods],s.byFault.map((row,i)=>[data.faults[i],row.n,...row.detect.map(pct)]))
+  const w=data.wiring
+  $('wiringIntro').textContent='另做一组接线实验。主门和 B、C、D 中的一扇共用控制器。每轮重抽故障，接线不变。每轮花 9 点做 3 次校准。拖动进度条看系统怎样修正判断，拉到最后一轮可揭晓接线。'
+  $('round').max=w.rounds
+  roundTo(0)
+  table('links',['累计轮次','每台累计预算','随机校准猜对率','主动校准猜对率','无关联对照'],
+    w.checks.map((n,i)=>[n,n*9,pct(w.random[i]),pct(w.active[i]),pct(w.nullRate[i])]))
+  $('wiringNote').textContent='共 '+w.n+' 台装置。若没有有效线索，在三种接线里猜中的机会约为 33.33%。无关联对照保持各门的故障概率，却让故障彼此独立，检查系统能否仅靠标签猜出答案。'
+  showScene()
+}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson30/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(demo||method==null){
+      scene=0
+      method=active()
+    }
+    prepare()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
