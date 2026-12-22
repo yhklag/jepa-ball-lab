@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十二课 · 记忆的可信度、选择性遗忘与知识重新激活 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,51fr) minmax(0,49fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+#controls{display:grid;gap:9px;margin-bottom:14px}
+.choose{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
+.choose>div{display:flex;flex-wrap:wrap;gap:6px}
+.choose button{flex:auto;padding:6px}
+.choose button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#field{display:block;width:100%;border-radius:12px;background:#102e36}
+#plan{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px}
+#legend{display:flex;align-items:center;justify-content:center;gap:5px 17px;flex-wrap:wrap;font-size:13px}
+#scrub{min-width:60px;flex:1}
+#play{min-width:76px}
+#frame{min-width:5em;text-align:right}
+.note.warn{background:#fff3de;color:#8b530d}
+
+#round{min-width:42px;flex:1}
+label{cursor:pointer}
+#history,#known,.ledger{font-size:13px}
+#history{color:var(--sub);display:grid;gap:4px}
+#history>div{border-left:3px solid #9fcfc3;padding-left:8px}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ledger div{background:#f4f8f7;border-radius:10px;padding:8px 12px}
+.ledger b{font-size:18px;display:block}
+#beliefs{display:grid;gap:5px}
+.meter{display:grid;grid-template-columns:5.2em minmax(20px,1fr) auto;align-items:center;gap:9px;font-size:13px}
+.track{height:9px;background:#e4eeeb;border-radius:7px;overflow:hidden}
+.track span{display:block;height:100%}
+#logic{border-top:1px solid var(--line);padding-top:8px;color:var(--sub);font-size:13px}
+.trace{display:block;width:100%;margin-top:2px}
+#cycleLabel{min-width:7.9em}
+#roundStep{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:10px;align-items:center}
+#advance{min-width:40px;flex:1}
+#field{max-height:270px}
+#signals{display:flex;flex-wrap:wrap;gap:5px}
+#signals span{padding:3px 8px;border-radius:7px;background:#eef3f5;font-size:13px}
+#signals .on{background:#fff0ce;color:#854811}
+#ranks td,#ranks th{padding:5px 3px}
+#ranks tr.selected{color:#08715f}
+#rankTitle{margin-top:2px}
+#review,#revealEnv{font-size:13px}
+#verify{margin:2px 0 0}
+#net{font-size:14px}
+#historyPanel .layout{gap:15px}
+#sensors{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px}
+#sensors span{border-radius:7px;padding:4px 7px;background:#f2f7f8;color:var(--sub);text-align:center}
+#sensors span.kept{color:#035847;background:#e0f3eb;font-weight:600}
+#strength{margin-top:-6px}
+#logic b{color:var(--ink)}
+section.group{margin-top:16px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+.blue{color:#3562a2}
+.teal{color:var(--green)}
+.gold{color:#935615}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select,.choose button{padding:5px 7px;font-size:12px}
+  .choose{gap:6px 8px}
+  .choose>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #methods button{padding:5px 1px}
+  #legend{gap:4px 10px;font-size:12px}
+  .ledger{gap:6px}
+  .ledger div{padding:7px}
+  .ledger b{font-size:16px}
+  #field{max-height:none}
+  table,.meter{font-size:12px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a><a href="/lesson25">第二十五课</a><a href="/lesson26">第二十六课</a><a href="/lesson27">第二十七课</a><a href="/lesson28">第二十八课</a><a href="/lesson29">第二十九课</a><a href="/lesson30">第三十课</a><a href="/lesson31">第三十一课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>环境又变了，该相信哪段记忆？</h1>
+    <p>第三十二课 · 记忆的可信度、选择性遗忘与知识重新激活</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div id="controls">
+    <div class="spread wrap">
+      <p>先看三扇门的校准读数，再判断主门能不能信。换策略时，周期不变。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="choose" id="deviceRow"><b>装置</b><div id="cases" role="group" aria-label="选择装置"></div></div>
+    <div class="choose"><b>策略</b><div id="methods" role="group" aria-label="选择策略"></div></div>
+    <div class="row wrap">
+      <b id="cycleLabel"></b>
+      <div id="roundStep" style="flex:1;min-width:225px">
+        <button id="previous">← 上一周期</button>
+        <input id="round" type="range" value="1" min="1" step="1" aria-label="观察到第几周期">
+        <button id="next">下一周期 →</button>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>校准 · 这套解释还可信吗？</h2><span class="pill">已花 9 点</span></div>
+      <div class="spread wrap"><div id="signals"></div><label id="revealEnv"><input id="reveal" type="checkbox"> 揭晓环境真值</label></div>
+      <div class="ledger">
+        <div>读前预计切换<b id="hazard"></b></div>
+        <div>读后怀疑切换<b id="change" class="gold"></b></div>
+        <div>首选组合把握<b id="confidence" class="teal"></b></div>
+      </div>
+      <div>
+        <svg id="timeline" class="trace" viewBox="0 0 600 152" role="img" aria-label="校准前后估计的环境切换概率"></svg>
+        <p class="sub"><b class="blue">━ 读前</b>　<b class="gold">━ 读后</b>　横轴为周期，纵轴为切换概率。<span id="lineNote"></span></p>
+      </div>
+      <h3 id="rankTitle">接线与主门状态 · 读后前三名</h3>
+      <div class="tableWrap"><table id="ranks" aria-label="候选环境读前读后概率和历史权重"></table></div>
+      <p class="sub">“BC”指主门、B、C 共用控制器。“独立”指主门单独接线。校准时球固定在标称门心右侧 1.9 像素。历史权重只取此前的记录，未使用经验库时显示「—」。</p>
+      <p class="sub" id="strength"></p>
+      <p class="note" id="insight"></p>
+      <h3>追球时会采用哪些主门状态？</h3>
+      <div id="sensors"></div>
+      <p id="sensorNote" class="sub"></p>
+      <p class="note warn" id="known" hidden></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2 id="stage"></h2><span id="light" class="pill"></span></div>
+      <div id="plan"></div>
+      <svg id="field" viewBox="0 0 600 334" role="img" aria-label="两条预测球路与主光门"></svg>
+      <div id="legend"><b class="teal">● 模型偏移</b><b class="blue">□ 双机共偏</b><b class="gold">◌ 两种可能门位</b></div>
+      <div class="row">
+        <button id="play">▶ 回放</button>
+        <input id="scrub" type="range" min="32" max="43" step="1" aria-label="当前帧">
+        <span id="frame"></span>
+      </div>
+      <div id="beliefs"></div>
+      <div class="row"><button id="back">← 上一步</button><button id="advance" class="primary"></button></div>
+      <div id="history"></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+      <label hidden id="review"><input type="checkbox" id="verify"> 揭示本局答案</label>
+      <p class="note warn" id="answer" hidden></p>
+      <p id="logic"></p>
+    </section>
+  </div>
+  <section class="group" id="historyPanel">
+    <div class="spread wrap"><h2>复盘 · 第三十一课多出的错误从哪里来？</h2><a href="/lesson31">回到上一课</a></div>
+    <p id="net"></p>
+    <p id="sensitivity" class="sub"></p>
+    <div class="layout">
+      <div class="tableWrap"><table id="byCount" aria-label="按跨局策略最后读数次数分组"></table></div>
+      <div class="tableWrap"><table id="transition" aria-label="固定三读与跨局组的逐局结果对照"></table></div>
+    </div>
+    <p class="sub">新错指原本答对或暂缓、改用跨局策略后答错。消除指原本答错、后来答对或暂缓。转移表每行是固定三读的结果，每列是跨局调配后的结果。按最终次数分组包含前面各局记忆的影响。</p>
+  </section>
+  <section class="group">
+    <div class="spread wrap"><h2>一 · 怀疑会随环境的变化速度调整吗？</h2><span class="pill" id="device"></span></div>
+    <p id="sample"></p>
+    <div class="tableWrap"><table id="changes" aria-label="环境切换概率与接线故障识别率"></table></div>
+    <p class="note" id="baseline"></p>
+    <p class="sub">慢变与快变列统计看到本周期校准灯之前，策略估计会切换的平均概率。各列猜对率按模拟器真值核算，联合猜对须接线与主门状态同时正确。</p>
+  </section>
+  <section class="group">
+    <h2>二 · 旧环境回来时，找回记忆有帮助吗？</h2>
+    <p>对照「动态怀疑」与「经验再用」。排除开场和末尾不足四个周期的片段，观察每次切换后的前四个周期，比较曾经历过的环境和第一次出现的环境。</p>
+    <div class="tableWrap"><table id="reuse" aria-label="环境重现与首次出现时的联合识别率"></table></div>
+    <p class="note" id="reuseNotes"></p>
+    <p class="sub" id="again"></p>
+  </section>
+  <section class="group">
+    <h2>三 · 同样的预算，保留多种可能性能减少误判吗？</h2>
+    <p id="budget"></p>
+    <div class="tableWrap"><table id="scores" aria-label="各组球路判断、暂缓和同量作答结果"></table></div>
+    <p id="coverage" class="sub"></p>
+    <p class="note" id="tradeoff"></p>
+    <p class="sub" id="sameReads"></p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const percent=n=>n>.999&&n<1?'>99.9%':n>0&&n<.001?'<0.1%':(100*n).toFixed(1)+'%'
+const rate=n=>n==null?'—':(100*n).toFixed(2)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+const labels=['模型偏移','双机共偏']
+const pair=p=>'('+p.map(x=>Number(x.toFixed(2))).join(', ')+')'
+
+const light=hit=>hit?'亮':'不亮'
+const shades=['#087b66','#466caf']
+function meter(label,value,color,before){
+  return '<div class="meter"><b>'+label+'</b><div class="track"><span style="background:'+color+';width:'+value*100+
+    '%"></span></div><strong>'+(before==null?'':percent(before)+' → ')+percent(value)+'</strong></div>'
+}
+let data,series,run,step,timer,scene=0,method=5,game=0,phase=0,opened=false
+const combo=id=>data.labels[Math.floor(id/3)]+' · '+data.faults[id%3]
+const mostLikely=p=>p.indexOf(Math.max(...p))
+const signed=n=>n>0?'+'+n:String(n)
+function timeline(reveal,id){
+  const seen=series.slice(0,game+1)
+  const x=i=>52+i*530/(data.rounds-1),y=p=>113-p*96
+  let plot='<g fill="#536a73" font-size="15">'
+  for(const p of [0,.5,1]){
+    plot+='<path d="M52 '+y(p)+'H582" stroke="#d6e5e2"/><text text-anchor="end" x="48" y="'+(y(p)+5)+'">'+p*100+'%</text>'
+  }
+  for(let i=0;i<=6;i++){
+    const t=Math.round(data.rounds*i/6)||1
+    plot+='<text text-anchor="middle" x="'+x(t-1)+'" y="145">'+t+'</text>'
+  }
+  plot+='</g>'
+  seen.forEach((r,i)=>{
+    if(i&&reveal&&r.changed)plot+='<path d="M'+x(i)+' 9V118" stroke="#a24b23" stroke-dasharray="4 3" stroke-width="2"/>'
+    if(mostLikely(r.post)===id)plot+='<rect x="'+(x(i)-2.4)+'" y="119" width="5" height="6" fill="#087b66"/>'
+  })
+  if(method!==0&&game){
+    for(const [key,color] of [['hazard','#3562a2'],['change','#bd6a25']]){
+      const points=seen.slice(1).map((r,i)=>[x(i+1),y(r[key])])
+      const [cx,cy]=points.at(-1)
+      plot+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>'+
+        '<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+color+'"/>'
+    }
+  }
+  $('timeline').innerHTML=plot
+  $('timeline').setAttribute('aria-label','截至第 '+(game+1)+' 周期，读前预计切换 '+$('hazard').textContent+'，读后怀疑切换 '+$('change').textContent)
+  $('lineNote').textContent='绿色标出「'+combo(id)+'」曾排名第一的周期。'+(reveal?'虚线标示已发生的切换。':'')
+}
+function diagnose(){
+  const order=run.post.map((_,i)=>i).sort((a,b)=>run.post[b]-run.post[a])
+  const id=order[0], archive=run.archive.some(v=>v>0), reveal=$('reveal').checked
+  $('cycleLabel').textContent='第 '+(game+1)+' / '+data.rounds+' 周期'
+  $('round').value=game+1
+  $('previous').disabled=game===0
+  $('next').disabled=game===data.rounds-1
+  $('signals').innerHTML=run.bits.map((bit,i)=>'<span class="'+(bit?'on':'')+'">'+['主门',...run.gates][i]+' '+light(bit)+'</span>').join('')
+  for(const k of ['hazard','change'])$(k).textContent=method===0||!game?'—':percent(run[k])
+  $('confidence').textContent=percent(run.post[id])
+  table('ranks',['候选组合','历史权重','读前','读后'],order.slice(0,3).map(k=>
+    [combo(k),archive?percent(run.archive[k]):'—',percent(run.prior[k]),percent(run.post[k])]),0)
+  $('strength').textContent=method<4?'本组不调用历史库。':
+    '组合概率达到 65% 可写入或刷新。存量每周期衰减 1%。当前记忆强度 '+percent(run.strength)+
+      '，回想旧组合的混合比例 '+percent(.75*run.strength)+'。'
+  const pick=mostLikely(run.sensor)
+  $('sensors').innerHTML=run.sensor.map((v,i)=>'<span class="'+(method===5||i===pick?'kept':'')+'">'+
+    data.faults[Math.floor(i/2)]+(i%2?'左':'右')+' '+percent(v)+'</span>').join('')
+  $('sensorNote').textContent='以上是校准后、追球前的概率。绿底表示策略带进追球的组合。左右表示门心的偏移方向。'
+  const past=series.slice(0,game).findLastIndex(r=>mostLikely(r.post)===id)
+  const memory=past<0?'它第一次排到首位。':past===game-1?'上一周期它也排第一。':'它上次排第一是在第 '+(past+1)+' 周期。'
+  const policy=['本组每次清空，因此不估计切换。','本组假定接线与故障一直不变。','本组每次给切换保留 1% 的概率。','本组会调整怀疑程度，不调用历史经验库。','追球时只用最可能的故障与偏移组合。','追球时保留全部六种故障与偏移组合。']
+  $('insight').textContent='目前最可能是「'+combo(id)+'」。'+memory+policy[method]
+  $('known').hidden=!reveal
+  $('known').textContent=reveal?'真实组合为「'+combo(run.actual)+'」。'+
+    (game===0?'这是第一段环境。':(run.changed?'刚刚切换，':'环境延续，')+(run.returning?'这段组合过去出现过。':'这段组合首次出现。'))+
+    (run.actual===id?'本次猜对。':'当前首选与真值不符。'):''
+  timeline(reveal,id)
+}
+$('reveal').onchange=diagnose
+$('round').oninput=()=>go(+$('round').value-1)
+$('previous').onclick=()=>go(game-1)
+$('next').onclick=()=>go(game+1)
+function draw(){
+  const frame=+$('scrub').value
+  $('frame').textContent='第 '+frame+' 帧'
+  const field=$('field')
+  const paths=step.paths
+  const positions=paths.flat()
+  const site=step.center
+  const gates=[-2.25,2.25].map(dx=>[site[0]+dx,site[1]])
+  for(const g of gates)positions.push(g.map(v=>v-2.5),g.map(v=>v+2.5))
+  const [[x0,x1],[y0,y1]]=[0,1].map(axis=>{
+    const coords=positions.map(p=>p[axis])
+    return [Math.min(...coords),Math.max(...coords)]
+  })
+  const scale=Math.min(90,530/(x1-x0),245/(y1-y0))
+  const place=([x,y])=>[300+(x-(x0+x1)/2)*scale,148+(y-(y0+y1)/2)*scale]
+  const unit=[.5,1,2,4,8,16].filter(v=>v*scale<108).pop()
+  const colors=['#6cf1c7','#91c8ff']
+  const dash=['none','8 4']
+  const symbols=['<circle r="6" fill="currentColor"/>','<rect x="-7" y="-7" width="14" height="14"/>']
+  const tracks=paths.map((path,i)=>{
+    const line=path.slice(0,frame-31).map(place)
+    return '<g color="'+colors[i]+'" stroke="currentColor" fill="none" stroke-width="2.8">'+
+      '<polyline points="'+line.join(' ')+'" stroke-dasharray="'+dash[i]+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.35"/>').join('')+
+      '<g transform="translate('+line.at(-1)+')">'+symbols[i]+'</g></g>'
+  }).join('')
+  const sampled=frame===step.frame
+  const gate=gates.map(g=>'<g transform="translate('+place(g)+')" stroke="#ffc766" stroke-width="2.2">'+
+    '<circle r="'+scale*2.5+'" fill="#ffca62" fill-opacity=".06" stroke-dasharray="7 4"/>'+
+    '<path d="M-6 0H6M0 -6V6"/></g>').join('')
+  const caption=sampled?opened?'光门'+light(step.hit):'等待揭晓':'计划第 '+step.frame+' 帧采样'
+  field.innerHTML='<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#294c54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="340" fill="url(#grid)"/>'+gate+tracks+
+    '<path d="M22 304v12m0 -6h'+unit*scale+'m0 -6v12" stroke="#b4d7d2" stroke-width="2"/>'+
+    '<g font-size="18" fill="#e5f5f3"><text x="'+(31+unit*scale)+'" y="316">'+unit+' 像素</text>'+
+    '<text x="578" y="316" text-anchor="end">'+caption+'</text></g>'
+  field.setAttribute('aria-label',caption+'。第 '+frame+' 帧，'+paths.map((p,i)=>labels[i]+pair(p[frame-32])).join('，'))
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('scrub').oninput=()=>{stop();draw()}
+$('play').onclick=()=>{
+  if(timer)return stop()
+  const end=step.frame
+  $('scrub').value=32
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    $('scrub').value=+$('scrub').value+1
+    draw()
+    if(+$('scrub').value>=end)stop()
+  },300)
+}
+
+function showPhase(p){
+  stop()
+  phase=p
+  opened=p%2===1
+  const i=Math.floor(p/2), count=i+Number(opened)
+  step=run.steps[i]
+  const done=opened&&count===run.steps.length
+  const value=opened?step.post:step.pre
+  $('stage').textContent='追球 · 第 '+(i+1)+' 次读数'+(opened?'后':'前')
+  $('light').textContent=opened?'主门'+light(step.hit):'尚未读数'
+  $('plan').innerHTML='<b>第 '+step.frame+' 帧采样</b><span>标称门心 '+pair(step.center)+' · 左右偏移 2.25</span>'
+  $('scrub').max=step.frame
+  $('scrub').value=step.frame
+  draw()
+  $('beliefs').innerHTML=labels.map((label,j)=>meter(label,j?value:1-value,shades[j],
+    opened?(j?step.pre:1-step.pre):null)).join('')
+  $('history').innerHTML=run.steps.slice(0,count).map((s,j)=>'<div>'+(j+1)+' · 第 '+s.frame+' 帧 · 主门'+light(s.hit)+
+    ' · 双机共偏 '+percent(s.post)+'</div>').join('')
+  $('back').disabled=phase===0&&game===0
+  $('advance').textContent=done?(game+1===data.rounds?'回到首周期':'进入下一周期'):opened?'看下次测量':'揭晓光门读数'
+  $('explain').textContent=done?(run.answer<0?'两种解释把握都不到 88%，暂缓判断。':'系统选择「'+labels[run.answer]+'」，把握 '+percent(Math.max(value,1-value))+'。'):
+    opened?'校准与本局追球共用控制器的同一次偏移。下一次证据还来自这扇门。':
+    '两条轨迹来自同一颗球，两圈是主门的两个可能位置。亮灯或不亮分别更支持哪条轨迹？'
+  $('logic').innerHTML='开局结余 <b>'+run.bank+'</b> 点，本局追球已花 <b>'+count*3+'</b> 点，'+
+    (done?'留给下局 <b>'+run.left+'</b> 点。':'还可用 <b>'+(run.bank+9-3*count)+'</b> 点。')+
+    '追球每局发 9 点，每读一次花 3 点，最多留 6 点。'
+  $('review').hidden=!done
+  $('verify').checked=false
+  $('answer').hidden=true
+  $('answer').textContent=''
+}
+$('verify').onchange=()=>{
+  const result=run.answer<0?'暂缓':run.answer===run.truth?'答对':'答错'
+  $('answer').hidden=!$('verify').checked
+  $('answer').textContent=$('verify').checked?'真实情况为「'+labels[run.truth]+'」，系统本局'+result+'。':''
+}
+function go(i,end=false){
+  game=i
+  run=series[i]
+  diagnose()
+  showPhase(end?2*run.steps.length-1:0)
+}
+$('back').onclick=()=>phase>0?showPhase(phase-1):go(game-1,true)
+$('advance').onclick=()=>phase+1<run.steps.length*2?showPhase(phase+1):go((game+1)%data.rounds)
+function summary(){
+  const s=data.scores
+  const rows=f=>s.map((v,i)=>[data.methods[i],...f(v,i)])
+  table('changes',['策略','慢变期预计切换','快变期预计切换','接线猜对','主门状态猜对','联合猜对'],
+    rows((v,i)=>[i?rate(v.slow):'—',i?rate(v.fast):'—',rate(v.wire),rate(v.fault),rate(v.joint)]),method)
+  table('reuse',['策略','旧环境重现 · 前四周期','新环境初见 · 前四周期'],
+    rows(v=>[rate(v.old),rate(v.fresh)]),method)
+  table('scores',['策略','答对局','答错局','暂缓局','已答准确率','概率均方误差','同量答错局','总花费'],
+    rows(v=>[...v.answers,rate(v.answered),v.brier.toFixed(4),v.matchedWrong,v.total]),method)
+}
+function choose(){
+  series=data.examples[scene].runs[method]
+  mark('cases',scene)
+  mark('methods',method)
+  go(game)
+  summary()
+}
+function prepare(){
+  scene=game=0
+  method=data.methods.length-1
+  $('round').max=data.rounds
+  $('reveal').checked=false
+  $('deviceRow').hidden=data.examples.length<2
+  choices('cases',data.examples.map((_,i)=>'装置 '+(i+1)),i=>{scene=i;choose()})
+  choices('methods',data.methods,i=>{method=i;choose()})
+  const h=data.history, s=data.scores
+  $('net').textContent='重放 '+h.n+' 局。固定三次读数答错 '+h.fixedWrong+' 局，跨局调配答错 '+h.bankWrong+
+    ' 局。两组逐局配对，出现 '+h.newWrong+' 个新错，也消除了 '+h.removedWrong+' 个旧错，净增 '+h.net+' 局。'
+  table('byCount',['跨局组用量','局数','新错','消除','净增'],h.byReads.map(g=>[g.label,g.n,g.newWrong,g.removedWrong,signed(g.net)]))
+  table('transition',['固定 ↓ 跨局 →','答对','答错','暂缓'],h.matrix.map((r,i)=>[['答对','答错','暂缓'][i],...r]))
+  const v=h.sensitivity
+  $('sensitivity').textContent='保持当局起始记忆不动，逐一略去一次读数。若结论失去多数支持就改为暂缓，能拦住 '+v.newFlagged+
+    ' 个新错，但也会放弃 '+v.rightFlagged+' 个正确答案。事后同样保留 '+v.kept+' 局，这条规则仍错 '+v.wrongLeft+
+    ' 局，仅按原置信度排序错 '+v.rankedWrong+' 局。'
+  $('device').textContent=data.device
+  $('sample').textContent='本次新实验共 '+data.n+' 台，每台 '+data.rounds+' 周期。每次切换同时改变接线和主门故障状态，先前用过的组合可能重新出现。换种子仅重跑上方教学示例，下方统计保留 GPU 实录。'
+  $('baseline').hidden=!data.fixed10
+  $('baseline').textContent=data.fixed10?'实际切换频率为慢变期 '+rate(data.pace.slow)+'、快变期 '+rate(data.pace.fast)+
+    '。固定 1% 的联合猜对率为 '+rate(s[2].joint)+
+    '，固定 10% 为 '+rate(data.fixed10.joint)+'，动态怀疑为 '+rate(s[3].joint)+'。':''
+  const diff=(a,b)=>signed(+((a-b)*100).toFixed(2))+' 个百分点'
+  $('reuseNotes').textContent='调用历史经验后，旧环境重现时的早期联合识别率变化为 '+diff(s[4].old,s[3].old)+
+    '，首次出现时为 '+diff(s[4].fresh,s[3].fresh)+'。'
+  const r=data.reuse
+  $('again').textContent='回归时，若经验库曾收录这个组合、切换前首选是别的组合，满足条件的片段共 '+r.eligible+
+    ' 段。前四个周期内至少猜对一次的，动态怀疑组有 '+r.firstFour[3]+' 段，经验再用组有 '+r.firstFour[4]+' 段。这项按片段计数，表格按周期统计。'
+  $('budget').textContent='每台总预算 '+data.rounds*18+' 点。每周期先花 9 点校准，另拨 9 点追球。追球至少读两次，达标就能停。只有第二读后仍不达标才主动追加，存满或期末会强制结算。前五组追球时取最可信的故障与偏移组合，最后一组保留全部六种组合，作答门槛均为 88%。'
+  $('coverage').textContent='已答准确率只统计作答的局。概率均方误差越小越好。同量答错局按各组置信度从高到低统一取 '+data.matched+' 局，属于事后对照。'
+  const compare=(a,b)=>a===b?'持平':(a>b?'增加 ':'减少 ')+Math.abs(a-b)+' 局'
+  $('tradeoff').textContent='与经验再用相比，可靠性加权的答错数'+compare(s[5].answers[1],s[4].answers[1])+
+    '，暂缓数'+compare(s[5].answers[2],s[4].answers[2])+'。同量作答时，答错数'+compare(s[5].matchedWrong,s[4].matchedWrong)+'。'
+  $('sameReads').textContent='另做事后复算。沿用经验再用组已买到的每次读数和顺序，只改变概率的计算方式。同量作答时，错误从 '+
+    s[4].matchedWrong+' 局变为 '+data.shadow.matchedWrong+' 局。允许可靠性加权组自己选实验时，错误为 '+
+    s[5].matchedWrong+' 局。同量对照用置信度排名，不受 88% 作答门槛限制。'
+  choose()
+}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson32/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    prepare()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
