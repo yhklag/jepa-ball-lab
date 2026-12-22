@@ -51,5 +51,8 @@ def scenes(base, n, seed, device):
     jitter = .36 * torch.randn(n, 1, len(DESIGNS), generator=rng).to(device)
     hit = distance + jitter <= RADIUS
     visible = dict(m=m[:, 0], a=a, b=b, predicted=m[:, 1:], motion=motion, retry=retry)
-    exam = dict(external_b=external_b, external_mark=external_mark, hit=hit, physical=physical)
+    # 留给下一课出题端模拟光门延迟。最早的第 35 帧需要回读第 33 帧。
+    earlier = local[:, 1:][:, d, local.new_tensor(FRAMES, dtype=torch.long)[t] - 34]
+    exam = dict(external_b=external_b, external_mark=external_mark, hit=hit, physical=physical,
+                earlier=torch.stack([earlier, earlier + shift[:, None]], 1), jitter=jitter)
     return visible, exam
