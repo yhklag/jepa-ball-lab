@@ -24,18 +24,28 @@ PUSHES = torch.cat((torch.zeros(1, 2), 1.2 * UNIT, 2.4 * UNIT))
 
 def imagine(past, actions, panel):
     """只看入幕前的图像和校准照。每种动作保留三类 × 两时刻 × 四参数。"""
-    net, _ = learned()
-    x, v = (s[:, None, None, :] for s in state(past))
-    spin, drag = codes(actions, panel)[:, None, None].unbind(-1)
+    return trajectories(past, actions, panel, *hypotheses())
+
+
+def hypotheses():
     kind = torch.arange(3).repeat_interleave(8)
     when = torch.tensor([2, 3]).repeat_interleave(4).repeat(3)
     value = torch.tensor([[-56., -24., 24., 56.], [.81, .94, 1.06, 1.19],
                           [.053, .069, .086, .102]]).repeat_interleave(2, 0).flatten()
+    return kind, when, value
+
+
+def trajectories(past, actions, panel, kind, when, value, wind=None):
+    net, _ = learned()
+    x, v = (s[:, None, None, :] for s in state(past))
+    spin, drag = codes(actions, panel)[:, None, None].unbind(-1)
     start = x.expand(-1, len(PUSHES), len(kind), -1)
     path = [start]
     for t in range(1, LAST + 1):
         if t == DECISION + 1:
             v = v + PUSHES[:, None, :]
+        if wind is not None and t > DECISION:
+            v = v + wind
         coeff = coefficients(net, torch.stack((spin, drag.expand_as(spin)), -1))[..., 0, :]
         x, v, hit = step(x, v, coeff)
         path.append(x.expand_as(start))
@@ -45,8 +55,8 @@ def imagine(past, actions, panel):
     return torch.stack(path, -2)
 
 
-def likelihood(paths):
-    """每类给 11 帧 × 16 格及截止未见分配概率。先前没露面，才有本帧首见。"""
+def branch_likelihood(paths):
+    """每条路径给 11 帧 × 16 格及截止未见分配概率。先前没露面，才有本帧首见。"""
     x, y = paths[..., DECISION + 1:, :].unbind(-1)
     side = torch.stack((SCREEN[0] - x, x - SCREEN[1]), -1).div(.22).sigmoid()
     remain = (1 - side.sum(-1)).cumprod(-1)
@@ -56,7 +66,11 @@ def likelihood(paths):
     rows = torch.diff(torch.nn.functional.pad(cdf, (0, 1), value=1.), dim=-1,
                       prepend=torch.zeros_like(cdf[..., :1]))
     grid = (first[..., None] * rows[..., None, :]).flatten(-3)
-    p = torch.cat((grid, remain[..., -1:]), -1).unflatten(2, (3, 8)).mean(3)
+    return torch.cat((grid, remain[..., -1:]), -1)
+
+
+def likelihood(paths):
+    p = branch_likelihood(paths).unflatten(2, (3, 8)).mean(3)
     # 给离散假设覆盖不好的读数留 1% 均匀误差，避免一次失配就永久归零。
     return .99 * p + .01 / (UNSEEN + 1)
 

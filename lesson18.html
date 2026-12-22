@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十八课 · 未知事件检测与置信度校准 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1130px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+h3{font-size:14px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:11px}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.top{margin-bottom:12px}
+#rounds,.jumps{gap:6px}
+#rounds button,.jumps button{padding:5px 10px}
+button[aria-pressed=true]{color:var(--green);border-color:#7db8aa;background:var(--pale)}
+.frameLabel{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+canvas{display:block;width:100%;height:auto}
+#field{max-width:420px;border-radius:12px;background:#102e36;margin:auto}
+.guide{justify-content:center;text-align:center;flex-wrap:wrap;font-size:12px;color:var(--sub);gap:3px 13px}
+.guide i{display:inline-block;vertical-align:middle;width:15px;height:0;margin-right:5px;border-top:2px solid var(--green)}
+.guide i.dashed{border-top:2px dashed var(--green)}
+.guide i.band{border:1px solid #ca942c;height:10px;background:#ffecae;border-radius:2px}
+.controls{gap:7px}
+.controls input{flex:1;min-width:60px;margin:0 2px}
+.controls button{padding:6px 10px}
+#play{min-width:72px}
+#current{font-weight:bold;font-size:13px}
+.toggle{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--green);font-size:13px;font-weight:600}
+.toggle input{width:16px;height:16px;margin:0}
+.note{background:#eff7f4;border-radius:11px;padding:11px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+#rounds b{display:inline-grid;place-items:center;border-radius:50%;width:21px;height:21px;background:#edf2f2;margin-right:6px}
+#rounds button[aria-pressed=true] b{background:var(--green);color:white}
+#samples{gap:4px}
+#samples button{font-size:12px;padding:3px 7px}
+#prediction{margin-top:5px;padding-top:5px;border-top:1px solid #cfe5de}
+#expansion{line-height:1.5}
+#observation{font-size:15px;font-weight:700;color:var(--green)}
+#answer{background:#fff5df;color:#814d0c;padding:8px 12px;border-radius:9px;font-size:13px}
+.rule{border-top:1px solid var(--line);padding-top:11px}
+#rounds button:not([aria-pressed=true]){color:var(--sub)}
+#rounds button:hover{color:var(--green)}
+#panel{gap:12px}
+#panel h3{font-size:13px}
+#readout{display:grid;gap:10px}
+#readout[hidden],#pending[hidden]{display:none}
+#pending{padding:24px 0;text-align:center}
+#pending p{margin:8px 0 16px}
+#pending span{display:inline-block;width:12px;height:12px;border-radius:50%;background:#b6d8d0;box-shadow:26px 0 #7dc7b6,-26px 0 #e1f0ec;margin-bottom:12px}
+#prob{display:grid;gap:4px}
+.result{display:grid;grid-template-columns:100px 1fr 76px 76px;align-items:center;gap:8px;text-align:right}
+.result span:first-child{text-align:left}
+.result b{color:var(--dark);font-size:16px}
+.result button{border:none;padding:3px 0;font-size:13px;display:flex;align-items:center;text-align:left;gap:7px}
+.result button[aria-pressed]{color:var(--ink);background:white}
+.result button:hover{color:var(--dark)}
+.result button:disabled{opacity:1}
+.result button i{width:11px;height:11px;border:2px solid var(--dot);background:var(--dot);border-radius:50%}
+.result button[aria-pressed=false] i{background:white}
+.track{height:11px;background:#eef3f3;border-radius:5px;position:relative}
+.track i{display:block;height:100%;border-radius:5px;background:var(--dot)}
+.track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#344554;border-radius:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats>div{padding:10px 12px;background:#f3f7f7;border-radius:11px}
+.stats b{font-size:18px;color:var(--ink)}
+.stats b:last-of-type{color:var(--green)}
+.stats p{font-size:12px}
+.warn,.stats b.warn,.stats b.warn:last-of-type{color:#9c4707}
+#status{font-weight:bold;font-size:16px}
+#judgment{border-left:3px solid var(--green);padding-left:11px;font-size:13px}
+#judgment.open{border-color:#ce7a35}
+#nextRound{margin-top:auto;align-self:stretch}
+#batch,#cal,details{margin-top:16px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+#scores td:nth-child(2),#scores tr:last-child td{font-weight:bold;color:var(--green)}
+#scores tr:last-child{background:#f1f9f6}
+#calGrid{display:grid;grid-template-columns:3fr 5fr;align-items:center;gap:22px}
+#cal .stats{grid-template-columns:1fr}
+#cal .stats b{font-size:17px}
+#bins{display:grid;gap:6px}
+.bin{display:grid;grid-template-columns:85px 1fr 55px 55px 55px 55px;gap:8px;align-items:center;text-align:right;font-size:12px}
+.bin>span:first-child{text-align:left}
+.bin i{background:#92d6c5}
+.bin u{background:#b4611d}
+.bin em{display:block;position:absolute;top:1px;height:9px;width:9px;transform:translateX(-50%);background:#0c604d;border:1px solid white;border-radius:50%}
+.bin b{color:var(--green)}
+summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+@media(max-width:1120px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start}
+  .result{grid-template-columns:90px 1fr 64px 64px;gap:5px}
+  .bin{grid-template-columns:80px 1fr repeat(4,51px);gap:6px}
+}
+@media(max-width:900px){
+  main,nav>div{width:min(95%,690px)}
+  .layout,#calGrid{grid-template-columns:1fr}
+  #cal .stats{grid-template-columns:1fr 1fr}
+  #calGrid{gap:12px}
+  header{padding:14px 0}
+  #field{max-width:400px}
+}
+@media(max-width:640px){
+  body{font-size:13px}.brand svg{width:29px;height:29px}
+  nav .links{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,.controls button,#rounds button,.jumps button{padding:6px 8px;font-size:12px}
+  #rounds,.jumps{gap:4px}
+  #play{min-width:62px}
+  .guide{font-size:11px;gap:3px 9px}
+  .result{grid-template-columns:74px 1fr 53px 55px;gap:4px;font-size:11px}
+  .result b{font-size:14px}
+  .result button{font-size:12px;gap:4px}
+  .stats>div{padding:8px}.stats b,#cal .stats b{font-size:14px}
+  table{font-size:11px;table-layout:fixed}
+  th,td{padding:6px 1px}
+  th:first-child{width:20%}
+  .bin{grid-template-columns:72px 1fr 36px repeat(3,46px);gap:3px;font-size:11px}
+}
+@media(max-width:400px){
+  nav .links{grid-template-columns:repeat(5,1fr)}
+  #rounds button{padding:5px}
+  #rounds b{margin-right:3px}
+  .bin{grid-template-columns:70px 1fr repeat(3,49px)}
+  .bin>span:nth-child(2),#key{display:none}
+  #cal .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>模型怎么知道，自己可能猜错了？</h1>
+    <p>第十八课 · 未知事件检测与置信度校准　回到同一起点，保持隐藏事件不变，只换推力。</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="1070"></label>
+    <button id="run" class="primary">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p id="notice" role="status">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="spread wrap top">
+    <div id="rounds" class="row wrap" aria-label="同一隐藏事件的三次试验">
+      <button id="first"><b>1</b>首次试探</button>
+      <button id="second"><b>2</b>复位再试</button>
+      <button id="third"><b>3</b>交叉检验</button>
+    </div>
+    <div class="row wrap">
+      <span id="source" class="sub" role="status"></span>
+      <div class="row sub" id="samples">示例 <button id="demo">1070</button><button id="case8">8</button><button id="case2">2</button></div>
+    </div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>同一颗球，换一种推法</h2><span class="frameLabel" id="frame"></span></div>
+      <canvas id="field" width="900" height="900" role="img" aria-label="小球在中间区域被遮挡，彩色曲线表示不同假设的预测"></canvas>
+      <div class="guide row"><span><i></i>截至当前的推演</span><span><i class="dashed"></i>预测未来</span><span><i class="band"></i>首见格</span></div>
+      <div class="row controls">
+        <button class="primary" id="play">▶ 播放</button>
+        <button id="prev" aria-label="上一帧">−1</button>
+        <input id="time" type="range" min="0" step="1" aria-label="当前观察帧">
+        <button id="next" aria-label="下一帧">+1</button>
+        <output id="current" for="time"></output>
+      </div>
+      <div class="row jumps wrap">
+        <button id="start">从头看</button><button id="decision">决定推力</button>
+        <button id="before">前一刻</button><button id="end">露面或截止</button>
+      </div>
+    </section>
+    <section id="panel">
+      <div class="spread wrap">
+        <h2>这次证据能解释得通吗？</h2>
+        <label class="toggle"><input type="checkbox" id="reveal">揭晓事件与真实轨迹</label>
+      </div>
+      <div class="note">
+        <div id="observation"></div><div id="reason"></div>
+        <div id="prediction" hidden><span id="expect"></span> <b id="verified"></b></div>
+      </div>
+      <div id="answer" hidden></div>
+      <div id="pending" hidden>
+        <span></span><h3>相机还在等待</h3>
+        <p>首次露面或等到第 14 帧，本次判断才会更新。</p>
+      </div>
+      <div id="readout">
+        <div class="spread wrap"><h3 id="stage"></h3><span id="badge" class="frameLabel"></span></div>
+        <div class="result sub"><span>事件</span><span>竖线为旧库，彩条为当前</span><span>旧三类</span><span>当前</span></div>
+        <div id="prob"></div>
+        <p id="expansion"></p>
+        <p class="sub">彩线是读数前的预测，每类最多显示 4 条。点类别可隐藏轨迹。</p>
+        <div class="stats rule">
+          <div>
+            <h3>证据吻合度 · 旧库 → 当前</h3>
+            <b id="oldFit"></b> → <b id="fit"></b>
+            <p id="threshold"></p>
+          </div>
+          <div>
+            <h3>首选信心 · 原始 → 校准</h3>
+            <b id="raw"></b> → <b id="calibrated"></b>
+            <p id="howMany"></p>
+          </div>
+        </div>
+        <div id="judgment">
+          <div id="status"></div>
+          <p id="proposal"></p>
+        </div>
+      </div>
+      <button class="primary" id="nextRound"></button>
+    </section>
+  </div>
+  <section id="batch">
+    <div class="spread wrap"><h2>换一批球，怀疑自己有用吗？</h2><span class="sub" id="count"></span></div>
+    <table>
+      <thead><tr><th>策略</th><th>总体<br>判对率</th><th>旧三类<br>判对率</th><th>侧风<br>判对率</th><th>锁定<br>拒答率</th><th>作答率</th><th>已答中<br>判对率</th></tr></thead>
+      <tbody id="scores"></tbody>
+    </table>
+    <p class="sub">四组共用同一批球。旧库三次沿用主动组的观测，始终三选一。随机组只把后两推换成随机动作。遇到锁定，拒答才算对。其余事件拒答算错。</p>
+    <div class="note" id="detection"></div>
+  </section>
+  <section id="cal">
+    <div class="spread wrap"><h2>它说有九成把握，实际能答对几次？</h2><span class="sub" id="sample"></span></div>
+    <div id="calGrid">
+      <div class="stats">
+        <div><h3>平均校准误差 ECE</h3><b id="ece0"></b> → <b id="ece1"></b><p>按各组球数加权的信心与判对率差距</p></div>
+        <div><h3>信心均方误差 Brier</h3><b id="brier0"></b> → <b id="brier1"></b><p>越小越好，越自信地答错，代价越大</p></div>
+      </div>
+      <div>
+        <div id="bins"></div>
+        <p id="key" class="sub">橙线是原始信心，深绿点是校准信心，浅绿条是实测判对率。</p>
+      </div>
+    </div>
+    <p class="sub">图表按第三次试验的原始信心分组，计算 ECE 时按校准前后各自的信心分组。即使模型选择拒答，也检查它原本最看好的类别。锁定没有对应候选，这一票一定算错。校准只调整信心，选票保持不变。</p>
+  </section>
+  <details>
+    <summary>读懂这次实验 · 怎样从自信走到怀疑，再寻找新证据</summary>
+    <p><b>先看三选一的局限。</b>用种子 1070，在第一次试探中看旧三类谁得票最高。先不要揭晓。假如一种解释也没猜中，强制三选一依然会选出第一名。再分别试种子 8 和 2，看哪些球能用新假设解释，哪些球需要暂时保留疑问。</p>
+    <p><b>检查同一条假设能否解释所有读数。</b>对每个候选，找出它给历次实际读数分配的最低概率。再从中选最高值，就是这里的证据吻合度。连最好的候选也低于阈值时，旧库会报警。报警提示需要调查，也可能是原来的角度取样太粗。</p>
+    <p><b>再让新假设冒一次险。</b>没有露面或旧库报警时，尝试其他碰撞角度和持续侧风。把球复位，保持隐藏事件相同，只换推力。面板显示上次最看好的候选预测的最可能读数。读数有偏差也可能相容，只要它给实际读数的概率达到阈值。三次读数必须能由同一个候选解释。扩展后吻合度仍不足，可以回答暂时不知道。</p>
+    <p><b>把握有多大？</b>另取一批有答案的球，每次试验分别按原始信心分组。用同组答对数加 1，除以同组总数加 2，得到校准信心。它估计这一档的首选类别在相似环境中能答对多少次。锁定也参与统计，哪怕有四个选项，首选的正确率也可能低于 25%。</p>
+    <p><b>模型学到了哪部分？</b>轨迹由第十六课训练的预测器推演。我们给定可以尝试的干预形式，模型按观测检验候选。完全陌生的规律仍可能漏报，拒答也没有指出真实原因。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=(v,n=2)=>v.toFixed(n)
+const pct=(v,n=1)=>fmt(100*v,n)+'%'
+const probability=v=>v<.00005?'<0.01%':v>=.99995?'>99.99%':pct(v,2)
+const colors=[
+  {line:'#62f4ce',dot:'#0ca183',dark:'#027760'},
+  {line:'#ffb868',dot:'#e48b28',dark:'#a9520f'},
+  {line:'#c5aeff',dot:'#9471e1',dark:'#7051b2'},
+  {line:'#82cdff',dot:'#4886d2',dark:'#2e5f9c'}
+]
+const arrows=['→','↘','↓','↙','←','↖','↑','↗']
+const current=()=>Number($('time').value)
+const reveal=()=>$('reveal').checked
+let data,action,index,last,timer
+const seen=t=>action.visibleAt!=null&&t>=action.visibleAt
+const shown=new Set()
+function line(ctx,points,color,width,dash=[]){
+  ctx.beginPath()
+  for(const [x,y] of points) ctx.lineTo(x,y)
+  ctx.lineWidth=width
+  ctx.strokeStyle=color
+  ctx.setLineDash(dash)
+  ctx.stroke()
+  ctx.setLineDash([])
+}
+function dot(ctx,[x,y],r,fill,stroke,width=.1){
+  ctx.beginPath()
+  ctx.arc(x,y,r,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function drawField(t){
+  const {screen:[left,right],size,radius}=data
+  const ctx=$('field').getContext('2d'),s=ctx.canvas.width/(size+1)
+  ctx.setTransform(s,0,0,s,s/2,s/2)
+  ctx.fillStyle='#254b52'
+  ctx.fillRect(-.5,-.5,size+1,size+1)
+  const bg=ctx.createLinearGradient(0,0,size,size)
+  bg.addColorStop(0,'#163e46')
+  bg.addColorStop(1,'#0b2730')
+  ctx.fillStyle=bg
+  ctx.fillRect(0,0,size,size)
+  ctx.lineCap=ctx.lineJoin='round'
+  for(let i=4;i<size;i+=4){
+    line(ctx,[[i,0],[i,size]],'#34565c',.05)
+    line(ctx,[[0,i],[size,i]],'#507076',.06)
+  }
+  ctx.fillStyle='#0b1e2a'
+  ctx.fillRect(left,0,right-left,size)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(left,0,right-left,size)
+  ctx.clip()
+  for(let i=-size;i<right;i+=1.4)line(ctx,[[i,0],[i+size,size]],'#17303b',.09)
+  ctx.restore()
+  for(const x of [left,right])line(ctx,[[x,0],[x,size]],'#81a0a7',.105,[.35,.27])
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.font='1px "Microsoft YaHei UI", sans-serif'
+  ctx.fillStyle='#aec2ca'
+  ctx.fillText('遮 挡 区',size/2,1.3)
+  for(let i=1;i<=8;i++){
+    for(const x of [1,size-1])ctx.fillText(String(i),x,4*i-2)
+  }
+  if(seen(t)){
+    const x=action.side==='左'?0:right,y=(action.band-1)*4,w=size-right
+    ctx.fillStyle='#ffdb7240'
+    ctx.fillRect(x,y,w,4)
+    ctx.lineWidth=.15
+    ctx.strokeStyle='#ffdb72'
+    ctx.strokeRect(x+.1,y+.1,w-.2,3.8)
+  }
+  for(const k of shown){
+    const color=colors[k].line
+    for(const path of action.branches[k]){
+      ctx.globalAlpha=.6
+      line(ctx,path.slice(t),color,.12,[.29,.26])
+      ctx.globalAlpha=.85
+      line(ctx,path.slice(0,t+1),color,.14)
+      dot(ctx,path[t],.24,color,'#092430',.055)
+    }
+  }
+  ctx.globalAlpha=1
+  const start=action.branches.find(list=>list.length)[0][0]
+  dot(ctx,start,.35,'#fff','#102e36',.1)
+  if(reveal()){
+    const path=action.actual
+    line(ctx,path.slice(0,t+1),'#fff',.2)
+    line(ctx,path.slice(t),'#fff',.16,[.45,.24])
+    dot(ctx,path[data.eventFrame],.44,'#fff','#081e29',.14)
+    dot(ctx,path[data.eventFrame],.22,'#c2730e')
+    dot(ctx,path[t],radius,'#ffffff24','#fff',.1)
+    dot(ctx,path[t],.33,'#fff','#102e36',.08)
+  }else if(t===0)dot(ctx,start,radius,'#ffffff24','#fff',.1)
+}
+function buildBars(){
+  $('prob').replaceChildren()
+  colors.forEach((c,k)=>{
+    const row=document.createElement('div')
+    row.className='result'
+    row.style.cssText='--dot:'+c.dot+';--dark:'+c.dark
+    row.innerHTML='<button><i></i><span></span></button><span class="track"><i></i><u></u></span><span class="sub"></span><b></b>'
+    const button=row.querySelector('button')
+    button.querySelector('span').textContent=data.labels[k]
+    button.onclick=()=>{
+      if(shown.has(k))shown.delete(k)
+      else shown.add(k)
+      button.setAttribute('aria-pressed',shown.has(k))
+      drawField(current())
+    }
+    $('prob').append(row)
+  })
+}
+function readout(round){
+  const r=data.rounds[round]
+  const {labels,threshold}=data
+  $('stage').textContent='第 '+(round+1)+' 次试验后'+(round<index?' · 暂沿用上一轮判断':'')
+  $('badge').textContent=(r.alarm?'旧库报警':'旧库未报警')+' · '+(r.expanded?'已扩展':'原假设')
+  $('badge').classList.toggle('warn',r.alarm)
+  const grew=r.count>(round?data.rounds[round-1].count:24)
+  let message='暂时沿用已有候选。'
+  if(grew&&round&&data.rounds[round-1].expanded)message='在最有支持的角度和侧风附近细化取样。'
+  else if(grew)message=(r.alarm?'旧候选难以解释证据':'一直没露面，可能有多种原因')+'，补试其他碰撞角度和持续侧风。'
+  $('expansion').textContent=r.count+' 条候选 · '+message
+  colors.forEach((c,k)=>{
+    const row=$('prob').children[k],hasPath=action.branches[k].length>0
+    const button=row.querySelector('button')
+    button.setAttribute('aria-pressed',shown.has(k))
+    button.disabled=!hasPath
+    button.title=hasPath?'切换这类预测轨迹':'本次选动作时尚无这类预测'
+    row.querySelector('.track i').style.width=100*r.belief[k]+'%'
+    row.querySelector('u').hidden=k>=3
+    row.querySelector('u').style.left=100*(r.old[k]??0)+'%'
+    row.querySelector('.sub').textContent=k<3?probability(r.old[k]):'—'
+    row.querySelector('b').textContent=k<3||r.expanded?probability(r.belief[k]):'未启用'
+  })
+  for(const key of ['oldFit','fit']){
+    const v=r[key]
+    $(key).textContent=v<.00001?'<0.001%':pct(v,v<.01?3:2)
+    $(key).classList.toggle('warn',v<threshold)
+  }
+  $('threshold').textContent='低于 '+pct(threshold,2)+' 表示证据难以解释'
+  $('raw').textContent=probability(r.raw)
+  $('calibrated').textContent=probability(r.calibrated)
+  $('howMany').textContent='同档校准样本 '+r.binN+' 颗'
+  $('judgment').classList.toggle('open',r.abstain)
+  $('status').classList.toggle('warn',r.abstain)
+  const best=labels[r.belief.indexOf(Math.max(...r.belief))]
+  const pending=round===2&&(grew||r.proposal!==data.rounds[1].proposal||!r.verified)
+  $('status').textContent=r.abstain?'暂不作答 · 连最合适的解释也有矛盾':
+    pending?'暂定为'+best+' · 还需新试验复验':'当前判断 · '+best
+  $('proposal').textContent=(r.abstain?'即使排第一也需再验证 · ':'具体假设 · ')+r.proposal
+}
+function refresh(){
+  const t=current(),i=action.action
+  const done=seen(t)||t===last
+  $('frame').textContent='第 '+t+' 帧 · '+(i===0?'不推':(i<9?'轻推 ':'重推 ')+arrows[(i-1)%8])
+  $('current').textContent=t+' / '+last
+  $('prev').disabled=t===0
+  $('next').disabled=t===last
+  $('time').setAttribute('aria-valuetext','第 '+t+' 帧')
+  $('observation').textContent=seen(t)?'第 '+action.visibleAt+' 帧首见 · '+action.side+'侧第 '+action.band+' 格':
+    t===last?'第 14 帧截止 · 始终未露面':t===0?'起点可见':t===data.decision?'第 3 帧末 · 即将施加推力':'球仍在屏风后'
+  $('reason').textContent=action.reason
+  $('prediction').hidden=!index
+  if(index){
+    $('expect').textContent='按上次最看好的假设，预计'+action.prediction+'。'
+    $('verified').textContent=done?(action.verified?'本次读数相容':'与本次读数矛盾'):'等待验证'
+    $('verified').classList.toggle('warn',done&&!action.verified)
+  }
+  $('answer').hidden=!reveal()
+  $('answer').textContent=reveal()?'第 '+data.eventFrame+' 帧末 · '+data.labels[data.truth]+' · '+data.truthText+'　白线是真实轨迹，橙芯圆点是事件位置。':''
+  const round=done?index:index-1
+  $('readout').hidden=round<0
+  $('pending').hidden=round>=0
+  if(round>=0)readout(round)
+  $('nextRound').textContent=!done?'看本次结果 →':index<2?'看第 '+(index+2)+' 次试验 →':'回到第一次试探'
+  drawField(t)
+}
+function report(){
+  const {n,known,wind,other,methods,detection:d,calN,calibration:c}=data.exam
+  $('count').textContent='固定考试 '+n+' 颗 · 旧三类 '+known+'，侧风 '+wind+'，锁定 '+other
+  const strategies={one:'旧库一次',fixed:'旧库三次',random:'随机三次',active:'主动三次'}
+  $('scores').innerHTML=Object.keys(strategies).map(key=>{
+    const r=methods[key]
+    const values=[r.accuracy,r.knownAcc,r.windAcc,r.reject,r.coverage,r.acceptedAcc]
+    return '<tr><td>'+strategies[key]+'</td>'+values.map(v=>'<td>'+pct(v)+'</td>').join('')+'</tr>'
+  }).join('')
+  $('detection').textContent='第三次主动试验结束后，旧库在侧风和锁定中报警 '+pct(d.recall)+'，在旧三类中误报 '+pct(d.falseAlarm)+'。报警后还能尝试新的解释，最后才决定要不要作答。'
+  $('sample').textContent='另用 '+calN+' 颗校准 · 以下为独立考试结果'
+  $('ece0').textContent=pct(c.before,2)
+  $('ece1').textContent=pct(c.after,2)
+  $('brier0').textContent=fmt(c.brierBefore,4)
+  $('brier1').textContent=fmt(c.brierAfter,4)
+  $('bins').innerHTML='<div class="bin sub"><span>原始信心档</span><span></span><span>球数</span><span>校准前</span><span>校准后</span><span>判对率</span></div>'+
+    c.bins.filter(b=>b.n).map(b=>{
+      const bar='<span class="track"><i style="width:'+b.accuracy*100+'%"></i><u style="left:'+b.raw*100+'%"></u><em style="left:'+b.calibrated*100+'%"></em></span>'
+      return '<div class="bin"><span>'+fmt(b.lo*100,0)+'–'+pct(b.hi,0)+'</span>'+bar+'<span>'+b.n+'</span><span>'+pct(b.raw,2)+'</span><span>'+pct(b.calibrated)+'</span><b>'+pct(b.accuracy)+'</b></div>'
+    }).join('')
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent=current()===last?'▶ 回放':'▶ 播放'
+}
+function seek(t){
+  $('time').value=Math.min(last,Math.max(0,t))
+  pause()
+  refresh()
+}
+$('play').onclick=()=>{
+  if(timer){pause();return}
+  if(current()===last)seek(0)
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('time').stepUp()
+    refresh()
+    if(current()===last)pause()
+  },360)
+}
+$('prev').onclick=()=>seek(current()-1)
+$('next').onclick=()=>seek(current()+1)
+$('time').oninput=()=>seek(current())
+$('reveal').onchange=refresh
+$('start').onclick=()=>seek(0)
+$('decision').onclick=()=>seek(data.decision)
+$('before').onclick=()=>seek((action.visibleAt??last)-1)
+$('end').onclick=()=>seek(action.visibleAt??last)
+const tabs=['first','second','third']
+function select(i){
+  index=i
+  action=data.rounds[i]
+  tabs.forEach((id,k)=>$(id).setAttribute('aria-pressed',k===i))
+  shown.clear()
+  action.branches.forEach((list,k)=>{if(list.length)shown.add(k)})
+  seek(action.visibleAt??last)
+}
+tabs.forEach((id,k)=>$(id).onclick=()=>select(k))
+$('nextRound').onclick=()=>{
+  if(current()<(action.visibleAt??last))seek(action.visibleAt??last)
+  else select((index+1)%3)
+}
+function display(result,source){
+  data=result
+  last=data.last
+  $('time').max=last
+  $('source').textContent=source+' · 种子 '+data.seed
+  $('seed').value=data.seed
+  $('notice').hidden=true
+  $('lab').hidden=false
+  $('reveal').checked=false
+  buildBars()
+  report()
+  select(0)
+}
+function warn(msg){
+  $('notice').className='error'
+  $('notice').hidden=false
+  $('notice').textContent=msg
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+async function experiment(demo){
+  const form=$('settings')
+  pause()
+  const inputs=[...form.elements,...$('samples').querySelectorAll('button')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  if(!demo)$('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson18/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    display(result,demo?'内置实录':'本机重跑')
+  }catch(err){warn((demo?'实录读取失败，请尝试重新实验。':'实验未切换。')+err.message)}
+  finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('settings').onsubmit=e=>{e.preventDefault();experiment(false)}
+$('demo').onclick=()=>experiment(true)
+for(const seed of [8,2])$('case'+seed).onclick=()=>{
+  $('seed').value=seed
+  $('settings').requestSubmit()
+}
+experiment(true)
+</script>
+</body>
+</html>

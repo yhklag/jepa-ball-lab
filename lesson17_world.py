@@ -43,13 +43,15 @@ def hidden(x):
     return (x >= SCREEN[0]) & (x <= SCREEN[1])
 
 
-def play(secret, pushes):
+def play(secret, pushes, wind=None):
     """在第 2 或 3 帧末触发事件。第 3 帧后沿球心推，额外冲量不改变自旋。"""
     x, v, spin, drag, kind, when, value = (a[:, None] for a in secret)
     path = [x.expand(-1, len(pushes), -1)]
     for t in range(1, LAST + 1):
         if t == DECISION + 1:
             v = v + pushes
+        if wind is not None and t > DECISION:
+            v = v + wind
         x, v, hit = advance(x, v, spin, drag)
         path.append(x.expand_as(path[0]))
         spin = spin * .975 * torch.where(hit, -.7, 1.)
