@@ -61,3 +61,4 @@ runs/*
 !runs/lesson32.json
 !runs/lesson32_errors.csv
 !runs/lesson33.json
+!runs/lesson34.json

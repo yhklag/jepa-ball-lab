@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十四课 · 记忆管理与自主遗忘 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,52fr) minmax(0,48fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+#controls{display:grid;gap:9px;margin-bottom:14px}
+.choose{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
+.choose>div{display:flex;flex-wrap:wrap;gap:6px}
+.choose button{flex:auto;padding:6px}
+.choose button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#field{display:block;width:100%;border-radius:12px;background:#102e36}
+#plan{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px}
+#legend{display:flex;align-items:center;justify-content:center;gap:5px 17px;flex-wrap:wrap;font-size:13px}
+#scrub{min-width:60px;flex:1}
+#play{min-width:76px}
+#frame{min-width:5em;text-align:right}
+.note.warn{background:#fff3de;color:#8b530d}
+
+#round{min-width:42px;flex:1}
+label{cursor:pointer}
+#history,#known{font-size:13px}
+#history{color:var(--sub);display:grid;gap:4px}
+#history>div{border-left:3px solid #9fcfc3;padding-left:8px}
+#beliefs{display:grid;gap:5px}
+.meter{display:grid;grid-template-columns:5.2em minmax(20px,1fr) auto;align-items:center;gap:9px;font-size:13px}
+.track{height:9px;background:#e4eeeb;border-radius:7px;overflow:hidden}
+.track span{display:block;height:100%}
+#logic{border-top:1px solid var(--line);padding-top:8px;color:var(--sub);font-size:13px}
+.trace{display:block;width:100%;margin-top:2px}
+#cycleLabel{min-width:7.9em}
+#roundStep{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:10px;align-items:center}
+#advance{min-width:40px;flex:1}
+#field{max-height:270px}
+#signals{display:flex;flex-wrap:wrap;gap:5px}
+#signals span{padding:3px 8px;border-radius:7px;background:#eef3f5;font-size:13px}
+#signals .on{background:#fff0ce;color:#854811}
+#review,#revealEnv{font-size:13px}
+#verify{margin:2px 0 0}
+#logic b{color:var(--ink)}
+section.group{margin-top:16px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+.blue{color:#3562a2}
+.teal{color:var(--green)}
+.gold{color:#935615}
+#events{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px}
+#events button{font-size:12px;padding:5px 8px}
+#events button:not(:disabled):hover{border-color:var(--green)}
+#timeline{cursor:pointer}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#slots button{display:grid;gap:2px;align-content:start;text-align:left;padding:8px 10px;min-height:95px}
+#slots button:disabled{opacity:1;background:#f9fbfa;border-style:dashed;color:#82928f}
+#slots button[aria-pressed=true]{outline:2px solid #217967;outline-offset:1px}
+#slots button.active{background:#ddf3ee;border-color:#249079;color:#005e4e}
+#slots button.updated{background:#fff3da;border-color:#d4a24c;color:#8b530d}
+#slots small{font-size:11px;font-weight:500;overflow-wrap:anywhere}
+#details{font-size:13px;border-left:3px solid #b1d9cf;padding-left:9px}
+#revealEnv{white-space:nowrap}
+#roundStep{min-width:0}
+#reviewTools{align-items:center;justify-content:space-between;gap:8px}
+#reviewTools button{padding:4px 8px;font-size:12px}
+#reviewTools button[aria-pressed=true]{color:#fff;background:var(--green)}
+#timeline{min-height:90px}
+#signals,#reviewTools{min-width:0}
+#record{font-size:13px}
+#forecast{font-size:13px;font-weight:600}
+.tableWrap:focus-visible{outline-offset:1px}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select,.choose button{padding:5px 7px;font-size:12px}
+  .choose{gap:6px 8px}
+  #slots{gap:5px}
+  #slots button{padding:6px 4px}
+  #slots small{font-size:10px}
+  #cycleLabel{min-width:0}
+  .choose>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #events{gap:5px}
+  #methods button{padding:5px 1px}
+  #legend{gap:4px 10px;font-size:12px}
+  #field{max-height:none}
+  table,.meter{font-size:12px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a><a href="/lesson25">第二十五课</a><a href="/lesson26">第二十六课</a><a href="/lesson27">第二十七课</a><a href="/lesson28">第二十八课</a><a href="/lesson29">第二十九课</a><a href="/lesson30">第三十课</a><a href="/lesson31">第三十一课</a><a href="/lesson32">第三十二课</a><a href="/lesson33">第三十三课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>只有八张卡，该留下哪段记忆？</h1>
+    <p>第三十四课 · 记忆管理与自主遗忘</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div id="controls">
+    <div class="spread wrap">
+      <p>切换策略时保留同一现场。先看读前用了哪张卡，再揭晓追球结果，观察本轮结束时记忆怎样改变。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="choose" id="deviceRow"><b>装置</b><div id="cases" role="group" aria-label="选择装置"></div></div>
+    <div class="choose"><b>策略</b><div id="methods" role="group" aria-label="选择策略"></div></div>
+    <div class="row wrap">
+      <b id="cycleLabel"></b>
+      <div id="roundStep" style="flex:1;min-width:210px">
+        <button id="previous">← 上一周期</button>
+        <input id="round" type="range" value="1" min="1" step="1" aria-label="观察到第几周期">
+        <button id="next">下一周期 →</button>
+      </div>
+    </div>
+    <div id="events" role="group" aria-label="跳到下一处实录">
+      <b>事后复盘</b><button id="drift">漂移时报警</button><button id="clean">怀疑混合</button>
+      <button id="write">建卡</button><button id="full">卡位存满</button>
+      <button id="merge">合并</button><button id="forget">遗忘</button>
+      <button id="mismatch">调错卡片</button><button id="wrong">追球误判</button>
+      <span class="sub">再点跳到下一例，灰色表示本组无此例</span>
+    </div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>八个记忆卡位</h2><label id="revealEnv"><input id="reveal" type="checkbox"> 揭晓环境真值</label></div>
+      <div class="row wrap" id="reviewTools">
+        <div class="row"><button id="before">读前卡位</button><button id="after">看本轮结束</button></div>
+        <span id="capacity" class="pill"></span>
+      </div>
+      <div id="slots" role="group" aria-label="查看记忆卡的来源"></div>
+      <p class="sub"><b class="teal">■ 本轮调用</b>　<b class="gold">■ 轮末更新</b>　点卡位看来源。贡献为正表示过去调用这张卡累计帮了忙，仅末两组用它筛选。</p>
+      <p id="details" aria-live="polite"></p>
+      <p id="insight" class="note"></p>
+      <p class="note warn" id="known" hidden></p>
+      <div class="spread wrap"><h3>光门是否在慢慢移动？</h3><span id="forecast" class="blue"></span></div>
+      <div>
+        <svg id="timeline" class="trace" viewBox="0 0 600 152" role="img" aria-label="近期预测的光门偏移"></svg>
+        <p id="lineNote" class="sub"></p>
+      </div>
+      <div class="spread wrap"><div id="signals"></div><span class="pill">校准 9 点</span></div>
+      <p id="record"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2 id="stage"></h2><span id="light" class="pill"></span></div>
+      <p class="sub" id="policy"></p>
+      <div id="plan"></div>
+      <svg id="field" viewBox="0 0 600 334" role="img" aria-label="两条预测球路与主光门"></svg>
+      <div id="legend"><b class="teal">● 模型偏移</b><b class="blue">□ 双机共偏</b><b class="gold">◌ 旧表门位</b><b style="color:#7457a6">◆ 趋势估计门心</b><b hidden id="real" style="color:#ad4254">○ 真实门位</b></div>
+      <div class="row">
+        <button id="play">▶ 回放</button>
+        <input id="scrub" type="range" min="32" max="43" step="1" aria-label="当前帧">
+        <span id="frame"></span>
+      </div>
+      <div id="beliefs"></div>
+      <div class="row"><button id="back">← 上一步</button><button id="advance" class="primary"></button></div>
+      <div id="history"></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+      <label hidden id="review"><input type="checkbox" id="verify"> 揭示本局答案</label>
+      <p class="note warn" id="answer" hidden></p>
+      <p id="logic"></p>
+    </section>
+  </div>
+  <section class="group">
+    <div class="spread wrap"><h2>同一现场 · 哪组预测得更准？</h2><a href="/lesson33">回看第三十三课</a></div>
+    <p>每局读三位校准灯和三次追球灯。六次联合负对数损失越低，模型给实际结果的概率越高。当前局只能检验一次判断，长期成绩见下方。</p>
+    <div class="tableWrap" tabindex="0"><table id="predictions" aria-label="对比各策略读前与轮末判断"></table></div>
+  </section>
+  <section class="group">
+    <div class="spread wrap"><h2>一 · 怎样分辨逐渐漂移和偶然异常？</h2><span class="pill" id="device"></span></div>
+    <p id="sample"></p>
+    <div class="tableWrap" tabindex="0"><table id="motion" aria-label="连续漂移实验"></table></div>
+    <p class="sub">旧检测组的门位误差用始终猜零偏移作参照。后两行都保留了旧警报，增加一种预测模型，再分别统计漂移时的检出和表内误报。图上的紫色菱形只标示趋势模型的读前估计，其他策略也能在复盘时对照。</p>
+    <p id="alerts" class="note"></p>
+  </section>
+  <section class="group">
+    <h2>二 · 九轮观测跨了两个现场，应该一起记吗？</h2>
+    <p id="split"></p>
+    <div class="tableWrap" tabindex="0"><table id="purity" aria-label="混合记忆的诊断和处理"></table></div>
+    <p id="tradeoff" class="note"></p>
+  </section>
+  <section class="group">
+    <h2>三 · 卡位满了，该合并、替换还是拒绝？</h2>
+    <p id="comparison"></p>
+    <p>先看三种取舍。按最早淘汰能腾出空间，但常用的旧卡也会丢失。按最少调用保留常用卡，却容易忽略少见的环境。按贡献筛选只在最低分不大于零时替换它，否则保留八张旧卡。贡献衡量这张卡实际使用时比不查卡多解释了多少证据，分数每轮衰减 0.5%。</p>
+    <p>允许合并时，先找最接近的卡。用灯码分布和追球响应的总变差距离各占 75% 和 25%，加权距离小于 0.18 才等权合并，新卡保留旧贡献的一半。若没有相似卡且卡位已满，「近似合并」淘汰最早更新的卡，「合并与筛选」按贡献决定。</p>
+    <div class="tableWrap" tabindex="0"><table id="actions" aria-label="八个卡位的更新记录"></table></div>
+    <p class="sub">错调只统计调用了来源单一、但与当前环境不同的卡。混合卡单独计数。每次更新后至少再观察三轮，才有机会重新调用。下表向右滑动可对比热门环境与冷门环境的损失。热门是中段频繁遇到的四种环境，冷门是其余八种。</p>
+    <div class="tableWrap" tabindex="0"><table id="scores" aria-label="相同预算下的长期成绩"></table></div>
+    <p id="result" class="note"></p>
+    <p id="without"></p>
+    <p class="sub">两种考试看的是不同结果。联合损失考的是校准和追球的六个灯号，取实际灯号联合概率的负自然对数。必答准确率考的是甲、乙哪条球路更接近真相，任何一局都不能跳过。平时只有达到 88% 把握才作答。</p>
+    <p id="limit" class="sub">原有 JEPA 预测小球轨迹，设备记忆模块在线管理统计模型。卡位上限和候选策略由人指定。换种子只更新上方回放，下方三项统计始终来自 GPU 分组实验。</p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const percent=n=>n>.999&&n<1?'>99.9%':n>0&&n<.001?'<0.1%':(100*n).toFixed(1)+'%'
+const rate=n=>n==null?'—':(100*n).toFixed(2)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+const labels=['模型偏移','双机共偏']
+const pair=p=>'('+p.map(x=>Number(x.toFixed(2))).join(', ')+')'
+
+const light=hit=>hit?'亮':'不亮'
+const shades=['#087b66','#466caf']
+function meter(label,value,color,before){
+  return '<div class="meter"><b>'+label+'</b><div class="track"><span style="background:'+color+';width:'+value*100+
+    '%"></span></div><strong>'+(before==null?'':percent(before)+' → ')+percent(value)+'</strong></div>'
+}
+let data,series,run,step,timer,scene=0,method=0,game=0,phase=0,opened=false
+const stageNames=['初遇十二种环境','集中回访四种','全部环境再现']
+const names=['无动作','新增','替换','合并','拒收']
+const signed=(n,d=2)=>(n>0?'+':'')+n.toFixed(d)
+const number=n=>n.toLocaleString('zh-CN')
+const tag=id=>'环境 '+(id+1)
+let deck
+const benefit=r=>r.fallbackLoss[method===0?0:1]-r.loss[method]
+// 根据已记录的写操作还原卡位。环境编号仅用于揭晓真值后的审计。
+function rebuild(){
+  deck=[Array(8).fill(null)]
+  for(const [i,r] of series.entries()){
+    const next=deck[i].map(c=>c&&{...c,value:Math.fround(.995*c.value)})
+    const used=r.used[method]-1, slot=r.slot[method]-1, mode=r.action[method]
+    if(used>=0){
+      next[used].calls++
+      next[used].value=Math.fround(next[used].value+Math.fround(benefit(r)))
+    }
+    if(mode>0&&mode<4){
+      const prior=mode===3?next[slot]:null
+      const from=i+1-r.span[method]
+      const ids=new Set(prior?.ids)
+      for(let j=from;j<=i;j++)ids.add(series[j].env)
+      next[slot]={born:prior?.born??i,from,updated:i,calls:prior?.calls??0,
+        value:(prior?.value??0)*.5,merges:(prior?.merges??0)+Number(mode===3),ids}
+    }
+    deck.push(next)
+  }
+}
+function audit(r,i){
+  const card=deck[i][r.used[method]-1]
+  if(!card)return ''
+  if(card.ids.size>1)return '混合'
+  return card.ids.has(r.env)?'同源':'错调'
+}
+function cards(done,reveal){
+  const bank=deck[game+Number(done)], active=run.used[method]-1
+  const action=run.action[method]
+  const changed=done&&action>0&&action<4?run.slot[method]-1:-1
+  const count=bank.filter(Boolean).length
+  $('capacity').textContent=(done?'轮末':'读前')+'占用 '+count+' / 8'
+  $('before').setAttribute('aria-pressed',String(!done))
+  $('after').setAttribute('aria-pressed',String(done))
+  const focus=changed>=0?changed:active>=0?active:bank.findIndex(Boolean)
+  $('slots').replaceChildren(...bank.map((card,i)=>{
+    const button=document.createElement('button')
+    button.disabled=!card
+    button.setAttribute('aria-pressed',String(focus===i))
+    button.className=changed===i?'updated':active===i?'active':''
+    const mark=changed===i?names[action]:active===i?'调用':''
+    button.innerHTML='<b>'+ (i+1)+' 号 '+mark+'</b>'+(card?
+      '<small>建于 '+(card.born+1)+' 轮</small><small>调用 '+card.calls+' 次</small><small>贡献 '+signed(card.value)+'</small>':'<small>空位</small>')
+    button.onclick=()=>{
+      describeCard(i)
+      Array.from($('slots').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+    }
+    return button
+  }))
+  function describeCard(i=focus){
+    const card=bank[i]
+    $('details').textContent=card?(i+1)+' 号卡最近吸收第 '+(card.from+1)+' 至 '+(card.updated+1)+' 轮，累计合并 '+card.merges+' 次。'+
+      (reveal?'观测来自'+[...card.ids].map(tag).join('、')+'。'+(card.ids.size>1?'含有多个环境的观测。':''):''):
+      '卡位还是空的。等现场积累足够证据，模型才有机会把近期经验写成一张卡。'
+  }
+  describeCard()
+  const strategy=data.methods[method]
+  const use=active<0?'本轮没有调用旧卡。':'本轮读前调用 '+(active+1)+' 号位的卡。'
+  $('policy').textContent=strategy+' · '+use
+  const proposal=method===0?run.oldOffer:run.offer
+  let reason='结束本轮后才能决定是否收下新观测。'
+  if(done){
+    if(!proposal) reason='本轮未触发建卡机会。'
+    else{
+      const kept=method<2?'本组采用完整九轮。':run.cut===9?'未检出切换，采用九轮。':'怀疑近期发生切换，只看最后 '+run.cut+' 轮。'
+      const i=run.slot[method]
+      let change='本轮未写卡。'
+      if(action===1)change='写入 '+i+' 号空位。'
+      if(action===2)change='遗忘 '+i+' 号位第 '+(deck[game][i-1].born+1)+' 轮建立的旧卡，换入新卡。'
+      if(action===3)change='当前观测与 '+i+' 号卡相似，合并到这个位置。'
+      if(action===4)change=method>=2&&run.cut<4?'不足四轮，暂不写入。':method<=2?'已满八张，保留原卡，拒收新卡。':'八个卡位的贡献都为正，拒收新卡。'
+      reason=kept+change
+    }
+  }
+  const gain=done&&active>=0?'相对不查卡，本轮贡献 '+signed(benefit(run),3)+'。':''
+  $('insight').textContent=use+gain+reason
+  const origin=audit(run,game)
+  const review={同源:'调用的卡只含当前环境的记录。',错调:'调用的卡来自另一个环境。',混合:'调用的卡混入多个环境。'}
+  const input=done&&proposal?'原始九轮'+(run.age<8?'跨过了切换点。':'都来自当前环境。'):''
+  $('known').hidden=!reveal
+  const direction=run.direction===1?'向右漂移。':run.direction===-1?'向左漂移。':''
+  $('known').textContent=reveal?tag(run.env)+' · '+run.actual+'。'+direction+(run.returning?'重逢':'初遇')+'第 '+(run.age+1)+' 轮。'+
+    (review[origin]||'')+input:''
+}
+$('before').onclick=()=>showPhase(0)
+$('after').onclick=()=>showPhase(run.steps.length*2-1)
+const startAt=()=>Math.max(0,game-47)
+const px=i=>54+(i-startAt())*518/47
+const py=x=>56-x*20
+function timeline(done,reveal){
+  const start=startAt()
+  let plot='<g fill="#536a73" font-size="14">'
+  for(const p of [-2.25,0,2.25]){
+    plot+='<path d="M54 '+py(p)+'H572" stroke="#d6e5e2"/><text text-anchor="end" x="48" y="'+(py(p)+5)+'">'+(p>0?'+':'')+p+'</text>'
+  }
+  for(const n of [0,12,24,36,47]){
+    if(start+n>=data.rounds)continue
+    plot+='<text text-anchor="middle" x="'+px(start+n)+'" y="146">'+(start+n+1)+'</text>'
+  }
+  plot+='</g>'
+  const seen=series.slice(start,game+1)
+  seen.forEach((r,j)=>{
+    const i=start+j, x=px(i)
+    if(reveal&&r.changed)plot+='<path d="M'+x+' 4V106" stroke="#a24b23" stroke-dasharray="4 3" stroke-width="1.5"/>'
+    if(i<game||done){
+      if(method===0?r.oldAlarm:r.alarm)plot+='<path d="M'+x+' 111v10" stroke="#bd6a25" stroke-width="7"/>'
+    }
+  })
+  function trace(key,color){
+    return '<polyline points="'+seen.map((r,i)=>[px(i+start),py(r[key])]).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>'+
+      '<circle cx="'+px(game)+'" cy="'+py(run[key])+'" r="4.5" fill="'+color+'"/>'
+  }
+  if(reveal)plot+=trace('dx','#ad4254')
+  plot+=trace('estimate','#3562a2')
+  $('timeline').innerHTML=plot
+  $('forecast').textContent='读前 '+signed(run.estimate)+' px · '+signed(run.velocity,3)+' px/轮'
+  $('timeline').setAttribute('aria-label','第 '+(game+1)+' 周期，趋势模型'+$('forecast').textContent+(reveal?'。真实偏移 '+signed(run.dx)+' px':''))
+  $('lineNote').innerHTML='<b class="blue">━ 趋势组读前预测</b>　<b class="gold">▮ 本组警报</b>　'+(reveal?'<b style="color:#ad4254">━ 真实偏移</b>　虚线为切换点。':'')+'近 48 轮，点图跳转。'
+}
+$('timeline').onclick=e=>{
+  const rect=$('timeline').getBoundingClientRect()
+  const x=(e.clientX-rect.left)/rect.width*600
+  go(Math.max(startAt(),Math.min(game,startAt()+Math.round((x-54)*47/518))))
+}
+function diagnose(){
+  const done=phase===2*run.steps.length-1
+  const reveal=$('reveal').checked
+  $('cycleLabel').textContent='第 '+(game+1)+' / '+data.rounds+' 周期 · '+stageNames[Math.floor(game*3/data.rounds)]
+  $('round').value=game+1
+  $('previous').disabled=game===0
+  $('next').disabled=game===data.rounds-1
+  $('signals').innerHTML=run.bits.map((bit,i)=>'<span class="'+(bit?'on':'')+'">'+['主门',...run.gates][i]+' '+light(bit)+'</span>').join('')
+  cards(done,reveal)
+  timeline(done,reveal)
+  const alarm=method===0?run.oldAlarm:run.alarm
+  $('record').textContent=done?(alarm?'本轮报警。':'本轮未报警。')+(method===0?'仅用原检测器。':run.oldAlarm?'原检测器也报警。':run.alarm?'这是加入趋势后增加的警报。':''):'本轮测量结束后更新警报。'
+  const verdict=a=>a<0?'暂缓':labels[a]
+  table('predictions',['策略','读前调用','六次读数损失','轮末处理','追球结论'],data.methods.map((m,i)=>[m,
+    run.used[i]?run.used[i]+' 号卡':'—',done?run.loss[i].toFixed(3):'待读数',
+    done?names[run.action[i]]+(run.slot[i]?' '+run.slot[i]+' 号位':''):'待定',done?verdict(run.answer[i]):'待定']),method)
+}
+$('reveal').onchange=()=>{diagnose();draw()}
+$('round').oninput=()=>go(+$('round').value-1)
+$('previous').onclick=()=>go(game-1)
+$('next').onclick=()=>go(game+1)
+function draw(){
+  const frame=+$('scrub').value
+  $('frame').textContent='第 '+frame+' 帧'
+  const field=$('field')
+  const paths=step.paths
+  const positions=paths.flat()
+  const site=step.center
+  const gates=[-2.25,2.25].map(dx=>[site[0]+dx,site[1]])
+  for(const g of gates)positions.push(g.map(v=>v-2.5),g.map(v=>v+2.5))
+  const [[x0,x1],[y0,y1]]=[0,1].map(axis=>{
+    const coords=positions.map(p=>p[axis])
+    return [Math.min(...coords),Math.max(...coords)]
+  })
+  const scale=Math.min(90,530/(x1-x0),245/(y1-y0))
+  const place=([x,y])=>[300+(x-(x0+x1)/2)*scale,148+(y-(y0+y1)/2)*scale]
+  const unit=[.5,1,2,4,8,16].filter(v=>v*scale<108).pop()
+  const colors=['#6cf1c7','#91c8ff']
+  const dash=['none','8 4']
+  const symbols=['<circle r="6" fill="currentColor"/>','<rect x="-7" y="-7" width="14" height="14"/>']
+  const tracks=paths.map((path,i)=>{
+    const line=path.slice(0,frame-31).map(place)
+    return '<g color="'+colors[i]+'" stroke="currentColor" fill="none" stroke-width="2.8">'+
+      '<polyline points="'+line.join(' ')+'" stroke-dasharray="'+dash[i]+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.35"/>').join('')+
+      '<g transform="translate('+line.at(-1)+')">'+symbols[i]+'</g></g>'
+  }).join('')
+  const actual=$('reveal').checked&&Number.isFinite(run.dx)
+  const realGate=actual?'<circle cx="'+place([site[0]+run.dx,site[1]])[0]+'" cy="'+place(site)[1]+
+    '" r="'+scale*2.5+'" fill="#ffa7aa" fill-opacity=".1" stroke="#ffa7aa" stroke-width="3"/>':''
+  $('real').hidden=!actual
+  const sampled=frame===step.frame
+  const gate=gates.map(g=>'<g transform="translate('+place(g)+')" stroke="#ffc766" stroke-width="2.2">'+
+    '<circle r="'+scale*2.5+'" fill="#ffca62" fill-opacity=".06" stroke-dasharray="7 4"/>'+
+    '<path d="M-6 0H6M0 -6V6"/></g>').join('')
+  const caption=sampled?opened?'光门'+light(step.hit):'等待揭晓':'计划第 '+step.frame+' 帧采样'
+  const estimate='<path transform="translate('+place([site[0]+run.estimate,site[1]])+')" d="M0 -7L7 0L0 7L-7 0Z" fill="#dfbeff" stroke="#523f78" stroke-width="1.5"/>'
+  field.innerHTML='<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#294c54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="340" fill="url(#grid)"/>'+realGate+gate+estimate+tracks+
+    '<path d="M22 304v12m0 -6h'+unit*scale+'m0 -6v12" stroke="#b4d7d2" stroke-width="2"/>'+
+    '<g font-size="18" fill="#e5f5f3"><text x="'+(31+unit*scale)+'" y="316">'+unit+' 像素</text>'+
+    '<text x="578" y="316" text-anchor="end">'+caption+'</text></g>'
+  field.setAttribute('aria-label',(actual?'真实门心偏移 '+run.dx.toFixed(2)+'。':'')+caption+'。第 '+frame+' 帧，'+paths.map((p,i)=>labels[i]+pair(p[frame-32])).join('，'))
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+$('scrub').oninput=()=>{stop();draw()}
+$('play').onclick=()=>{
+  if(timer)return stop()
+  const end=step.frame
+  $('scrub').value=32
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    $('scrub').value=+$('scrub').value+1
+    draw()
+    if(+$('scrub').value>=end)stop()
+  },300)
+}
+
+function showPhase(p){
+  stop()
+  phase=p
+  opened=p%2===1
+  const i=Math.floor(p/2), count=i+Number(opened)
+  step=run.steps[i]
+  const done=opened&&count===run.steps.length
+  const value=opened?step.post[method]:step.pre[method]
+  $('stage').textContent='追球 · 第 '+(i+1)+' 次读数'+(opened?'后':'前')
+  $('light').textContent=opened?'主门'+light(step.hit):'尚未读数'
+  $('plan').innerHTML='<b>第 '+step.frame+' 帧采样</b><span>标称门心 '+pair(step.center)+' · 旧表偏移 ±2.25</span>'
+  $('scrub').max=step.frame
+  $('scrub').value=step.frame
+  draw()
+  $('beliefs').innerHTML=labels.map((label,j)=>meter(label,j?value:1-value,shades[j],
+    opened?(j?step.pre[method]:1-step.pre[method]):null)).join('')
+  $('history').innerHTML=run.steps.slice(0,count).map((s,j)=>'<div>'+(j+1)+' · 第 '+s.frame+' 帧 · 主门'+light(s.hit)+
+    ' · 双机共偏 '+percent(s.post[method])+'</div>').join('')
+  $('back').disabled=phase===0&&game===0
+  $('advance').textContent=done?(game+1===data.rounds?'回到首周期':'进入下一周期'):opened?'看下次测量':'揭晓光门读数'
+  $('explain').textContent=done?(run.answer[method]<0?'两种解释把握都不到 88%，暂缓判断。':'系统选择「'+labels[run.answer[method]]+'」，把握 '+percent(Math.max(value,1-value))+'。'):
+    opened?'同一扇门连续读数，它的故障可能影响多次判断。看下一次读数能否改变结论。':
+    '两条预测球路对应同一段画面。黄圈是旧表假设的两个门位，漂移时实际门位也可能在中间。'
+  $('logic').innerHTML='已花 <b>'+(9+3*count)+' / 18</b> 点。三门校准花 9 点，三次追球各花 3 点，所有组看到完全相同的读数。'
+  diagnose()
+  $('review').hidden=!done
+  $('verify').checked=false
+  $('answer').hidden=true
+  $('answer').textContent=''
+}
+$('verify').onchange=()=>{
+  const result=run.answer[method]<0?'暂缓':run.answer[method]===run.truth?'答对':'答错'
+  $('answer').hidden=!$('verify').checked
+  $('answer').textContent=$('verify').checked?'真实情况为「'+labels[run.truth]+'」，系统本局'+result+'。':''
+}
+function go(i,end=false){
+  game=i
+  run=series[i]
+  showPhase(end?2*run.steps.length-1:0)
+}
+$('back').onclick=()=>phase>0?showPhase(phase-1):go(game-1,true)
+$('advance').onclick=()=>phase+1<run.steps.length*2?showPhase(phase+1):go((game+1)%data.rounds)
+function summary(){
+  const d=data.detection, f=data.split, s=data.scores
+  $('device').textContent=data.device
+  $('sample').textContent='每台先遇到十二种环境，中间集中回访其中四种，最后再把十二种各走一遍。三个阶段各 '+data.rounds/3+' 轮。先在第 33 课原场景复测，漂移周期报警率从 '+rate(data.history.detection.old.drift)+' 变为 '+rate(data.history.detection.trend.drift)+'。下表改用本课 '+data.n+' 台装置的新场景。'
+  table('motion',['检测器','漂移时报警率','表内误报率','漂移时读前门位平均绝对误差'],
+    ['旧检测','旧检测＋静止位置','旧检测＋移动趋势'].map((label,i)=>{
+      const v=[d.old,d.still,d.trend][i]
+      return [label,rate(v.drift),rate(v.falseRate),v.mae==null?'—':v.mae.toFixed(3)+' px']
+    }),2)
+  $('alerts').textContent='把位置分成 21 格。静止模型允许重置，趋势模型还会尝试每轮向左或右移动一格或两格。在真正漂移的周期，读前估计的方向有 '+rate(d.direction)+' 猜对。去掉前五轮，事后让两种方案容许同样多的表内误报，原方案检出 '+rate(d.matchedOld)+'，加入趋势后检出 '+rate(d.matchedTrend)+'。能报警还不足以确定成因。'
+  const ratio=(x,y)=>y?rate(x/y):'—'
+  $('split').textContent='上一课的 505 张混合卡都跨过了环境切换点。这里先统一检查趋势组提出的 '+number(f.n)+' 次建卡机会。比较九轮灯码用同一套概率解释和按切点分开解释。分开时的证据达到整段的三倍，就取最有支持的切点，截掉前面几轮。若后段不足四轮，本次先不收。'
+  table('purity',['候选窗口','窗口数','实际含多种环境','混合比例'],[
+    ['截取前',number(f.n),number(f.rawMixed),ratio(f.rawMixed,f.n)],
+    ['随机打乱截取长度，100 次平均',number(f.kept),f.randomMixed.toFixed(1),ratio(f.randomMixed,f.kept)],
+    ['截取并筛掉过短窗口后',number(f.kept),number(f.remaining),ratio(f.remaining,f.kept)]],2)
+  $('tradeoff').textContent='模型标出 '+number(f.flagged)+' 个可疑窗口，命中了原有混合窗口中的 '+ratio(f.recalled,f.rawMixed)+'，也误标了 '+number(f.falseCount)+' 个原本纯净的窗口。'+number(f.n-f.kept)+' 段因为太短被跳过。真正写卡时还要考虑空位和合并，两个环境各自纯净的窗口合在一起也会变混。'
+  $('comparison').textContent='上一课有 187 台装置存满八张卡。本课每台最多仍为八个位置。写入数包括新建、替换和合并。混合写入指更新后的卡含多个环境的记录，同一卡位更新多次会分别计数。'
+  table('actions',['策略','满位装置','写入','混合写入','混合比例','替换','合并','合并后混合','拒收','调用混合卡','错调 / 调用'],
+    s.map(({audit:a},i)=>[data.methods[i],a.full,number(a.writes),number(a.mixed),ratio(a.mixed,a.writes),
+      number(a.replaced),number(a.merged),number(a.mixedMerges),number(a.rejected),number(a.mixedCalls),number(a.wrongCalls)+' / '+number(a.calls)]),method)
+  table('scores',['策略','全程损失','末段损失','末段必答准确率','末段概率均方误差','全程答对','答错','暂缓','等量答错','总点数','末段热门损失','末段冷门损失'],
+    s.map((v,i)=>[data.methods[i],v.loss.toFixed(4),v.late.toFixed(4),rate(v.accuracy),v.brier.toFixed(4),
+      ...v.answers.map(number),number(v.matchedWrong),number(v.total),v.hot.toFixed(4),v.cold.toFixed(4)]),method)
+  const active=s[method]
+  const off=data.shadow
+  $('without').textContent='关掉八张长期卡，保留同样的趋势推演与短期学习。末段球路必答准确率为 '+rate(off.accuracy)+'，打开「合并与筛选」后为 '+rate(s[7].accuracy)+'，其中 '+number(off.helped)+' 局改对，'+number(off.hurt)+' 局改错。与此同时，六个灯号的预测损失从 '+off.late.toFixed(4)+' 升至 '+s[7].late.toFixed(4)+'。'
+  const base=method===0?1:method<3?method-1:2
+  $('result').textContent='末段十二种环境全部重现。当前选中的「'+data.methods[method]+'」相对「'+data.methods[base]+'」，末段必答准确率变化 '+signed(100*(active.accuracy-s[base].accuracy))+' 个百分点，联合损失变化 '+signed(active.late-s[base].late,4)+'。损失和均方误差越小越好。事后按把握高低各取 '+number(data.matched)+' 局比较等量错题，具体题目可能不同。'
+}
+function choose(){
+  series=data.examples[scene].cases
+  mark('cases',scene)
+  mark('methods',method)
+  rebuild()
+  run=series[game]
+  showPhase(phase)
+  summary()
+  function shortcut(id,test,atEnd=true,reveal=false){
+    const button=$(id)
+    button.disabled=!series.some(test)
+    button.onclick=()=>{
+      const next=series.findIndex((r,i)=>i>game&&test(r,i))
+      if(reveal)$('reveal').checked=true
+      go(next<0?series.findIndex(test):next,atEnd)
+      if(id==='wrong'){
+        $('verify').checked=true
+        $('verify').onchange()
+      }
+    }
+  }
+  shortcut('drift',r=>r.kind===2&&(method===0?r.oldAlarm:r.alarm),true,true)
+  shortcut('clean',r=>method>=2&&r.offer&&r.cut<9,true,true)
+  shortcut('write',r=>r.action[method]===1)
+  shortcut('full',(r,i)=>r.action[method]===1&&deck[i+1].every(Boolean))
+  shortcut('merge',r=>r.action[method]===3,true,true)
+  shortcut('forget',r=>r.action[method]===2,true,true)
+  shortcut('mismatch',(r,i)=>audit(r,i)==='错调',false,true)
+  shortcut('wrong',r=>r.answer[method]>=0&&r.answer[method]!==r.truth,true)
+}
+function prepare(){
+  scene=game=phase=0
+  method=data.methods.length-1
+  $('round').max=data.rounds
+  $('reveal').checked=false
+  $('deviceRow').hidden=data.examples.length<2
+  choices('cases',data.examples.map((_,i)=>'装置 '+(i+1)),i=>{scene=i;choose()})
+  choices('methods',data.methods,i=>{method=i;choose()})
+  choose()
+}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson34/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    prepare()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
