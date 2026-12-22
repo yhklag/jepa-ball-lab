@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十六课 · 目标感知与状态变化学习 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1120px,94%);margin:auto}
+main{padding-bottom:36px}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between;flex-wrap:wrap}
+header{padding:18px 0 15px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,29px);line-height:1.4;letter-spacing:-.03em}
+h2{font-size:17px}
+h3{font-size:14px}
+p,small{color:var(--sub)}
+small,nav a{font-size:12px}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;background:white;border-radius:9px;padding:6px 10px}
+button:hover,select:hover{border-color:#83bcb0;background:#f1f7f6}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:2px}
+button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#70baa9}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+input[type=number]{width:82px}
+form{flex-wrap:wrap;font-size:13px}
+select{max-width:100%}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,49fr) minmax(0,51fr);gap:16px;align-items:start}
+section{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:16px;min-width:0;display:grid;gap:11px}
+#field{display:block;width:100%;max-width:480px;height:auto;margin:auto;border-radius:12px;background:#102e36;cursor:crosshair;touch-action:none;user-select:none}
+#field:active{cursor:grabbing}
+#scrub{flex:1;min-width:40px}
+#play{min-width:76px}
+#frame{min-width:5em;text-align:right}
+#coords,#frame,.good{color:var(--green);font-weight:700}
+.legend{display:flex;justify-content:center;gap:5px 16px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--color)}
+.legend b{color:#216489}
+#status,.note{background:#eff7f4;color:#31594e;padding:9px 12px;border-radius:10px;font-size:13px}
+#status{margin-bottom:12px}
+#status.error,.miss{color:#9b451e}
+#status.error{background:#fff1ea}
+#retry{margin:0 0 10px}
+#scene,#compare,#device{font-size:13px}
+.side{display:grid;gap:16px;min-width:0}
+.labels,#methods button{display:grid;grid-template-columns:1.14fr 1.27fr .86fr;align-items:center;gap:5px;width:100%;text-align:left;padding:7px 10px}
+.labels{padding-block:0;font-size:12px;color:var(--sub)}
+.labels span:last-child,#methods button span:last-child{text-align:right}
+#methods{display:grid;gap:6px}
+#methods span{white-space:nowrap}
+#methods .vector{font-weight:500}
+.vector i{display:inline-block;color:#24688c;font:700 18px/1 system-ui;margin-right:5px}
+#pushes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#pushes button{text-align:left;padding:8px}
+#pushes small,#pushes b{display:block}
+#pushes b{font-size:14px}
+#pushes small{font-weight:500}
+#detail{font-size:13px}
+#report,#features{margin-top:16px}
+#features td{font-variant-numeric:tabular-nums}
+.tableWrap{overflow-x:auto;min-width:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:13px}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+.lesson{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lesson p{font-size:13px;margin-top:4px}
+@media(max-width:920px){
+  main,nav>div{width:min(95%,650px)}
+  .layout,.lesson{grid-template-columns:minmax(0,1fr)}
+  nav>div{padding:9px 0}
+}
+@media(max-width:520px){
+  body{font-size:13px}
+  .brand{font-size:15px}
+  .brand svg{width:28px;height:28px}
+  nav .row{gap:5px}
+  nav .extra{display:none}
+  section{padding:11px;gap:9px}
+  h2{font-size:15px}
+  header{padding:12px 0}
+  form.row{gap:6px}
+  button,select,input[type=number]{padding:6px;font-size:12px}
+  .labels,#methods button{padding-inline:5px;gap:2px}
+  .vector i{margin-right:2px}
+  #pushes button{padding:6px 4px}
+  #pushes b{font-size:13px}
+  #pushes small{font-size:11px}
+}
+@media(max-width:369px){
+  .labels,#methods button{grid-template-columns:1fr 1fr .88fr;font-size:11px}
+  .vector i{display:none}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">首页</a><a class="extra" href="/lesson5">第五课 · 规划</a><a class="extra" href="/lesson6">第六课 · 纠偏</a><a href="/lesson35">← 第三十五课</a></div>
+</div></nav>
+<main>
+<header class="spread">
+  <div><h1>拖动目标，小球会跟着变向吗？</h1><p>第三十六课 · 目标感知与状态变化学习</p></div>
+  <form class="row" id="settings" hidden>
+    <label>场地 <select id="world"></select></label>
+    <label>种子 <input type="number" id="seed" value="7" required min="1" max="999999"></label>
+    <button type="submit">应用种子</button>
+    <button type="button" id="random">随机开场</button>
+    <button type="button" id="reset">回到实录</button>
+  </form>
+</header>
+<p role="status" id="status">正在读取本课实录…</p>
+<button id="retry" hidden>重试</button>
+<div id="lab" hidden>
+  <div class="layout">
+    <section>
+      <div class="spread">
+        <h2 id="current"></h2>
+        <div class="row"><output id="coords"></output><button id="mirror">左右镜像</button></div>
+      </div>
+      <canvas id="field" width="896" height="896" tabindex="0" aria-label="小球场地，点击或拖动目标，方向键微调" aria-describedby="help"></canvas>
+      <div class="legend"><span><i style="--color:#e99730"></i>小球</span><span><i style="--color:#28a378"></i>目标</span><span><b>⟶</b> 施加推力</span><span><b>━━</b> 真实轨迹</span></div>
+      <div class="row">
+        <button class="primary" id="play">播放</button>
+        <button id="home">回开场</button>
+        <input type="range" id="scrub" min="0" max="48" value="0" aria-label="查看执行帧">
+        <output id="frame"></output>
+      </div>
+      <p id="help">拖动绿圈或点击场地换目标，方向键微调 0.5 格。球心在圈内连续停留 3 帧才算命中。改动目标会从开场重新执行。</p>
+    </section>
+    <div class="side">
+      <section>
+        <div class="spread"><h2>同一开场，五种选择</h2><small id="source"></small></div>
+        <p id="scene"></p>
+        <div id="moves" class="labels"><span>选择策略</span><span>第一次推力 (x, y)</span><span>执行结果</span></div>
+        <div id="methods" role="group" aria-label="选择策略"></div>
+        <p id="compare" class="note"></p>
+      </section>
+      <section id="review">
+        <div class="spread"><h2>逐次看推力</h2><small>向右为 +x，向下为 +y</small></div>
+        <p id="detail"></p>
+        <div id="pushes" role="group" aria-label="选择推力时刻"></div>
+        <p class="note" id="explain"></p>
+      </section>
+    </div>
+  </div>
+  <section id="features">
+    <div class="spread"><h2>第一推之前，网络看到了什么？</h2><small>拖动目标，再看哪一行没变</small></div>
+    <div class="tableWrap" tabindex="0"><table id="vectors" aria-label="第一推的视觉特征"></table></div>
+    <p id="equation" class="note"></p>
+    <small>每张 32 × 32 的小球图都压成 8 个数。蓝色为正，橙色为负。每一维都是学到的视觉特征，不能直接当成横纵坐标。四个网络都看最近四帧，绝对组另看第二行，变化组另看第三行。几何对照只用像素重心。</small>
+  </section>
+  <section id="report">
+    <div class="spread"><h2>GPU 分组实测</h2><small id="device"></small></div>
+    <p id="budget"></p>
+    <p class="note" id="finding"></p>
+    <div class="tableWrap" tabindex="0"><table id="scores" aria-label="各场地任务成功率"></table></div>
+    <small>陌生平均按边缘目标、阻力、重力、挡板四类等权计算。「陌生前 16 帧」只算首次推力后就成功的局。平均推数也只统计这四类。</small>
+    <h3>左右互换 · 固定球的开场，只改目标图</h3>
+    <div class="tableWrap" tabindex="0"><table id="pairs" aria-label="左右目标互换对照"></table></div>
+    <small>首推响应指右目标比左目标的首次水平推力多出 0.10 以上。「给反目标图」指给模型相反一侧的目标图，裁判仍按原圈计算两侧平均成功率。</small>
+    <div class="lesson">
+      <div><h3>01　目标在哪里，还是要改变什么？</h3><p id="delta"></p></div>
+      <div><h3>02　训练时多学一步有帮助吗？</h3><p id="aux"></p></div>
+      <div><h3>03　换个目标，动作会跟着变吗？</h3><p id="swap"></p></div>
+    </div>
+    <p id="caution" class="note"></p>
+  </section>
+</div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const field=$('field'),ctx=field.getContext('2d')
+const defaults=[[24,9],[28,4],[24,9],[24,9],[6,16],[26,16]]
+const worlds=[
+  '模型看最近四帧和一张目标图。绿圈中心就是目标图里的小球位置。拖动后，看看首推方向怎样变。',
+  '物理规律相同，默认把目标放在靠近边界的位置。你也可以把它拖回场地中央。',
+  '每帧速度乘 0.92。检查第一次推力能否让球走够远。',
+  '从第一推后开始，每帧向下加速 0.045。前四帧没有变化，模型的第一推和熟悉场地相同。',
+  '橙色挡板只画给你看，模型看不到。球心过线时会反弹。',
+  '球从中线出发。点「左右镜像」，只交换目标的位置，检查两边能否都命中。'
+]
+const explanations=[
+  '输入当前画面序列和目标画面的特征，模仿示范推力。网络需要自己学出两者的关系。',
+  '保留目标画面的特征。训练时还要根据动作分步预测未来的视觉特征，执行时直接选推力。',
+  '输入最近四帧的特征，以及目标特征减去当前特征的差值。这个差值描述了想要的变化。',
+  '使用目标与当前的特征差，训练时还练习分步预测未来。执行时每隔 16 帧再看四帧画面，直接给出推力。',
+  '从画面亮度重心估计球的位置和速度，按直线瞄准。它没有参加神经网络训练。'
+]
+const fmt=x=>Math.abs(x)<.005?'0.00':(x>0?'+':'')+x.toFixed(2)
+const xy=([x,y])=>fmt(x)+', '+fmt(y)
+const point=([x,y])=>x.toFixed(1)+', '+y.toFixed(1)
+const current=()=>scene?.plays[method]
+let demo,scene,goal,past,world,seed,prior,method=3,frame=0,timer
+let version=0,busy=false,request,delay,pointer
+
+function line(points,color,width){
+  ctx.strokeStyle=color
+  ctx.lineWidth=width
+  ctx.beginPath()
+  for(const p of points)ctx.lineTo(...p)
+  ctx.stroke()
+}
+function circle([x,y],radius,fill,stroke){
+  ctx.beginPath()
+  ctx.arc(x,y,radius,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.lineWidth=.13;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function arrow([x,y],[dx,dy]){
+  const angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy)
+  if(length<.005)return
+  const size=1.85+3.7*length
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.rotate(angle)
+  line([[0,0],[size,0]],'#bcdaff',.21)
+  line([[size-.65,-.43],[size,0],[size-.65,.43]],'#bcdaff',.21)
+  ctx.restore()
+}
+function draw(){
+  const play=current(),unit=field.width/32
+  $('coords').textContent='目标 ('+point(goal)+')'
+  ctx.setTransform(unit,0,0,unit,0,0)
+  ctx.lineCap=ctx.lineJoin='round'
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  for(let k=2;k<32;k+=2){
+    const ink=k%8?'#1d4048':'#29515a'
+    line([[k,0],[k,32]],ink,.05)
+    line([[0,k],[32,k]],ink,.05)
+  }
+  ctx.font='.72px system-ui'
+  ctx.fillStyle='#84a2a6'
+  for(let k=8;k<32;k+=8){ctx.fillText(k,.4,k+.2);ctx.fillText(k,k-.35,31.65)}
+  const [x,y]=goal
+  circle(goal,demo.radius,'#39de8b36','#66edb7')
+  circle(goal,.85,'#39de8b36','#66edb7')
+  line([[x-.4,y],[x+.4,y]],'#b1ffde',.12)
+  line([[x,y-.4],[x,y+.4]],'#b1ffde',.12)
+  if(world===4){
+    line([[16,9],[16,23]],'#ff9063',.32)
+    for(const yy of [9,23])circle([16,yy],.26,'#ffab83')
+  }
+  const start=past.at(-1)
+  past.forEach((p,k)=>circle(p,.48+.27*k,'rgba(255,197,99,'+(.15+.11*k)+')'))
+  if(!play){circle(start,1.6,'#ffc562');return}
+  const path=[start,...play.path.slice(0,frame)]
+  const step=Math.min(play.actions.length-1,Math.floor(frame/16))
+  line(path,'#84f2ef',.15)
+  for(let i=0;i<frame;i+=2)circle(path[i],.12,'#b3fffc')
+  for(let j=0;j<=step;j++){
+    const pos=path[j*16]
+    circle(pos,.25,'#bddeff')
+    if(j===step)arrow(pos,play.actions[j])
+    $('pushes').children[j].setAttribute('aria-pressed',j===step)
+  }
+  for(let j=step+1;j<play.actions.length;j++)$('pushes').children[j].setAttribute('aria-pressed',false)
+  const ball=path.at(-1)
+  const shine=ctx.createRadialGradient(ball[0]-.5,ball[1]-.6,0,ball[0],ball[1],1.6)
+  shine.addColorStop(0,'#fff5cc')
+  shine.addColorStop(.5,'#ffc566')
+  shine.addColorStop(1,'#ed942c')
+  circle(ball,1.6,shine,'#ffdf91')
+  $('frame').textContent=frame+' / '+play.frames+' 帧'
+  $('scrub').value=frame
+  $('play').textContent=timer?'暂停':frame===play.frames?'重放':frame?'继续':'播放执行'
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+}
+function seek(t){
+  stop()
+  frame=t
+  draw()
+}
+$('play').onclick=()=>{
+  if(timer){seek(frame);return}
+  if(frame===current().frames)frame=0
+  timer=setInterval(()=>{
+    if(++frame>=current().frames)stop()
+    draw()
+  },115)
+  draw()
+}
+$('home').onclick=()=>seek(0)
+$('scrub').oninput=()=>seek(+$('scrub').value)
+
+function select(i){
+  method=i
+  const play=current()
+  $('current').textContent=demo.methods[i]
+  $('explain').textContent=explanations[i]
+  $('scrub').max=play.frames
+  const distance=Math.hypot(...play.path.at(-1).map((x,k)=>x-goal[k]))
+  $('detail').textContent='第 '+play.frames+' 帧结束，球心距目标 '+distance.toFixed(2)+' 格。点下方各次推力，查看施力前的球位。'
+  $('pushes').replaceChildren()
+  play.actions.forEach((pair,j)=>{
+    const b=document.createElement('button')
+    b.innerHTML='<small>第 '+(j+1)+' 推 · '+(16*j)+' 帧</small><b>力度 '+Math.hypot(...pair).toFixed(2)+'</b><small>'+xy(pair)+'</small>'
+    b.onclick=()=>seek(j*16)
+    $('pushes').append(b)
+  })
+  for(const [j,b] of Array.from($('methods').children).entries()){
+    b.setAttribute('aria-pressed',i===j)
+    $('scores').rows[j+1].classList.toggle('selected',i===j)
+    $('pairs').rows[j+1].classList.toggle('selected',i===j)
+  }
+  if(prior){
+    const old=prior.plays[i]
+    $('compare').textContent='镜像前目标 x = '+prior.goal[0].toFixed(1)+'，首推水平分量 '+fmt(old.actions[0][0])+'，'+(old.hit?'命中':'未中')+
+      '。镜像后 x = '+goal[0].toFixed(1)+'，水平分量 '+fmt(play.actions[0][0])+'，'+(play.hit?'命中':'未中')+'。初速度也会影响推力方向。'
+  }else{
+    $('compare').textContent='试试「左右镜像」。保持小球开场和环境不变，只把目标移到中线另一侧，比较两次首推的水平分量。'
+  }
+  seek(0)
+}
+function populate(){
+  const [now,target,delta]=scene.features
+  const peak=Math.max(...scene.features.flat().map(Math.abs),.001)
+  const grid=$('vectors')
+  grid.replaceChildren()
+  const header=grid.createTHead().insertRow()
+  for(const text of ['视觉表征',...now.map((_,i)=>'第 '+(i+1)+' 维')]){
+    const th=document.createElement('th')
+    th.textContent=text
+    header.append(th)
+  }
+  const body=grid.createTBody()
+  scene.features.forEach((values,i)=>{
+    const row=body.insertRow()
+    row.insertCell().textContent=['当前球','目标球','想要的变化'][i]
+    for(const value of values){
+      const cell=row.insertCell()
+      cell.textContent=fmt(value)
+      const rgb=value>=0?'37,129,193':'225,133,48'
+      cell.style.backgroundColor='rgba('+rgb+','+.27*Math.abs(value)/peak+')'
+    }
+  })
+  const j=delta.map(Math.abs).indexOf(Math.max(...delta.map(Math.abs)))
+  $('equation').textContent='看第 '+(j+1)+' 维。目标 '+fmt(target[j])+' 减去当前的 '+fmt(now[j])+'，得到变化量 '+fmt(delta[j])+'。这是想达到的差值，实际推力还取决于球原先的运动。'
+  $('source').textContent=(scene===demo?'实录':'本机重跑')+' · 种子 '+seed
+  $('methods').replaceChildren()
+  scene.plays.forEach((p,i)=>{
+    const b=document.createElement('button'),[dx,dy]=p.actions[0]
+    const angle=Math.atan2(dy,dx)
+    b.innerHTML='<span></span><span class="vector"><i style="transform:rotate('+angle+'rad)">'+(Math.hypot(dx,dy)<.005?'·':'→')+
+        '</i>'+xy([dx,dy])+'</span><span class="'+(p.hit?'good':'miss')+'">'+(p.hit?'命中':'未中')+' · '+p.frames+' 帧</span>'
+    b.firstChild.textContent=demo.methods[i]
+    b.onclick=()=>select(i)
+    $('methods').append(b)
+  })
+  select(method)
+}
+function display(data){
+  scene=data
+  ;({goal,seed,world,past}=data)
+  $('seed').value=seed
+  $('world').value=world
+  $('scene').textContent=worlds[world]
+  $('status').hidden=$('retry').hidden=true
+  $('features').hidden=$('moves').hidden=$('review').hidden=false
+  for(const id of ['play','home','scrub','mirror'])$(id).disabled=false
+  populate()
+}
+function message(text,error=false){
+  $('status').hidden=false
+  $('status').classList.toggle('error',error)
+  $('status').textContent=text
+  $('retry').hidden=!error
+}
+function invalidate(){
+  stop()
+  version++
+  request=null
+  clearTimeout(delay)
+  prior=scene=null
+  $('retry').hidden=$('status').hidden=true
+  $('features').hidden=$('moves').hidden=true
+  $('review').hidden=true
+  $('methods').replaceChildren()
+  $('compare').textContent='松开目标后，五组策略将用同一开场重新执行。'
+  $('scene').textContent=worlds[world]
+  $('source').textContent='种子 '+seed
+  $('frame').textContent='—'
+  $('scrub').value=0
+  $('play').textContent='播放执行'
+  for(const id of ['play','home','scrub','mirror'])$(id).disabled=true
+}
+async function send(){
+  if(busy)return
+  busy=true
+  while(request){
+    const work=request
+    request=null
+    try{
+      const response=await fetch('/api/lesson36/run',{method:'POST',headers:{'Content-Type':'application/json'},body:work.body})
+      const result=await response.json()
+      if(!response.ok)throw new Error(result.error||(response.status===409?'实验室正忙，请稍后重试。':'本机实验没有完成。'))
+      if(work.id!==version)continue
+      // 切场地时按实际开场摆放默认目标。用户手动指定的位置始终保留。
+      if(work.align){
+        const [x,y]=result.past.at(-1)
+        if(world===4&&x<16)goal=[26,16]
+        if(world===5)goal=[26,y]
+        if(goal.some((v,i)=>v!==result.goal[i])){run();continue}
+      }
+      display(result)
+    }catch(err){
+      if(work.id===version){
+        message('重跑失败。'+err.message,true)
+        $('compare').textContent='当前目标还没有新的执行轨迹。'
+      }
+    }
+  }
+  busy=false
+}
+function run(align=false){
+  $('compare').textContent='正在本机用五种策略重跑…'
+  request={id:version,align,body:JSON.stringify({seed,world,goal})}
+  send()
+}
+function edit([x,y]){
+  goal=[x,y].map(n=>Math.max(3,Math.min(29,n)))
+  draw()
+}
+function locationOnField(e){
+  const rect=field.getBoundingClientRect()
+  return [32*(e.clientX-rect.left)/rect.width,32*(e.clientY-rect.top)/rect.height]
+}
+field.onpointerdown=e=>{
+  if(pointer||e.button!==0||!past)return
+  field.focus({preventScroll:true})
+  field.setPointerCapture(e.pointerId)
+  const p=locationOnField(e)
+  const offset=p.map((v,i)=>v-goal[i])
+  pointer={id:e.pointerId,offset:Math.hypot(...offset)<=demo.radius?offset:[0,0]}
+  invalidate()
+  field.onpointermove(e)
+}
+field.onpointermove=e=>{
+  if(e.pointerId!==pointer?.id)return
+  edit(locationOnField(e).map((v,i)=>v-pointer.offset[i]))
+}
+field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>{
+  if(e.pointerId!==pointer?.id)return
+  if(e.type==='pointerup')field.onpointermove(e)
+  pointer=null
+  run()
+}
+field.onkeydown=e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!dir||pointer||!past)return
+  e.preventDefault()
+  invalidate()
+  edit(goal.map((v,i)=>v+.5*dir[i]))
+  delay=setTimeout(run,140)
+}
+$('mirror').onclick=()=>{
+  const last=scene
+  invalidate()
+  prior=last
+  edit([32-goal[0],goal[1]])
+  run()
+}
+function switchField(align=false){
+  pointer=null
+  invalidate()
+  past=null
+  ctx.clearRect(0,0,field.width,field.height)
+  $('coords').textContent='目标 ('+point(goal)+')'
+  run(align)
+}
+$('world').onchange=()=>{
+  world=+$('world').value
+  goal=defaults[world].slice()
+  if(past&&world===5)goal[1]=past.at(-1)[1]
+  switchField(true)
+}
+$('settings').onsubmit=e=>{
+  e.preventDefault()
+  seed=+$('seed').value
+  switchField()
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+$('reset').onclick=()=>{
+  pointer=null
+  invalidate()
+  method=3
+  display(demo)
+}
+$('retry').onclick=()=>{
+  if(!demo){load();return}
+  $('retry').hidden=$('status').hidden=true
+  run()
+}
+const percent=v=>(100*v).toFixed(2)+'%'
+const points=v=>(v>0?'+':'')+(100*v).toFixed(3)
+function table(id,headers,values){
+  const t=$(id)
+  t.replaceChildren()
+  const header=t.createTHead().insertRow()
+  for(const label of headers){
+    const cell=document.createElement('th')
+    cell.textContent=label
+    header.append(cell)
+  }
+  const body=t.createTBody()
+  values.forEach((values,i)=>{
+    const row=body.insertRow()
+    row.insertCell().textContent=demo.methods[i]
+    for(const text of values)row.insertCell().textContent=text
+  })
+}
+function report(){
+  const {stats,training,worlds}=demo
+  const {rows,seeds,effects}=stats
+  const focus=rows[3]
+  $('finding').textContent='「变化＋预测」在熟悉场地命中 '+percent(focus.rates[0])+'，重力场命中 '+percent(focus.rates[3])+'，挡板场命中 '+percent(focus.rates[4])+'。试试种子 7 的默认目标。换到重力场，看完全相同的第一推怎样带来不同的结果。'
+  $('device').textContent=stats.device+' · '+seeds.length+' 个训练种子'
+  $('budget').textContent='四组网络共用同一个冻结视觉编码器和 '+training.samples.toLocaleString('zh-CN')+' 个直线瞄准示范。每类场地共测 '+stats.n.toLocaleString('zh-CN')+' 局。每局最多 48 帧、3 次推力，每次力度不超过 1.40。上面的互动只用第一组种子 '+seeds[0]+' 的模型，不改变下表。'
+  table('scores',['策略',...worlds.slice(0,5),'陌生平均','陌生前 16 帧','平均推数'],
+    rows.map(r=>[...r.rates,r.ood,r.early].map(percent).concat(r.pushes.toFixed(2))))
+  table('pairs',['策略','左目标','右目标','左右都中','首推响应','给反目标图'],
+    rows.map(r=>[r.left,r.right,r.both,r.respond,r.wrong].map(percent)))
+  const change=e=>'陌生场地平均命中率差为 '+points(e.delta)+' 个百分点。三批分别为 '+e.bySeed.map(points).join('、')+' 个百分点。'
+  $('delta').textContent='用「目标特征 − 当前特征」代替目标特征。分别比较有预测和无预测两组，再取平均。'+change(effects[0])+' 三批的增减方向不一致。'
+  $('aux').textContent='加入随机推力预测练习，四步推演后只对照第 16 帧的视觉特征，执行时不调用预测头。'+change(effects[1])+' 三批增益都很小。'
+  $('swap').textContent='看「变化＋预测」。同一个开场，两边分别给目标图，左右都能命中的比例为 '+percent(rows[3].both)+'。给反目标图后仍按原目标计分，单侧平均命中率为 '+percent(rows[3].wrong)+'。'
+  $('caution').textContent='这次五组都能完成左右互换，简单几何对照也能做到。它们确实利用了目标图。要检验能否应对陌生物理，还得单独看重力和挡板。'
+}
+async function load(){
+  message('正在读取本课实录…')
+  try{
+    const response=await fetch('/api/lesson36/demo')
+    if(!response.ok)throw new Error('请确认本课实录已经生成。')
+    demo=await response.json()
+    demo.worlds.forEach((name,i)=>$('world').add(new Option(name,i)))
+    report()
+    display(demo)
+    $('settings').hidden=$('lab').hidden=false
+  }catch(err){
+    demo=null
+    $('world').replaceChildren()
+    message('实录读取失败。'+err.message,true)
+  }
+}
+load()
+</script>
+</body>
+</html>

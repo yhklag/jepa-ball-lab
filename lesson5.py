@@ -26,7 +26,8 @@ def openings(n, rng):
 
 
 def history(position, velocity):
-    return position[:, None] + torch.arange(1 - CONTEXT, 1)[None, :, None] * velocity[:, None]
+    offsets = torch.arange(1 - CONTEXT, 1, device=position.device)
+    return position[:, None] + offsets[None, :, None] * velocity[:, None]
 
 
 def simulate(position, velocity, action):
