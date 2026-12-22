@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十四课 · 概率世界模型与主动探索 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+.top{margin-bottom:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+#envs,#methods,#steps,#frames,#branch{display:grid;gap:6px}
+#envs,#branch{grid-template-columns:repeat(3,minmax(0,1fr))}
+#methods{grid-template-columns:repeat(4,minmax(0,1fr))}
+#frames{grid-template-columns:repeat(6,minmax(0,1fr));flex:1}
+#steps{display:flex;flex-wrap:wrap;justify-content:center}
+#steps button{min-width:36px}
+#steps button,#frames button,#envs button,#methods button{padding:5px 6px}
+.settings{display:grid;grid-template-columns:auto 3fr auto 4fr;align-items:center;gap:6px 12px;margin:10px 0}
+.settings b:nth-of-type(2){margin-left:12px}
+.top button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.rounds{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+.rounds button{padding:5px 8px}
+#ribbon{gap:6px;display:grid;grid-template-columns:auto 1fr;align-items:center}
+#stepInfo{font-weight:700;color:var(--ink)}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+.legend{justify-content:center;gap:3px 18px;font-size:13px;color:var(--sub)}
+.legend label{cursor:pointer;display:flex;align-items:center;gap:3px}
+#branch button{position:relative;text-align:left;padding:6px 11px 8px;color:var(--sub);font-weight:500;overflow:hidden}
+#branch strong{display:block;font-size:20px;line-height:1.35;color:var(--ink)}
+#branch span{display:block;position:absolute;left:0;bottom:0;height:4px;background:var(--swatch)}
+#branch button[aria-pressed=true]{background:#f5f9f8;border-color:#b9d3cf}
+#branch button[aria-pressed=false]{opacity:.56}
+#branch button[aria-pressed=false] span{background:#9caaac}
+#play{min-width:79px}
+#observation{color:var(--green);font-weight:700}
+#cell{display:grid;grid-template-columns:repeat(3,10px);gap:2px}
+#cell i{background:#d4e4e0;border-radius:2px;height:10px}
+#cell i.on{background:var(--green)}
+#answer{color:#8d4715;background:#fff5e7}
+#beliefs{display:grid;gap:10px}
+.belief{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-size:13px}
+.belief em{font-style:normal;color:var(--sub);font-weight:400}
+.belief b:last-child{min-width:134px;text-align:right}
+.track{display:flex;overflow:hidden;height:10px;border-radius:4px;background:#edf3f2}
+.track+.track{height:12px;margin-top:3px}
+.track i{display:block;background:#90a6ae}
+.track+.track i{background:var(--green)}
+.split{display:grid;grid-template-columns:50px 1fr 79px 79px;gap:9px;align-items:center;font-size:13px;text-align:right}
+.split h3{grid-column:span 2;text-align:left}
+.split .track{height:16px}
+.split b{text-align:left}
+.learn{color:#236b9c}
+.chance{color:#a25611}
+#knowledge,#decision{margin-top:auto}
+#results,#forecast,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+#scores tbody tr:last-child{background:#f4f7f6;color:var(--sub)}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+  .settings{grid-template-columns:auto 1fr}
+  .settings b:nth-of-type(2){margin:0}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select{padding:5px 7px;font-size:12px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #branch button{padding:5px 7px 8px}
+  #branch strong{font-size:16px}
+  #methods,#envs,#branch,#steps,#frames{gap:4px}
+  #frames button{padding:5px 1px}
+  .settings{gap:6px}
+  #steps button{min-width:28px}
+  #ribbon{grid-template-columns:1fr}
+  .split{grid-template-columns:44px 1fr 59px 59px;gap:5px;font-size:12px}
+  .split h3{font-size:14px}
+  .belief{gap:6px}
+  .belief b:last-child{min-width:112px}
+}
+@media(max-width:440px){
+  #methods{grid-template-columns:1fr 1fr}
+  #frames{flex-basis:100%}
+  .rounds{grid-template-columns:1fr 1fr}
+  #steps{grid-column:1/-1;grid-row:1}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>下一推，能消除多少不确定性？</h1>
+    <p>第二十四课 · 概率世界模型与主动探索</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="top">
+    <div class="spread wrap">
+      <p>你知道实验环境，模型看不到答案。每次试推都从同一个开场出发，只保留此前收集的证据。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="settings">
+      <b>真实环境</b><div id="envs" role="group" aria-label="真实环境"></div>
+      <b>选推策略</b><div id="methods" role="group" aria-label="选推策略"></div>
+    </div>
+    <div id="ribbon">
+      <span id="stepInfo"></span>
+      <div class="rounds">
+        <button id="prev">← 上一次</button>
+        <div id="steps" role="group" aria-label="选择第几次试推"></div>
+        <button id="next">下一次 →</button>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2>试推前 · 三条可能的未来</h2><span class="pill" id="action"></span></div>
+      <p id="selection"></p>
+      <div id="branch" role="group" aria-label="点击概率以显示或隐藏预测轨迹"></div>
+      <svg id="field" viewBox="0 0 600 280" role="img" aria-label="第 31 帧起点及第 32～37 帧各延迟分支的预测"></svg>
+      <div class="row wrap legend">
+        <span>点上方概率切换轨迹</span>
+        <label><input type="checkbox" id="mean" checked> 虚线 · 加权均值</label>
+        <label><input type="checkbox" id="truth"> 揭晓实际轨迹</label>
+      </div>
+      <div class="row wrap"><button id="play" class="primary">▶ 回放</button>
+        <div id="frames" role="group" aria-label="选择预测帧"></div>
+      </div>
+      <p id="answer" class="note" hidden></p>
+      <p class="note" id="branchInfo"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2>试推后 · 它更相信哪种环境？</h2>
+        <div class="row"><div id="cell" aria-hidden="true"></div><span id="observation"></span></div>
+      </div>
+      <p>第 35 帧只读相对起点的位移落在哪一格。灰条是观察前的判断，绿条是观察后的判断。</p>
+      <div id="beliefs" aria-live="polite"></div>
+      <p class="sub">横纵两轴各加标准差 0.40 像素的高斯噪声，再按 −1.25 和 +1.25 像素划分九宫格。</p>
+      <p id="decision" class="note"></p>
+      <h3>下一推的延迟还有多难猜？</h3>
+      <div class="split">
+        <b>比特</b><small>同一刻度</small><b class="learn">知识不足</b><b class="chance">内在随机</b>
+        <b>试推前</b><div class="track" id="before"></div><span class="learn" id="know0"></span><span class="chance" id="noise0"></span>
+        <b>试推后</b><div class="track" id="after"></div><span class="learn" id="know1"></span><span class="chance" id="noise1"></span>
+      </div>
+      <p class="sub">蓝色部分有机会靠辨认环境消除。橙色部分来自环境自身的随机抽签，即使认清规律也会有。两者相加得到延迟的总熵。</p>
+      <p class="note" id="knowledge"></p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2>GPU 分组实测 · 怎样尽早认出环境？</h2>
+      <div class="row wrap"><span id="device" class="sub"></span><label>训练结果 <select id="training"></select></label></div>
+    </div>
+    <div class="spread wrap"><p id="setup"></p><div class="row wrap" id="filters" role="group" aria-label="按环境查看识别成绩"></div></div>
+    <div class="tableWrap"><table id="scores" aria-label="五种策略下的试推次数和识别结果"></table></div>
+    <p id="strategyInfo" class="note"></p>
+    <p class="sub">所有局都计入平均次数，达到预算仍未过线的计为未决。「直接看延迟」能读到精确延迟，给出理想观察参照。信息增益每次只优化下一推，没有保证全局次数最少。</p>
+    <p id="scope" class="sub"></p>
+    <div id="stopping" hidden>
+      <h3>早一点停，会多犯多少错？</h3>
+      <p class="sub">仅比较信息增益策略，合并三种环境，使用所选训练结果。沿用同一批试推记录，达到相应置信门槛就停。</p>
+      <div class="tableWrap"><table id="thresholds" aria-label="不同停止门槛的试推次数和识别结果"></table></div>
+    </div>
+  </section>
+  <section id="forecast">
+    <div class="spread wrap"><h2>多给几次证据，概率预测会更准吗？</h2><span class="pill" id="group"></span></div>
+    <p>信息增益组在这里继续试推，不提前停止。每一行都用当时的证据，对 24 种候选推力逐一预测并按下一次独立抽签的真实概率评分。</p>
+    <div class="tableWrap"><table id="forecasts" aria-label="不同观察次数后的单轨迹和多轨迹预测成绩"></table></div>
+    <p class="sub">三个轨迹列用能量分数评价整条六帧路径，越小越好。Brier 分数衡量延迟预测的概率误差，越低越好。随机环境即便两种延迟概率完全正确，期望 Brier 分数仍有 0.5。最后两列的单位为比特。</p>
+    <p class="note" id="forecastInfo"></p>
+  </section>
+  <details>
+    <summary>为什么看得更清楚了，反而更难猜下一次？</summary>
+    <p>先区分环境和延迟。开场时三种环境各有三分之一的机会。固定环境必等 5 帧，随机环境约有一半机会等 5 帧。因此第一推延迟 5 帧的概率约为 1/3 + 1/3 × 1/2 = 1/2。这就是把多种解释合成一份预测。</p>
+    <p>即使认定是随机环境，下一次仍要在 3 和 5 之间重新抽签。两者等可能时，仍有 1 比特的不确定性。试着在上方成绩中只看随机环境，检查哪一种不确定性会随试推次数而下降。</p>
+    <p>对照两种策略。「轨迹分歧」寻找第 35 帧落点最分散的动作。「信息增益」比较每种推力可能带来的九宫格观测，优先选择预计最能缩小环境判断范围的动作。落点分得开，不一定能被粗糙的传感器辨认。</p>
+    <p>观察之后，原本就有可能、又更容易产生这次信号的环境，会获得更高的权重。一次信号可能与先前的判断矛盾，单次试推后不确定性有时会上升。预期信息增益衡量的是对所有可能信号取平均的结果。</p>
+    <p>看预测时，均值轨迹可能落在两条真实分支之间。能量分数既看预测与实测相距多远，也把不同预测分支之间的距离纳入计算，每一项都按概率加权。这样就能在揭晓答案前给出完整分布，避免事后只挑猜得最准的一条。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+const palette=['#62efd1','#ffc677','#c9adff']
+const accents=['#087b66','#b2600d','#8362c2']
+const policies=[
+  '从 24 种方向与力度组合中随机选择。',
+  '始终用最大力度，方向随机。',
+  '寻找第 35 帧预测位置方差最大的推力。',
+  '比较 24 种推力，选预期环境信息增益最大的一种。'
+]
+let data,episode,item,timer,env=2,method=3,round=0,frame=5,filter=0
+const visible=[true,true,true]
+function draw(){
+  // 同一次试推使用固定比例尺，隐藏分支不改变画面尺度。
+  const all=[episode.start,...item.paths.flat(),...item.mean,...item.actual]
+  const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+    const axis=all.map(p=>p[k])
+    return [Math.min(...axis),Math.max(...axis)]
+  })
+  const scale=Math.min(480,520/(x1-x0),186/(y1-y0))
+  const place=([x,y])=>[300+scale*(x-(x0+x1)/2),121+scale*(y-(y0+y1)/2)]
+  const origin=place(episode.start)
+  const unit=[.1,.2,.5,1,2,4,8,16].filter(u=>scale*u<=100).pop()
+  const shapes=['<circle r="6" fill="currentColor"/>','<path d="M0 -10L9 7H-9Z"/>',
+    '<rect x="-8" y="-8" width="16" height="16"/>','<circle r="11"/>','<path d="M0 -15L15 0L0 15L-15 0Z"/>']
+  function trail(points,type,color,dash='none'){
+    const line=points.slice(0,frame+1).map(place)
+    const opacity=type<3 ? .4+.6*Math.sqrt(item.prob[type]) : 1
+    return '<g color="'+color+'" stroke="currentColor" fill="none" stroke-width="2.5" opacity="'+opacity+'">'+
+      '<polyline points="'+[origin,...line].join(' ')+'" stroke-dasharray="'+dash+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>').join('')+
+      '<g transform="translate('+line[frame]+')">'+shapes[type]+'</g></g>'
+  }
+  $('field').innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="280" fill="url(#grid)"/>'+
+    item.paths.map((points,i)=>visible[i]?trail(points,i,palette[i]):'').join('')+
+    ($('mean').checked?trail(item.mean,3,'#d4e0e6','6 6'):'')+
+    ($('truth').checked?trail(item.actual,4,'#ff929c','9 3'):'')+
+    '<circle cx="'+origin[0]+'" cy="'+origin[1]+'" r="4" fill="#fff" stroke="#0f2f35"/>'+
+    '<path d="M20 247v10m0 -5h'+unit*scale+'m0 -5v10" stroke="#bedcd8" stroke-width="2"/>'+
+    '<g font-size="16" fill="#deedee"><text x="'+(30+unit*scale)+'" y="257">'+unit+' 像素</text>'+
+    '<text x="580" y="257" text-anchor="end">第 31 帧起点 ●　→　第 '+(32+frame)+' 帧</text></g>'
+  mark('frames',frame)
+  $('answer').hidden=!$('truth').checked
+  $('answer').textContent=$('truth').checked?'◇ 本次实际延迟 '+item.lag+' 帧，第 '+(32+item.lag)+
+    ' 帧起看见效果。实测路径与延迟只在事后揭晓，不参与环境判断。':''
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+choices('frames',Array.from({length:6},(_,i)=>(32+i)+' 帧'),i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===5)stop()
+  },600)
+}
+$('truth').onchange=$('mean').onchange=draw
+function forecast(){
+  $('action').textContent='向'+item.action[0]+'推 · 力度 '+fmt(item.action[1])
+  $('selection').textContent=policies[method]+'这次预计获得 '+fmt(item.gain)+' 比特，候选最高 '+fmt(item.best)+' 比特。'
+  Array.from($('branch').children).forEach((button,i)=>{
+    button.innerHTML='<b style="color:'+accents[i]+'">'+['●','△','□'][i]+'</b> 延迟 '+data.lags[i]+' 帧'+
+      '<strong>'+percent(item.prob[i])+'</strong><span style="width:'+100*item.prob[i]+'%;--swatch:'+accents[i]+'"></span>'
+    button.setAttribute('aria-pressed',String(visible[i]))
+  })
+  $('branchInfo').textContent='三条轨迹是同一模型的三个条件分支，按试推前的判断分配概率。第 31 帧发令，三种延迟分别在第 32、35、37 帧首次影响画面。'
+  draw()
+}
+choices('branch',['即时','延迟 3 帧','延迟 5 帧'],i=>{
+  visible[i]=!visible[i]
+  $('branch').children[i].setAttribute('aria-pressed',String(visible[i]))
+  draw()
+})
+function updateBeliefs(){
+  $('observation').textContent='观测格 · '+item.obs
+  $('cell').innerHTML=['左上','上','右上','左','中心','右','左下','下','右下'].map(cell=>
+    '<i class="'+(cell===item.obs?'on':'')+'"></i>').join('')
+  $('beliefs').innerHTML=data.envs.map((name,i)=>'<div class="belief"><b>'+name+'</b><div>'+
+    [item.prior[i],item.post[i]].map(p=>'<div class="track"><i style="width:'+100*p+'%"></i></div>').join('')+
+    '</div><b><em>'+percent(item.prior[i])+' → </em>'+percent(item.post[i])+'</b></div>').join('')
+  const confidence=Math.max(...item.post)
+  const likely=data.envs[item.post.indexOf(confidence)]
+  const final=round===episode.steps.length-1
+  const result=episode.decision<0?'试推预算已用完，仍未达到门槛，保留未决。':
+    '达到门槛，停止试推。'+(episode.decision===env?'这次判对了。':'这次误判了，真实环境是'+data.envs[env]+'。')
+  $('decision').textContent='当前最可能是'+likely+'环境，概率为 '+percent(confidence)+'。'+
+    (final?result:'还没达到 '+percent(data.threshold)+' 的门槛。下一次沿用本次判断，球回到原位。')
+  const parts=[item.before,item.after]
+  parts.forEach(([k,n],i)=>{
+    $(i?'after':'before').innerHTML='<i style="background:#368cc7;width:'+100*k/Math.log2(3)+'%"></i>'+
+      '<i style="background:#efad58;width:'+100*n/Math.log2(3)+'%"></i>'
+    $('know'+i).textContent=fmt(k)
+    $('noise'+i).textContent=fmt(n)
+  })
+  const diff=item.before[0]-item.after[0]
+  $('knowledge').textContent=(Math.abs(diff)<.0005?'知识不足几乎没变。':
+    '知识不足'+(diff>0?'减少':'增加')+'了 '+fmt(Math.abs(diff))+' 比特。')+
+    (item.post[2]>.5?'它更倾向于随机环境。知道规律后，下一次独立抽签的结果仍然未知。':
+    '橙色部分会跟着模型对随机环境的信任程度改变。环境本身的规则没有变。')
+}
+function scores(){
+  mark('filters',filter)
+  const batch=[data,...data.runs][$('training').selectedIndex]
+  const rows=batch.scores.map(row=>filter?row.byEnv[filter-1]:row)
+  table('scores',['策略','平均试推次数','识别正确','误判','未决'],rows.map((s,i)=>[
+    data.methods[i],fmt(s.count),percent(s.correct),percent(s.wrong),percent(s.open)]),method)
+  const active=rows[3],random=rows[0]
+  $('strategyInfo').textContent=(filter?data.envs[filter-1]+'环境':'三种环境等权平均')+'下，信息增益组平均试推 '+
+    fmt(active.count)+' 次，随机试推组 '+fmt(random.count)+' 次。两组正确率分别为 '+percent(active.correct)+' 和 '+
+    percent(random.correct)+'。比较次数时也要看误判和未决。'
+  $('stopping').hidden=!batch.thresholds
+  if(batch.thresholds){
+    table('thresholds',['门槛','平均试推次数','3 次内判对','识别正确','误判','未决'],
+      batch.thresholds.map(s=>[Math.round(100*s.threshold)+'%',fmt(s.count),percent(s.curve[2]),percent(s.correct),percent(s.wrong),percent(s.open)]),
+      batch.thresholds.findIndex(s=>Math.abs(s.threshold-data.threshold)<1e-6))
+  }
+  const selected=filter?data.envs[filter-1]+'环境':'全部环境'
+  $('group').textContent=selected+' · '+$('training').value
+  const forecasts=batch.forecast.map(row=>filter?{round:row.round,...row.byEnv[filter-1]}:row)
+  table('forecasts',['已试推','最大概率单轨','均值单轨','多轨迹','Brier','知识不足','内在随机'],
+    forecasts.map(s=>[s.round+' 次',fmt(s.map),fmt(s.mean),fmt(s.multi),fmt(s.brier),fmt(s.know),fmt(s.noise)]))
+  const start=forecasts[0],end=forecasts.at(-1)
+  $('forecastInfo').textContent='从 '+start.round+' 次到 '+end.round+' 次试推，知识不足从 '+fmt(start.know)+' 变到 '+
+    fmt(end.know)+' 比特，内在随机从 '+fmt(start.noise)+' 变到 '+fmt(end.noise)+' 比特。试推能帮助认出当前环境，不能控制下一次随机抽签。'
+}
+$('training').onchange=scores
+function refresh(){
+  stop()
+  item=episode.steps[round]
+  $('stepInfo').textContent='第 '+(round+1)+' 次试推'
+  mark('steps',round)
+  $('prev').disabled=round===0
+  $('next').disabled=round===episode.steps.length-1
+  $('truth').checked=false
+  forecast()
+  updateBeliefs()
+}
+function startEpisode(){
+  episode=data.examples[env][method]
+  round=0
+  frame=5
+  visible.fill(true)
+  $('mean').checked=true
+  mark('envs',env)
+  mark('methods',method)
+  choices('steps',episode.steps.map((_,i)=>String(i+1)),i=>{round=i;refresh()})
+  refresh()
+  scores()
+}
+$('prev').onclick=()=>{round--;refresh()}
+$('next').onclick=()=>{round++;refresh()}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson24/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('device').textContent=data.device
+    $('setup').textContent='每种环境 '+data.n+' 局，置信门槛 '+percent(data.threshold)+'，每局最多试推 '+data.budget+' 次。'
+    $('scope').textContent='环境筛选同时作用于策略表和轨迹预测表。上方互动示例使用训练种子 '+data.seeds[0]+' 的模型。'
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('methods').children.length){
+      for(const label of ['三次均值',...data.seeds])$('training').add(new Option(label))
+      choices('envs',data.envs,i=>{env=i;startEpisode()})
+      choices('methods',data.methods.slice(0,4),i=>{method=i;startEpisode()})
+      choices('filters',['全部',...data.envs.map(name=>name+'环境')],i=>{filter=i;scores()})
+    }
+    if(demo){
+      env=2
+      method=3
+      filter=0
+      $('training').selectedIndex=0
+    }
+    startEpisode()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
