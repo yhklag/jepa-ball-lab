@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十六课 · 误报、主动检验与知识修正 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+#labs{display:flex;gap:8px;margin-bottom:12px}
+#labs button{flex:1;font-size:14px;padding:8px}
+#labs button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#74b8aa}
+#brief{margin-top:2px}
+#evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0}
+#evidence>div{background:#f5f8f7;padding:8px 10px;border-radius:8px}
+dt{font-size:12px;color:var(--sub)}
+dd{font-size:18px;font-weight:700;margin:0;color:#155b56}
+#paired{border-left:3px solid #cb9b4c;padding-left:11px}
+#control h3{margin-bottom:5px}
+#control p{margin-top:6px}
+#effort{height:7px;border-radius:7px;background:#e5eeec;overflow:hidden}
+#fill{height:100%;background:var(--green)}
+#fixedKey{color:#3464b7}
+#mode{font-size:13px}
+#cause{margin-top:8px}
+.top{margin-bottom:12px;display:grid;gap:9px}
+.top button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.choose{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.choose>div,#frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.choose button,#frames button,#play,#events button{padding:5px 8px}
+#timeline{margin-bottom:16px}
+#timeline button,#chart{touch-action:manipulation}
+#chart{display:block;width:100%;cursor:crosshair}
+#ribbon{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+#ribbon input{width:100%;margin:0}
+#ribbon button{padding:5px 9px}
+#events{gap:5px}
+#events button{font-size:12px}
+#events button[aria-pressed=true]{color:#603306;background:#fff4dd;border-color:#eda34b}
+#round{min-width:86px}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+#play{min-width:80px}
+.legend{justify-content:center;gap:4px 16px;font-size:13px;color:var(--sub)}
+.legend label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#frames{grid-template-columns:repeat(6,1fr);grid-auto-flow:row;flex:1}
+#frames button{padding:3px}
+.forecast{color:#087b66}.truth{color:#b05710}.sensor{color:#79529b}
+#results,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:730px){
+  .choose>div{display:flex;flex-wrap:wrap}
+  .choose button{flex:auto}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select{padding:5px 7px;font-size:12px}
+  #labs button{font-size:13px;padding:6px 3px}
+  #evidence>div{padding:5px}
+  dd{font-size:16px}
+  .choose{gap:6px 8px}
+  .choose button{padding:5px 6px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #ribbon,#frames{gap:4px}
+}
+@media(max-width:440px){
+  #frames{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a><a href="/lesson25">第二十五课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>是世界变了，还是模型错了？</h1>
+    <p>第二十六课 · 误报、主动检验与知识修正</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="top">
+    <div class="spread wrap">
+      <p>每次先预测，再观察小球。真实变化、延迟与轨迹只用于事后核对。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div id="labs" role="group" aria-label="切换实验">
+      <button id="diagnosis">实验一 · 追查误报</button>
+      <button id="challenge">实验二 · 反证分支</button>
+    </div>
+    <div class="choose" id="conditions">
+      <b>情景</b><div id="scenarios" role="group" aria-label="选择情景"></div>
+    </div>
+    <div class="choose" id="policies" hidden>
+      <b>策略</b><div id="methods" role="group" aria-label="选择策略"></div>
+    </div>
+  </div>
+  <section id="timeline">
+    <div class="spread wrap">
+      <div class="row wrap"><h2 id="question"></h2>
+        <select id="trace" aria-label="选择诊断曲线">
+          <option value="errors">残差与离散度</option><option value="probability">3 帧延迟概率</option>
+        </select>
+        <label id="target" hidden>跟踪 <select id="lag" aria-label="选择跟踪的延迟">
+          <option value="3">3 帧</option><option value="5">5 帧</option>
+          <option value="7">7 帧</option><option value="9">9 帧</option>
+        </select></label>
+      </div>
+      <div class="row wrap legend">
+        <b class="forecast" id="traceA"></b><b class="truth" id="traceB"></b><span id="changeKey">┆ 干预起点</span>
+      </div>
+    </div>
+    <p class="sub" id="brief"></p>
+    <svg id="chart" viewBox="0 0 1050 168" role="img" aria-label="逐轮预测概率与真实概率折线图"></svg>
+    <div id="ribbon">
+      <button id="prev">← 上一轮</button>
+      <input id="slider" type="range" min="1" value="1" aria-label="选择试推轮次">
+      <button id="next">下一轮 →</button>
+    </div>
+    <div class="spread wrap">
+      <div class="row wrap"><b id="round"></b><span class="pill" id="prob"></span></div>
+      <div class="row wrap" id="events" role="group" aria-label="按事件跳转"></div>
+    </div>
+    <p class="sub">点击折线图或拖动滑块选轮次，点击事件跳到下一处。曲线上方的圆点对应各次事件。</p>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2 id="shot"></h2><span id="action" class="pill"></span></div>
+      <p id="mode"></p>
+      <div id="budget" hidden>
+        <div class="spread"><b>累计力度</b><span id="spent"></span></div>
+        <div id="effort"><div id="fill"></div></div>
+      </div>
+      <svg id="field" viewBox="0 0 600 280" role="img" aria-label="十二帧轨迹的预测与观测"></svg>
+      <div class="row wrap legend">
+        <label><input id="pred" type="checkbox" checked><b class="forecast" id="predKey"></b></label>
+        <label id="fixedKey"><input id="fixed" type="checkbox" checked><b>▲ 修正预测</b></label>
+        <label><input id="seen" type="checkbox" checked><b class="sensor">□ 带噪观测</b></label>
+        <label><input id="actual" type="checkbox" checked><b class="truth">◇ 真实轨迹</b></label>
+      </div>
+      <div class="row wrap">
+        <button id="play">▶ 回放</button>
+        <div id="frames" role="group" aria-label="选择显示到哪一帧"></div>
+      </div>
+      <p class="sub" id="answer"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2 id="decision"></h2><span class="pill" id="signal"></span></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+      <div id="checks">
+        <dl id="evidence">
+          <div><dt>残差离散度</dt><dd id="noise"></dd></div>
+          <div><dt>系统残差</dt><dd id="drift"></dd></div>
+          <div><dt>近期 3 帧占比</dt><dd id="freq"></dd></div>
+        </dl>
+        <p class="sub" id="cause"></p>
+      </div>
+      <div class="tableWrap"><table id="beliefs" aria-label="试推前后延迟概率的变化"></table></div>
+      <p id="context"></p>
+      <p class="sub" id="tip"></p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2 id="group"></h2><span id="device" class="sub"></span></div>
+    <p id="setup"></p>
+    <p id="paired"></p>
+    <div class="tableWrap"><table id="scores" aria-label="GPU 分组实验成绩"></table></div>
+    <p class="sub" id="metric"></p>
+    <div id="control" hidden>
+      <h3>同样的动作和观测，撤销分支让预测更准了吗？</h3>
+      <div class="tableWrap"><table id="errors" aria-label="是否允许撤销的超额 Brier 分数"></table></div>
+      <p class="sub">每一行都用相同的观测重算一次，只更新概率，不允许撤销，与实际策略对照。第一组始终保持初始判断。超额 Brier 把推前概率与真实概率的差逐项平方后求和，越低越准。</p>
+      <p>试试种子 13，选“主动等力”，比较第 14、19、21 推。它能为误删的真分支翻案吗？</p>
+    </div>
+    <p class="note" id="result"></p>
+  </section>
+  <details>
+    <summary>怎样验证自己的解释？</summary>
+    <p>先打开“观测噪声”，只保留带噪观测与真实轨迹。两者之间的距离说明相机可能看错。再看“预测器偏差”，比较修正前后两条预测和实际运动。连续多次出现方向相近的误差，模型就有理由检查自身。</p>
+    <p>两种延迟都要等到第 35 帧或更晚才生效，最初 3 帧提供了共同参照。系统用前 16 推校准。若后续近 8 推的平均偏移超过 0.66 像素，模型会检查预测器偏差。偏移不大但坐标离散度超过 0.55 像素时，它更怀疑观测噪声。</p>
+    <p>切到“世界切换”，看原来常见的延迟有没有变得罕见。单次预测不准可能只是抽到了另一条分支。出现频率异常先触发怀疑，再用 8 次新试推检验，至少 6 次支持相同方向才报警。</p>
+    <p>最后挑战自己的知识。假如 7 帧延迟真的存在，那么在能拉开不同延迟轨迹的试推里，应该能反复看到它。只有在有机会分清的条件下仍找不到证据，撤销它才更有说服力。还要检查真实分支是否被一并误删。</p>
+    <p>六组每局总力度均为 43.2，计算每次推力大小之和。等力组每次推 1.35。变力组各有 16 次轻推（0.675）和 16 次重推（2.025）。随机变力和主动变力共用力度顺序。主动选方向会让待检验轨迹与最相近的其他轨迹尽量分开，主动调度还可以在证据不足时优先用重推。总力度相同不保证能量消耗相同。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+const rate=n=>(100*n).toFixed(2)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+const delays=[3,5,7,9]
+const focus=()=>testing?Number($('lag').value):3
+const index=()=>delays.indexOf(focus())
+let data,episode,rounds,item,events,timer,testing=false,scene=2,method=5,t=0,frame=11
+function getEvents(){
+  const indices=fn=>rounds.flatMap((r,i)=>fn(r,i)?[i]:[])
+  if(testing)return [
+    {name:'撤销',color:'#8153a7',list:indices(r=>r.removed.length)},
+    {name:'恢复',color:'#2575ac',list:indices(r=>r.restored.length)}
+  ]
+  return [
+    {name:'旧 · 异常',color:'#c26017',list:indices(r=>r.old)},
+    {name:'新 · 世界切换',color:'#087b66',list:indices(r=>r.alarm)},
+    {name:'归因变化',color:'#79529b',list:indices((r,i)=>i>0&&r.label!==rounds[i-1].label)}
+  ]
+}
+function trueProb(d){
+  return d<7 ? .4 : d===episode.real ? .2 : 0
+}
+function plot(){
+  if(!rounds)return
+  const width=Math.max(320,$('chart').clientWidth)
+  const height=width<600?160:172
+  const left=37,right=width-16,bottom=height-25
+  const x=i=>left+(right-left)*i/(rounds.length-1)
+  const errors=!testing&&$('trace').value==='errors'
+  const ceiling=errors?Math.max(2,...rounds.map(r=>Math.ceil(Math.max(r.drift,r.noise)))):1
+  const y=p=>bottom-(bottom-31)*p/ceiling
+  const a=r=>errors?r.drift:testing?r.prior[index()]:r.prior
+  const b=r=>errors?r.noise:testing?trueProb(focus()):r.truth
+  $('traceA').textContent=errors?'━ 系统残差（像素）':'━ 试推前概率'
+  $('traceB').textContent=errors?'┄ 离散度（像素）':'┄ 真实概率'
+  const line=(value,color,dash)=>'<polyline points="'+rounds.map((r,i)=>x(i)+','+y(value(r))).join(' ')+
+    '" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="'+dash+'" fill="none"/>'
+  const marker=(value,color,r)=>'<circle cx="'+x(t)+'" cy="'+y(value(item))+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="1.5"/>'
+  const tickCount=width<600?4:8
+  const tickIndices=Array.from({length:tickCount+1},(_,i)=>Math.round(i*(rounds.length-1)/tickCount))
+  $('chart').setAttribute('viewBox','0 0 '+width+' '+height)
+  $('chart').innerHTML='<g font-size="11" fill="#526d77">'+
+    [0,.25,.5,.75,1].map(p=>'<line x1="'+left+'" x2="'+right+'" y1="'+y(p*ceiling)+'" y2="'+y(p*ceiling)+'" stroke="#dfe8e6"/>'+
+      '<text x="'+(left-6)+'" y="'+(y(p*ceiling)+4)+'" text-anchor="end">'+(errors?p*ceiling:100*p+'%')+'</text>').join('')+
+    tickIndices.map(i=>'<text x="'+x(i)+'" y="'+(height-6)+'" text-anchor="middle">'+(i+1)+'</text>').join('')+
+    (!testing&&episode.change?'<line x1="'+x(episode.change-1)+'" x2="'+x(episode.change-1)+'" y1="23" y2="'+bottom+'" stroke="#81959b" stroke-width="1.6" stroke-dasharray="3 4"/>':'')+
+    events.map((ev,j)=>ev.list.map(i=>'<circle cx="'+x(i)+'" cy="'+(4+8*j)+'" r="3" fill="'+ev.color+'"><title>第 '+(i+1)+' 轮 · '+ev.name+'</title></circle>').join('')).join('')+
+    line(a,'#087b66','none')+line(b,'#b05710','5 4')+
+    '<line x1="'+x(t)+'" x2="'+x(t)+'" y1="25" y2="'+bottom+'" stroke="#143945" stroke-width="1.5"/>'+
+    marker(b,'#b05710',6)+marker(a,'#087b66',4)+'</g>'
+  $('prob').textContent=errors?'系统残差 '+fmt(a(item))+'　离散度 '+fmt(b(item)):
+    focus()+' 帧 · 预测 '+percent(a(item))+'　真实 '+percent(b(item))
+  $('chart').setAttribute('aria-label','第 '+(t+1)+' 轮，'+$('prob').textContent)
+  $('chart').onclick=e=>{
+    const box=$('chart').getBoundingClientRect()
+    const i=Math.round((((e.clientX-box.left)/box.width)*width-left)/(right-left)*(rounds.length-1))
+    inspect(Math.max(0,Math.min(i,rounds.length-1)))
+  }
+}
+window.addEventListener('resize',plot)
+function draw(){
+  // 同一次试推使用固定比例尺，隐藏路径不改变画面尺度。
+  const pred=testing?item.pred:item.raw
+  const all=[episode.start,...pred,...(testing?[]:item.fixed),...item.actual,...item.seen]
+  const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+    const axis=all.map(p=>p[k])
+    return [Math.min(...axis),Math.max(...axis)]
+  })
+  const scale=Math.min(480,520/(x1-x0),186/(y1-y0))
+  const place=([x,y])=>[300+scale*(x-(x0+x1)/2),121+scale*(y-(y0+y1)/2)]
+  const origin=place(episode.start)
+  const unit=[.1,.2,.5,1,2,4,8,16].filter(u=>scale*u<=100).pop()
+  const shapes=['<circle r="6" fill="currentColor"/>','<rect x="-9" y="-9" width="18" height="18"/>',
+    '<path d="M0 -15L15 0L0 15L-15 0Z"/>','<path d="M0 -13L11 7H-11Z"/>']
+  function trail(points,type,color,dash='none'){
+    const line=points.slice(0,frame+1).map(place)
+    return '<g color="'+color+'" stroke="currentColor" fill="none" stroke-width="2.5">'+
+      '<polyline points="'+[origin,...line].join(' ')+'" stroke-dasharray="'+dash+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>').join('')+
+      '<g transform="translate('+line[frame]+')">'+shapes[type]+'</g></g>'
+  }
+  $('field').innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="280" fill="url(#grid)"/>'+
+    ($('pred').checked?trail(pred,0,'#65ebc3'):'')+
+    (!testing&&$('fixed').checked?trail(item.fixed,3,'#7fc7ff','9 4'):'')+
+    ($('seen').checked?trail(item.seen,1,'#d3b3ff','4 5'):'')+
+    ($('actual').checked?trail(item.actual,2,'#ffba63','9 4'):'')+
+    '<circle cx="'+origin[0]+'" cy="'+origin[1]+'" r="4" fill="#fff" stroke="#0f2f35"/>'+
+    '<path d="M20 247v10m0 -5h'+unit*scale+'m0 -5v10" stroke="#bedcd8" stroke-width="2"/>'+
+    '<g font-size="16" fill="#deedee"><text x="'+(30+unit*scale)+'" y="257">'+unit+' 像素</text>'+
+    '<text x="580" y="257" text-anchor="end">第 31 帧起点 ●　→　第 '+(32+frame)+' 帧</text></g>'
+  mark('frames',frame)
+  $('answer').hidden=!$('actual').checked
+  $('answer').textContent=$('actual').checked?'◇ 本次实际延迟 '+item.lag+' 帧，第 '+(32+item.lag)+
+    ' 帧起看见效果。预测是多条未来轨迹的加权均值。':''
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+choices('frames',Array.from({length:12},(_,i)=>(32+i)+' 帧'),i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===11)stop()
+  },340)
+}
+$('pred').onchange=$('fixed').onchange=$('actual').onchange=$('seen').onchange=draw
+const reasons=[
+  '3 帧与 5 帧各占一半，观测和预测条件保持不变。',
+  '观测坐标的噪声标准差从 0.26 升至 0.78 像素，延迟概率不变。',
+  '预测器输出沿固定方向偏移 1.4 像素，延迟概率不变。',
+  '3 帧延迟的真实概率由 50% 跳到 90%，其余均为 5 帧。'
+]
+function explainDiagnosis(){
+  const {old,alarm,label,noise,drift,freq,prior,post,truth}=item
+  $('mode').textContent=item.rawError==null?'两种诊断共用上一课策略选出的动作和同一段带噪观测。':
+    '本轮与真实期望轨迹的平均距离，未修正 '+fmt(item.rawError)+' 像素，修正预测 '+fmt(item.fixedError)+' 像素。'
+  $('signal').textContent=item.pending?'等待复验':label
+  $('explain').textContent='旧规则'+(old?'发出异常信号':'未报警')+'，新规则'+(alarm?'发出世界切换报警':'未发出世界切换报警')+'。'+
+    (label==='校准中'?'前 16 推用来建立参考值。':'看完这一推，模型的判断为“'+label+'”。')+
+    (item.pending?'频率有些反常，还需用新样本检验。':'')
+  $('noise').textContent=noise==null?'—':fmt(noise)
+  $('drift').textContent=drift==null?'—':fmt(drift)
+  $('freq').textContent=freq==null?'—':percent(freq)
+  $('cause').textContent='近 8 推里，离散度反映单个坐标的波动，系统残差衡量前三帧的平均误差相对校准期偏了多少，单位均为像素。末项是匹配到 3 帧延迟的频率。'
+  table('beliefs',['延迟','试推前','观察后','真实概率'],[
+    ['3 帧',percent(prior),percent(post),percent(truth)],
+    ['5 帧',percent(1-prior),percent(1-post),percent(1-truth)]
+  ])
+  const affected=episode.change&&t+1>=episode.change
+  $('context').textContent='复盘 · '+(affected?reasons[scene]:reasons[0])
+  $('tip').textContent='本轮观察只影响后续预测。若偏差出在预测器，下一推可以修正位置，同时保持延迟概率不变。'
+}
+function explainChallenge(){
+  const {removed,restored,prior,post,spent}=item
+  const {budget}=data.challenge
+  $('spent').textContent=spent.toFixed(3)+' / '+budget.toFixed(3)
+  $('fill').style.width=Math.min(100,100*spent/budget)+'%'
+  const heavy=rounds.slice(0,t+1).filter(r=>r.action[1]>1.35).length
+  $('mode').textContent=method<3?'每轮力度 1.35。':('本局已用 '+heavy+' 次重推，'+(t+1-heavy)+' 次轻推。'+
+    (method===5?'模型根据证据选择推力顺序。':'两种变力对照共用力度顺序。'))
+  const updates=[]
+  if(removed.length)updates.push('撤销 '+removed.join('、')+' 帧分支')
+  if(restored.length)updates.push('恢复 '+restored.join('、')+' 帧分支')
+  $('signal').textContent=updates.length?'分支变化':'分支不变'
+  $('explain').textContent=(updates.length?'观察后'+updates.join('，')+'。':method===0?
+    '对照组始终保留初始判断。':'本轮没有撤销或恢复分支。')+
+    '跟踪的 '+focus()+' 帧概率从 '+percent(prior[index()])+' 变为 '+percent(post[index()])+'。'
+  table('beliefs',['延迟','试推前','观察后','真实概率','累计证据'],delays.map((d,k)=>[
+    d+' 帧',percent(prior[k]),percent(post[k]),percent(trueProb(d)),d<7||method===0?'—':fmt(item.evidence[k-2])
+  ]),index())
+  $('context').textContent='复盘 · '+episode.real+' 帧分支真实存在，'+episode.fake+' 帧是植入的错误分支。'
+  $('tip').textContent=method===0?'对照组不调整判断，切换到其他策略查看累计证据。':
+    '累计证据越负，当前观察越不支持该分支。低至 −3 时撤销，后续若回升到 −1 或以上就恢复。下一推才使用新概率。'
+}
+function inspect(i){
+  stop()
+  t=i
+  frame=11
+  item=rounds[t]
+  $('round').textContent='第 '+(t+1)+' / '+rounds.length+' 轮'
+  $('slider').value=t+1
+  $('prev').disabled=t===0
+  $('next').disabled=t===rounds.length-1
+  Array.from($('events').children).forEach((el,k)=>el.setAttribute('aria-pressed',String(events[k].list.includes(t))))
+  $('shot').textContent='第 '+(t+1)+' 轮 · 十二帧推演'
+  $('action').textContent='向'+item.action[0]+'推 · 力度 '+fmt(item.action[1])
+  if(testing)explainChallenge()
+  else explainDiagnosis()
+  plot()
+  draw()
+}
+$('prev').onclick=()=>inspect(t-1)
+$('next').onclick=()=>inspect(t+1)
+$('slider').oninput=()=>inspect(+$('slider').value-1)
+$('lag').onchange=()=>inspect(t)
+$('trace').onchange=plot
+function showScene(reset){
+  mark('labs',Number(testing))
+  mark('scenarios',scene)
+  mark('methods',method)
+  $('conditions').hidden=$('fixedKey').hidden=$('checks').hidden=$('paired').hidden=$('trace').hidden=testing
+  $('changeKey').hidden=testing||scene===0
+  $('policies').hidden=$('target').hidden=$('budget').hidden=$('control').hidden=!testing
+  episode=testing?data.challenge.example:data.diagnosis.examples[scene]
+  rounds=testing?episode.runs[method]:episode.steps
+  events=getEvents()
+  $('question').textContent=testing?'哪条未来经不起检验？':'什么证据让模型改变判断？'
+  $('decision').textContent=testing?'哪些分支还值得保留？':'看完这次试推，模型如何归因？'
+  $('predKey').textContent=testing?'● 预测均值':'● 未修正预测'
+  $('brief').textContent=testing?
+    '模型起初相信 7 帧、9 帧各有 20% 的概率。只有其中一条真实存在。切换策略，对照同一轮的试推与取舍。':
+    (episode.change?'本局第 '+episode.change+' 轮开始改变条件。':'本局条件始终不变。')+'旧规则只报告异常，新规则还要判断原因，只有认定世界切换才报警。'
+  $('slider').max=rounds.length
+  choices('events',events.map(e=>e.name+' '+e.list.length+' 次'),k=>{
+    const list=events[k].list
+    const i=list.find(n=>n>t)??list[0]
+    if(testing)$('lag').value=(k===0?rounds[i].removed:rounds[i].restored)[0]
+    inspect(i)
+  })
+  Array.from($('events').children).forEach((button,k)=>{
+    const event=events[k]
+    button.disabled=!event.list.length
+    button.innerHTML='<b style="color:'+event.color+'">●</b> '+button.textContent
+  })
+  if(reset){
+    if(testing){
+      $('lag').value=episode.fake
+      t=events[0].list.find(i=>rounds[i].removed.includes(episode.fake))??events[0].list[0]??rounds.length-1
+    }else{
+      $('trace').value=scene===3?'probability':'errors'
+      t=scene===0?(events[0].list[0]??rounds.length-1):
+        (events[2].list.find(i=>i+1>=episode.change&&rounds[i].label===data.diagnosis.scenarios[scene])??episode.change-1)
+    }
+  }
+  inspect(t)
+  scores()
+}
+$('diagnosis').onclick=()=>{testing=false;showScene(true)}
+$('challenge').onclick=()=>{testing=true;showScene(true)}
+function scores(){
+  const b=data.baseline
+  const rows=testing?data.challenge.scores:data.diagnosis.scores
+  const time=n=>n==null?'—':n.toFixed(2)+' 推'
+  $('group').textContent=testing?'总力度相同，谁能推翻错误的分支？':'异常信号与归因 · 四种情景'
+  $('setup').textContent='下表是新开场的 GPU 成绩。'+data.seeds.length+' 组模型共用 '+data.n+' 个开场，每局 '+
+    (testing?data.challenge.rounds:data.diagnosis.rounds)+' 推。换种子只更新上方单局回放。'
+  if(!testing){
+    $('paired').textContent='另用上课的原开场复测，共 '+b.total+' 条稳定记录。旧规则误报 '+b.old+' 条（'+rate(b.old/b.total)+'），新规则误报 '+b.new+' 条（'+rate(b.new/b.total)+'）。旧规则首次误报时，'+b.residual+' 条达到轨迹误差门槛，另 '+b.frequency+' 条由频率触发。'
+    table('scores',['情景','旧 · 异常报警率','新 · 世界切换报警率','末轮归因正确率','新报警用时','未修正误差','修正预测误差'],
+      rows.map((s,i)=>[data.diagnosis.scenarios[i],rate(s.old),rate(s.new),rate(s.correct),
+        time(s.delay),fmt(s.raw),fmt(s.fixed)]),scene)
+    $('metric').textContent='两组共用动作和观测。稳定情景看全程，其余从干预开始。报警率按至少报过一次的对局计算。旧规则只报告异常，因此噪声和预测器偏差也可能触发它。新规则只在确认世界切换时报警。末轮归因仅评价新规则。误差是预测均值与真实期望轨迹在 12 帧上的平均距离，单位为像素。'
+    const s=rows[3]
+    $('result').textContent='误报要和漏报一起看。世界真的切换后，新规则在 '+rate(1-s.new)+' 的局里没有报警。只统计命中局，从变化当轮算起，旧规则平均等了 '+time(s.oldDelay)+'，新规则平均等了 '+time(s.delay)+'。'
+  }else{
+    table('scores',['策略','撤销假分支','保留真分支','两者都做到','首次撤假用时','曾误删真分支','误删后恢复'],
+      rows.map((s,i)=>[data.challenge.methods[i],rate(s.reject),rate(s.keep),rate(s.both),
+        time(s.delay),rate(s.everWrong),rate(s.recovered)]),method)
+    $('metric').textContent='前三项按第 32 推结束时的分支状态计。首次撤假用时只统计撤过假分支的局。最后两项均占全部对局，恢复表示曾误删的真分支在结束时已重新启用。'
+    table('errors',['策略','全程 · 不撤销','全程 · 按策略','末 8 推 · 不撤销','末 8 推 · 按策略'],
+      rows.map((s,i)=>[data.challenge.methods[i],...[s.shadow,s.loss,s.shadowTail,s.tail].map(x=>x.toFixed(4))]),method)
+    const paired=i=>rate(rows[i].both)+' 与 '+rate(rows[i+1].both)
+    $('result').textContent='比较同时撤假与保真的比例。随机等力和主动等力为 '+paired(1)+'，随机变力和主动变力为 '+paired(3)+'。主动调度为 '+rate(rows[5].both)+'。判断分支是否存在和估准它的概率是两项任务，还需核对上表的概率误差。'
+  }
+}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson26/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('device').textContent=data.device
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('methods').children.length){
+      choices('scenarios',data.diagnosis.scenarios,i=>{scene=i;showScene(true)})
+      choices('methods',data.challenge.methods,i=>{method=i;showScene(false)})
+    }
+    if(demo){
+      testing=false
+      scene=2
+      method=5
+    }
+    $('lab').hidden=false
+    showScene(true)
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
