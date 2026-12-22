@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十五课 · 未知概率规律的自主发现与非平稳环境适应 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+.top{margin-bottom:12px;display:grid;gap:9px}
+.top button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.choose{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.choose>div,#frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.choose button,#frames button,#play,#events button{padding:5px 8px}
+#timeline{margin-bottom:16px}
+#timeline button,#chart{touch-action:manipulation}
+#chart{display:block;width:100%;cursor:crosshair}
+#ribbon{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+#ribbon input{width:100%;margin:0}
+#ribbon button{padding:5px 9px}
+#events{gap:5px}
+#events button{font-size:12px}
+#events button[aria-pressed=true]{color:#603306;background:#fff4dd;border-color:#eda34b}
+#round{min-width:86px}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+#play{min-width:80px}
+.legend{justify-content:center;gap:4px 16px;font-size:13px;color:var(--sub)}
+.legend label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#frames{grid-template-columns:repeat(6,1fr);grid-auto-flow:row;flex:1}
+#frames button{padding:3px}
+.forecast{color:#087b66}.truth{color:#b05710}.sensor{color:#79529b}
+#results,details{margin-top:16px}
+#discover h3{margin-bottom:6px}
+#discover p{margin-top:7px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:730px){
+  .choose>div{display:flex;flex-wrap:wrap}
+  .choose button{flex:auto}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select{padding:5px 7px;font-size:12px}
+  .choose{gap:6px 8px}
+  .choose button{padding:5px 6px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #ribbon,#frames{gap:4px}
+}
+@media(max-width:440px){
+  #frames{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>规则悄悄变了，小球能告诉我们吗？</h1>
+    <p>第二十五课 · 未知概率规律的自主发现与非平稳环境适应</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="top">
+    <div class="spread wrap">
+      <p>每轮从同一起点试推，模型先预测，再看带噪轨迹。真实概率、变化时刻与延迟只供复盘。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="choose">
+      <b>情景</b><div id="scenarios" role="group" aria-label="选择情景"></div>
+      <b>策略</b><div id="methods" role="group" aria-label="选择策略"></div>
+    </div>
+  </div>
+  <section id="timeline">
+    <div class="spread wrap">
+      <div class="row wrap"><h2>模型跟上概率变化了吗？</h2>
+        <label>跟踪 <select id="lag" aria-label="选择跟踪的延迟"></select></label>
+      </div>
+      <div class="row wrap legend">
+        <b class="forecast">━ 试推前预测</b><b class="truth">┄ 真实概率</b><span>┆ 真实变化</span>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 1050 168" role="img" aria-label="逐轮预测概率与真实概率折线图"></svg>
+    <div id="ribbon">
+      <button id="prev">← 上一轮</button>
+      <input id="slider" type="range" min="1" value="1" aria-label="选择试推轮次">
+      <button id="next">下一轮 →</button>
+    </div>
+    <div class="spread wrap">
+      <div class="row wrap"><b id="round"></b><span class="pill" id="prob"></span></div>
+      <div class="row wrap" id="events" role="group" aria-label="按事件跳转"></div>
+    </div>
+    <p class="sub">点折线图或拖动滑块查看任一轮。事件按钮显示次数，每点一次跳到下一处，末尾会回到第一处。切换策略可对比同一轮。</p>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2 id="shot"></h2><span id="action" class="pill"></span></div>
+      <p id="mode"></p>
+      <svg id="field" viewBox="0 0 600 280" role="img" aria-label="十二帧轨迹的预测与观测"></svg>
+      <div class="row wrap legend">
+        <b class="forecast">● 预测均值</b>
+        <label><input id="seen" type="checkbox" checked><b class="sensor">□ 带噪观测</b></label>
+        <label><input id="actual" type="checkbox" checked><b class="truth">◇ 真实轨迹</b></label>
+      </div>
+      <div class="row wrap">
+        <button id="play">▶ 回放</button>
+        <div id="frames" role="group" aria-label="选择显示到哪一帧"></div>
+      </div>
+      <p class="sub" id="answer"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2>观察后，它改了什么？</h2><span class="pill" id="signal"></span></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+      <p class="sub" id="evidence"></p>
+      <div class="tableWrap"><table id="beliefs" aria-label="本轮延迟概率的前后对照"></table></div>
+      <p class="sub" id="branches"></p>
+      <div class="spread wrap"><b>本轮超额 Brier 分数</b><strong id="loss"></strong></div>
+      <p class="sub">把试推前预测的各延迟概率与本轮真实概率逐项相减，平方后相加。越接近零，预测分布越符合当前规律。单次抽到了哪种延迟，不决定这个分数。</p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2 id="group"></h2><span id="device" class="sub"></span></div>
+    <p id="setup"></p>
+    <div class="tableWrap"><table id="scores" aria-label="六种策略适应概率变化的对照"></table></div>
+    <p class="sub" id="metric"></p>
+    <div id="discover">
+      <h3>它真的增加了新的未来分支吗？</h3>
+      <div class="tableWrap"><table id="discoveries" aria-label="新延迟确认率与误增率"></table></div>
+      <p class="sub">按局统计，从环境引入该延迟算起，含当轮。用时只计算命中的局。误增指确认了当时不存在的分支。双确认可以同时伴随误增。</p>
+      <p class="sub" id="failures"></p>
+    </div>
+    <p class="note" id="result"></p>
+  </section>
+  <details>
+    <summary>怎样区分一次意外、概率变化与新规律？</summary>
+    <p>假设过去每次试推都有一半机会延迟 3 帧，另一半延迟 5 帧。连着三次看到 5 帧，旧规律仍然可能成立。若近期总是偏向其中一种，模型就要考虑概率是否已经改变。这种分布随时间变化的环境叫非平稳环境。</p>
+    <p>前 16 轮，所有策略先根据试推结果判断旧环境。之后，累计更新让每次旧观察都继续影响预测。近期加权让新的证据更快起作用，也可能跟着偶然的波动走。切换到稳定对照，检查反应更灵敏的策略是否付出了误报的代价。</p>
+    <p>报警后有 6 轮主动重探。两组扩展策略平时都能重探，差别在有待验证的猜想时才出现。随机验证组这时随机试推，主动验证组换个方向，尽量拉开新旧两种解释预测的轨迹。</p>
+    <p>如果球多次在旧规律无法解释的时刻才出现变化，仅靠调整原有几项概率就不够了。模型可以把这个时刻作为候选，在新的试推中检验，再决定是否增加分支。先点“提议”，再点“确认”，最后看下一轮的预测。</p>
+    <p>训练时只有 0、3、5 帧三种延迟。神经网络学会了自由滑行和受推后的运动。检验新猜想时，系统把这两段运动重新拼接。如果换个方向推，轨迹仍支持同一个新延迟，它才正式增加分支。发现的范围受限于观察窗口和预先设计的检验方法。</p>
+    <p>第 31 帧发令，延迟 7 帧时第 39 帧才看见运动变化，延迟 9 帧时要到第 41 帧。对比预测、带噪观测与真实轨迹，注意多个可能未来的均值未必等于某一次真实轨迹。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+let data,episode,rounds,item,events,timer,scene=3,method=5,t=0,frame=11
+const lag=()=>Number($('lag').value)
+function getEvents(){
+  const at=key=>rounds.flatMap((r,i)=>(key==='alarm'?r.alarm:r[key]!=null)?[i]:[])
+  return [
+    {name:'变化',color:'#71838b',list:episode.changes.map(n=>n-1)},
+    {name:'报警',color:'#c7711d',list:at('alarm')},
+    {name:'提议',color:'#7e5ba6',list:at('proposal')},
+    {name:'确认',color:'#087b66',list:at('confirm')}
+  ]
+}
+function plot(){
+  if(!rounds)return
+  const width=Math.max(320,$('chart').clientWidth)
+  const height=width<600?160:172
+  const left=37,right=width-16,bottom=height-25
+  const x=i=>left+(right-left)*i/(rounds.length-1)
+  const y=p=>bottom-(bottom-31)*p
+  const a=lag()
+  const chosen=rounds[t]
+  const trace=(key,color,dash)=>'<polyline points="'+rounds.map((p,i)=>x(i)+','+y(p[key][a])).join(' ')+
+    '" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="'+dash+'" fill="none"/>'
+  const marker=(key,color,r)=>'<circle cx="'+x(t)+'" cy="'+y(chosen[key][a])+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="1.5"/>'
+  const tickCount=width<600?4:8
+  const tickIndices=Array.from({length:tickCount+1},(_,i)=>Math.round(i*(rounds.length-1)/tickCount))
+  $('chart').setAttribute('viewBox','0 0 '+width+' '+height)
+  $('chart').innerHTML='<g font-size="11" fill="#526d77">'+
+    [0,.25,.5,.75,1].map(p=>'<line x1="'+left+'" x2="'+right+'" y1="'+y(p)+'" y2="'+y(p)+'" stroke="#dfe8e6"/>'+
+      '<text x="'+(left-6)+'" y="'+(y(p)+4)+'" text-anchor="end">'+100*p+'%</text>').join('')+
+    tickIndices.map(i=>'<text x="'+x(i)+'" y="'+(height-6)+'" text-anchor="middle">'+(i+1)+'</text>').join('')+
+    events[0].list.map(i=>'<line x1="'+x(i)+'" x2="'+x(i)+'" y1="23" y2="'+bottom+'" stroke="#81959b" stroke-width="1.6" stroke-dasharray="3 4"/>').join('')+
+    events.slice(1).map((ev,j)=>ev.list.map(i=>'<circle cx="'+x(i)+'" cy="'+(4+8*j)+'" r="3" fill="'+ev.color+'"><title>第 '+(i+1)+' 轮 · '+ev.name+'</title></circle>').join('')).join('')+
+    trace('prior','#087b66','none')+trace('truth','#b05710','5 4')+
+    '<line x1="'+x(t)+'" x2="'+x(t)+'" y1="25" y2="'+bottom+'" stroke="#143945" stroke-width="1.5"/>'+
+    marker('truth','#b05710',6)+marker('prior','#087b66',4)+'</g>'
+  $('chart').setAttribute('aria-label','延迟 '+a+' 帧的概率随试推轮次变化，第 '+(t+1)+' 轮预测 '+percent(chosen.prior[a])+'，真实 '+percent(chosen.truth[a]))
+  $('chart').onclick=e=>{
+    const box=$('chart').getBoundingClientRect()
+    const i=Math.round((((e.clientX-box.left)/box.width)*width-left)/(right-left)*(rounds.length-1))
+    inspect(Math.max(0,Math.min(i,rounds.length-1)))
+  }
+  $('prob').textContent='预测 '+percent(chosen.prior[a])+'　真实 '+percent(chosen.truth[a])
+}
+window.addEventListener('resize',plot)
+function draw(){
+  // 同一次试推使用固定比例尺，隐藏路径不改变画面尺度。
+  const all=[episode.start,...item.pred,...item.actual,...item.seen]
+  const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+    const axis=all.map(p=>p[k])
+    return [Math.min(...axis),Math.max(...axis)]
+  })
+  const scale=Math.min(480,520/(x1-x0),186/(y1-y0))
+  const place=([x,y])=>[300+scale*(x-(x0+x1)/2),121+scale*(y-(y0+y1)/2)]
+  const origin=place(episode.start)
+  const unit=[.1,.2,.5,1,2,4,8,16].filter(u=>scale*u<=100).pop()
+  const shapes=['<circle r="6" fill="currentColor"/>','<rect x="-9" y="-9" width="18" height="18"/>',
+    '<path d="M0 -15L15 0L0 15L-15 0Z"/>']
+  function trail(points,type,color,dash='none'){
+    const line=points.slice(0,frame+1).map(place)
+    return '<g color="'+color+'" stroke="currentColor" fill="none" stroke-width="2.5">'+
+      '<polyline points="'+[origin,...line].join(' ')+'" stroke-dasharray="'+dash+'"/>'+
+      line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>').join('')+
+      '<g transform="translate('+line[frame]+')">'+shapes[type]+'</g></g>'
+  }
+  $('field').innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="280" fill="url(#grid)"/>'+
+    trail(item.pred,0,'#65ebc3')+
+    ($('seen').checked?trail(item.seen,1,'#d3b3ff','4 5'):'')+
+    ($('actual').checked?trail(item.actual,2,'#ffba63','9 4'):'')+
+    '<circle cx="'+origin[0]+'" cy="'+origin[1]+'" r="4" fill="#fff" stroke="#0f2f35"/>'+
+    '<path d="M20 247v10m0 -5h'+unit*scale+'m0 -5v10" stroke="#bedcd8" stroke-width="2"/>'+
+    '<g font-size="16" fill="#deedee"><text x="'+(30+unit*scale)+'" y="257">'+unit+' 像素</text>'+
+    '<text x="580" y="257" text-anchor="end">第 31 帧起点 ●　→　第 '+(32+frame)+' 帧</text></g>'
+  mark('frames',frame)
+  $('answer').hidden=!$('actual').checked
+  $('answer').textContent=$('actual').checked?'◇ 本次实际延迟 '+item.lag+' 帧，第 '+(32+item.lag)+
+    ' 帧起看见效果。实线是多个未来按试推前概率加权的均值。':''
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+choices('frames',Array.from({length:12},(_,i)=>(32+i)+' 帧'),i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===11)stop()
+  },340)
+}
+$('actual').onchange=$('seen').onchange=draw
+function inspect(i){
+  stop()
+  t=i
+  frame=11
+  item=rounds[t]
+  $('round').textContent='第 '+(t+1)+' / '+rounds.length+' 轮'
+  $('slider').value=t+1
+  $('prev').disabled=t===0
+  $('next').disabled=t===rounds.length-1
+  Array.from($('events').children).forEach((el,k)=>el.setAttribute('aria-pressed',String(events[k].list.includes(t))))
+  $('shot').textContent='第 '+(t+1)+' 轮 · 十二帧推演'
+  $('action').textContent='向'+item.action[0]+'推 · 力度 '+fmt(item.action[1])
+  const testing=rounds[t-1]?.pending
+  if(testing!=null){
+    $('mode').textContent='复验 '+testing+' 帧假设。'+(item.active?'换方向推，尽量拉开候选轨迹和已有解释的距离。':'随机选方向和力度，观察这次能否提供新证据。')
+  }else{
+    $('mode').textContent=item.active?'报警后主动重探。选一个让两种已有解释的轨迹尽量分开的动作。':'随机试推。本轮按随机方向和力度收集轨迹。'
+  }
+  $('loss').textContent=fmt(item.loss)
+  const {alarm,proposal,pending,confirm,prior,post,truth,known}=item
+  const messages=[]
+  if(t<16)messages.push('前 16 轮用于识别原来的环境，六种策略都在积累证据。第 16 轮结束后才分组适应。')
+  if(alarm)messages.push('旧概率受到质疑，模型发出报警。单看报警，还不能断定存在新延迟。')
+  if(proposal!=null)messages.push('轨迹偏离了预期，模型提出延迟 '+proposal+' 帧的猜想，等待新的试推验证。')
+  if(confirm!=null)messages.push('复验支持延迟 '+confirm+' 帧。这个分支本轮预测时还未启用，观察后获得 '+percent(post[confirm])+' 的概率。')
+  else if(pending!=null&&proposal==null)messages.push('延迟 '+pending+' 帧的猜想仍在等待证据。')
+  if(!messages.length){
+    if(method===0)messages.push('这组对照保留旧概率，即使后续轨迹变了也不更新。')
+    else if(truth[lag()]>0&&!known.includes(lag()))messages.push('真实环境中已有 '+lag()+' 帧延迟。模型还没有这个分支，调整其他分支的概率也无法预测它。')
+    else messages.push('延迟 '+lag()+' 帧的预测从 '+percent(prior[lag()])+' 变为 '+percent(post[lag()])+'。观察后的概率只能影响后续试推。')
+  }
+  $('signal').textContent=t<16?'识别旧律':confirm!=null?'确认新分支':proposal!=null?'提出猜想':alarm?'报警':pending!=null?'等待验证':method===0?'保持冻结':'常规更新'
+  $('explain').textContent=messages.join('')
+  let evidence='已有分支里，最接近观测的轨迹误差为 '+item.best.toFixed(3)+' 像素。'
+  if(item.guess!=null){
+    const gate=Math.min(.62,.68*item.best)
+    evidence+='偏离滑行的时刻提示 '+item.guess+' 帧，拼接后的误差为 '+item.fit.toFixed(3)+' 像素。'
+    evidence+='这一步要求误差低于 '+gate.toFixed(3)+' 像素。'
+    if(item.fit>=gate)evidence+='这次证据还不够。'
+  }
+  $('evidence').textContent=evidence
+  const shown=prior.map((_,k)=>k).filter(k=>known.includes(k)||truth[k]>0||k===lag()||k===pending||k===proposal)
+  table('beliefs',['延迟','试推前','观察后','真实概率'],shown.map(k=>[
+    k+' 帧',percent(prior[k]),percent(post[k]),percent(truth[k])
+  ]),shown.indexOf(lag()))
+  $('branches').textContent='观察后已启用 '+known.join('、')+' 帧分支。'+(pending!=null?'另有 '+pending+' 帧待验证。':'')
+  plot()
+  draw()
+}
+$('prev').onclick=()=>inspect(t-1)
+$('next').onclick=()=>inspect(t+1)
+$('slider').oninput=()=>inspect(+$('slider').value-1)
+$('lag').onchange=()=>inspect(t)
+function showScene(reset){
+  mark('scenarios',scene)
+  mark('methods',method)
+  episode=data.examples[scene]
+  rounds=episode.runs[method]
+  events=getEvents()
+  $('slider').max=rounds.length
+  choices('events',events.map(e=>e.name+' '+e.list.length+' 次'),k=>{
+    const list=events[k].list
+    const i=list.find(n=>n>t)??list[0]
+    if(k===2)$('lag').value=rounds[i].proposal
+    if(k===3)$('lag').value=rounds[i].confirm
+    inspect(i)
+  })
+  Array.from($('events').children).forEach((button,k)=>{
+    const event=events[k]
+    button.disabled=!event.list.length
+    button.innerHTML='<b style="color:'+event.color+'">'+(k?'●':'┆')+'</b> '+button.textContent
+  })
+  if(reset){
+    $('lag').value=scene===3?7:3
+    t=events[3].list.find(i=>rounds[i].confirm===lag())??events[2].list.find(i=>rounds[i].proposal===lag())??events[0].list[0]??0
+  }
+  inspect(t)
+  scores()
+}
+function scores(){
+  const group=data.scores[scene]
+  const span=scene===0?'全程':'变化后'
+  $('group').textContent=data.scenarios[scene]+' · 六组实验'
+  $('setup').textContent='GPU 成绩汇总 '+data.seeds.length+' 次独立初始化，每次在同一批 '+data.n+' 个开场上测试，每局 '+data.rounds+' 次试推。上方种子只改变单局回放，使用训练种子 '+data.seeds[0]+' 的模型。'
+  const time=n=>n==null?'—':n.toFixed(1)+' 轮'
+  table('scores',['策略',span+'超额 Brier','末 20 轮','轨迹误差 (px)',scene===0?'误报率':'变化后报警率','首次报警用时','每局主动试推','误增率'],
+    group.map((s,i)=>[data.methods[i],fmt(s.loss),fmt(s.tail),fmt(s.trajectory),percent(s.alarm),
+      time(s.delay),s.active.toFixed(1)+' 次',percent(s.falseNew)]),method)
+  $('metric').textContent=(scene===0?'稳定环境里的任何报警都算误报。':'报警用时只统计变化后有报警的对局，从首次变化当轮算起。')+
+    '报警率按局计算，主动试推占用原有轮次。轨迹误差用同一中档推力另行测试，计算预测均值与真实期望轨迹在 12 帧上的平均距离，单位为像素，统计时段与首列分数相同。'
+  $('discover').hidden=scene!==3
+  if(scene===3){
+    table('discoveries',['策略','确认 7 帧','7 帧用时','确认 9 帧','9 帧用时','两者都确认','误增率'],
+      group.map((s,i)=>[data.methods[i],percent(s.seven),time(s.lag7Delay),percent(s.nine),time(s.lag9Delay),percent(s.both),percent(s.falseNew)]),method)
+  }
+  const [frozen,all,recent,alarm,random,active]=group
+  if(scene===3){
+    $('failures').textContent='主动验证组有 '+percent(active.missedProposal)+' 的局没有提出完整的两个候选，另有 '+percent(active.missedRepeat)+' 都提出过却未全部确认。每推平均力度从随机验证的 '+random.meanForce.toFixed(3)+' 变为主动验证的 '+active.meanForce.toFixed(3)+'。'
+  }
+  $('result').textContent=[
+    '规律保持不变时，近期加权的全程分数为 '+fmt(recent.loss)+'，冻结旧律为 '+fmt(frozen.loss)+'。即使规律没变，随机抽样也会带来波动。',
+    '对比最后 20 轮，累计更新的分数为 '+fmt(all.tail)+'，近期加权为 '+fmt(recent.tail)+'。旧证据保留越久，过去的概率对现在的影响越大。',
+    '切换后，近期加权的分数为 '+fmt(recent.loss)+'，报警重探为 '+fmt(alarm.loss)+'。结合报警率和用时，检查模型能否及时发现变化。',
+    '扩展随机验证在 '+percent(random.both)+' 的对局中确认了两种新延迟，扩展主动验证为 '+percent(active.both)+'。确认延迟后还要估准概率，请再比较末 20 轮的分数。'
+  ][scene]
+}
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson25/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('device').textContent=data.device
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('methods').children.length){
+      for(let i=0;i<12;i++)$('lag').add(new Option(i+' 帧',i))
+      choices('scenarios',data.scenarios,i=>{scene=i;showScene(true)})
+      choices('methods',data.methods,i=>{method=i;showScene(false)})
+    }
+    if(demo){
+      scene=3
+      method=5
+    }
+    $('lab').hidden=false
+    showScene(true)
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
