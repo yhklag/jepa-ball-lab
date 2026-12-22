@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十三课 · 上下文感知的记忆编辑与因果解耦 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+.top{margin-bottom:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+.tasks{display:grid;grid-template-columns:62px 1fr;gap:7px;align-items:center}
+#wait,#rules,#methods,#frames{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#methods{grid-template-columns:repeat(3,minmax(0,1fr))}
+#frames{flex:1}
+#wait button,#rules button,#methods button,#frames button{padding:5px 3px}
+.top button[aria-pressed=true],#methods button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+.legend{justify-content:center;gap:2px 14px;color:var(--sub);font-size:12px}
+.good{color:#067660}
+.warn{color:#a35009}
+.alt{color:#6952a3}
+#play{min-width:72px}
+#readings th,#readings td{padding:7px 4px}
+#readings .change{background:#eaf7f2;color:var(--green);font-weight:700}
+#timeline{display:block;width:100%;background:#f4f8f7;border-radius:10px}
+#tip,#history{margin-top:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metrics div{padding:8px 11px;border-radius:10px;background:#f4f7f6;font-size:12px;color:var(--sub)}
+.metrics b{display:block;font-size:20px;color:var(--ink)}
+.metrics div:nth-child(2){background:var(--pale)}
+.metrics div:nth-child(2) b{color:var(--green)}
+#results,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+#scores tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+  #wait,#rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button{padding:5px 7px;font-size:12px}
+  .metrics{gap:4px}
+  .metrics div{padding:6px}
+  .metrics b{font-size:16px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #readings th,#readings td{padding:6px 2px}
+  #wait,#rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tasks{grid-template-columns:46px 1fr}
+  #wait,#rules,#methods,#frames{gap:4px}
+  #frames button{padding:5px 1px}
+}
+@media(max-width:440px){
+  #frames{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>知道等了几帧，就能预测推力何时生效吗？</h1>
+    <p>第二十三课 · 上下文感知的记忆编辑与因果解耦</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="2"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="top">
+    <div class="spread wrap">
+      <p>先选一项修改。即时推力当帧施加，固定延迟 5 帧，随机每次独立等概率延迟 3 或 5 帧。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div class="tasks">
+      <b>改时间</b><div id="wait" role="group" aria-label="只改已等帧数"></div>
+      <b>改环境</b><div id="rules" role="group" aria-label="只改环境规律"></div>
+    </div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="spread wrap"><h2 id="request"></h2><span class="pill" id="force"></span></div>
+      <div id="methods" role="group" aria-label="选择编辑或对照方法"></div>
+      <p id="methodInfo"></p>
+      <svg id="field" viewBox="0 0 600 300" role="img" aria-label="第 31 帧起点与之后六帧的预测和目标物理轨迹"></svg>
+      <div class="row wrap legend">
+        <span>○ 原预测</span><b id="chosen" class="good"></b>
+        <span class="warn" id="goal"></span><span class="alt" id="branch">□ 延迟 5 帧</span>
+      </div>
+      <div class="row wrap"><button id="play" class="primary">▶ 回放</button>
+        <div id="frames" role="group" aria-label="选择预测帧"></div>
+      </div>
+      <div class="metrics">
+        <div>原预测误差<b id="before"></b></div>
+        <div>所选方法误差<b id="after"></b></div>
+        <div>六帧平均误差<b id="ade"></b></div>
+      </div>
+      <p id="compare" class="sub"></p>
+      <p class="note" id="tip" aria-live="polite"></p>
+    </section>
+    <section>
+      <div class="spread wrap"><h2>只改了一项吗？</h2><span id="match" class="pill"></span></div>
+      <p>第 31 帧读完后，编辑一次 GRU 隐藏状态。浅绿列是修改目标，其他三项应维持原值。</p>
+      <div class="tableWrap"><table id="readings" aria-label="四项记忆属性和探针读数"></table></div>
+      <p class="note" id="result"></p>
+      <h3>同一段试推视频，两份发令记录</h3>
+      <p>四次推力造成的运动完全相同。圆点标注发令帧，菱形标注施力帧。横线越长，延迟越久。</p>
+      <svg id="timeline" viewBox="0 0 450 160" role="img"></svg>
+      <p class="sub" id="history"></p>
+    </section>
+  </div>
+  <section id="results">
+    <div class="spread wrap"><h2>GPU 分组实测 · 读对记忆，预测也会改善吗？</h2><span id="device" class="sub"></span></div>
+    <div class="spread wrap"><p id="setup"></p><label>训练结果 <select id="training"></select></label></div>
+    <div class="spread wrap"><h3 id="groupTitle"></h3><div id="views" class="row wrap" role="group" aria-label="选择批量对照视角"></div></div>
+    <div class="tableWrap"><table id="scores" aria-label="四项读数和六帧物理误差"></table></div>
+    <p class="sub">前三列比例分别看已等时间、环境、方向和力度这两项一起读对的样本。四项全对要求同一条样本全部符合目标。轨迹改善指六帧平均误差低于保留原记忆时的误差。「同时达成」要求四项全对且轨迹改善。</p>
+    <p class="note" id="groupInfo"></p>
+    <p class="sub">随机环境有两条等概率物理轨迹。六帧误差先算到各分支的距离，再取平均。距均值先把两个位置取中点，再算距离。即使预测恰好落在中点，球也未必会经过那里。</p>
+    <h3>先改时间，还是先改环境？</h3>
+    <p>从「固定，已等 0 帧」出发，分两次改成「随机，已等 2 帧」。如果两项能独立编辑，交换顺序后两条预测轨迹也应该接近。</p>
+    <div class="tableWrap"><table id="order" aria-label="交换编辑顺序的对照实验"></table></div>
+    <p id="ambiguous" class="note"></p>
+  </section>
+  <details>
+    <summary>为什么要分开改时间和环境？</summary>
+    <p>假设球已等 2 帧。固定延迟 5 帧时，还要等 3 帧才施力。换成随机环境，可能再等 1 帧，也可能再等 3 帧。等待时间相同，未来取决于试推历史揭示的环境。这就是上下文的作用。</p>
+    <p>只改时间时，编辑器只得到新的已等帧数和旧记忆。只改环境时，它只得到新的环境和旧记忆。能否分别改动、保住其他信息，又让运动按目标规律改变？这三步一起检验因果解耦。这里检查四项读数与六帧轨迹，无法排除其他信息也随之改变。</p>
+    <p>模型每次给出一条预测轨迹，第 32～37 帧连续用预测画面推演。旁边的探针负责读记忆，读数不反馈给预测头。独立模拟器从相同状态真正换掉一个条件，给出用于评分的反事实轨迹。</p>
+    <p>试着先比较「仅确定环境」和「混合环境」，再逐次加入分项约束和轨迹约束。前者训练时未接触随机环境，要求它改成随机环境也属于未训练的请求。最后看「重放目标指令」，检查 GRU 自己接收正确的历史后能预测到什么程度。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+let data,item,timer,method=4,task=0,frame=5,view=0,batch,meanScores
+const attr=['环境','已等','方向','力度']
+const descriptions=[
+  '保留旧记忆，看看 GRU 原来的预测离新目标有多远。',
+  '只用即时与固定环境训练编辑器。随机环境及改成随机的请求都没练过。',
+  '加入随机环境，学习怎样从旧记忆和一个新值写出目标记忆。',
+  '在混合训练上再检查四项读数，既要改对指定项，也要保住另外三项。',
+  '保留分项约束，训练时还要让推演的轨迹接近物理答案。测试时不提供答案。',
+  '不经过编辑器，让同一 GRU 从头接收目标世界的完整发令记录。'
+]
+function impact([env,age]){
+  const delay=env==='即时'?[0]:env==='固定'?[5]:[3,5]
+  return delay.map(d=>'第 '+(32+d-age)+' 帧').join('或')
+}
+function error(points,t){
+  const d=item.counter.map(path=>dist(points[t],path[t]))
+  return d.reduce((a,b)=>a+b)/d.length
+}
+function average(points){
+  return points.reduce((sum,_,t)=>sum+error(points,t),0)/points.length
+}
+function draw(){
+  const paths=item.states.map(s=>s.path)
+  const orig=paths[0],pred=paths[method],counter=item.counter
+  // 同一题切换编辑方法时，所有轨迹沿用同一比例尺。
+  const pts=[item.start,...paths.flat(),...counter.flat()]
+  const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+    const v=pts.map(p=>p[k])
+    return [Math.min(...v),Math.max(...v)]
+  })
+  const scale=Math.min(480,520/(x1-x0),202/(y1-y0))
+  const place=([x,y])=>[300+scale*(x-(x0+x1)/2),134+scale*(y-(y0+y1)/2)]
+  const origin=place(item.start)
+  const unit=[.1,.2,.5,1,2,4,8,16].filter(u=>scale*u<=106).pop()
+  const trail=(path,color,dash,shape)=>{
+    const line=path.slice(0,frame+1).map(place)
+    const [x,y]=line[frame]
+    const mark={
+      old:'<circle r="11"/>',
+      edit:'<circle r="5" fill="'+color+'"/>',
+      truth:'<path d="M0 -15L15 0L0 15L-15 0Z"/>',
+      real:'<rect x="-8" y="-8" width="16" height="16"/>'
+    }
+    return '<g stroke="'+color+'" stroke-width="2.6" fill="none"><polyline points="'+[origin,...line].join(' ')+
+      '" stroke-dasharray="'+dash+'"/>'+line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2"/>').join('')+
+      '<g transform="translate('+x+' '+y+')">'+mark[shape]+'</g></g>'
+  }
+  $('field').innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+    '<rect width="600" height="300" fill="url(#grid)"/>'+
+    (counter[1]?trail(counter[1],'#ceb9ff','3 5','real'):'')+
+    trail(counter[0],'#ffbd68','none','truth')+
+    trail(orig,'#c8d8e0','7 6','old')+trail(pred,'#65efc8','none','edit')+
+    '<circle cx="'+origin[0]+'" cy="'+origin[1]+'" r="4" fill="#fff" stroke="#0f2f35"/>'+
+    '<path d="M24 261v9m0 -4h'+unit*scale+'m0 -5v9" stroke="#bfdcdd" stroke-width="2"/>'+
+    '<g fill="#d9ecee" font-size="16"><text x="'+(32+unit*scale)+'" y="271">'+unit+' 像素</text>'+
+    '<text x="574" y="271" text-anchor="end">第 31 帧起点 ●　→　第 '+(32+frame)+' 帧</text></g>'
+  const before=error(orig,frame),after=error(pred,frame)
+  $('before').textContent=fmt(before)
+  $('after').textContent=fmt(after)
+  $('ade').textContent=fmt(average(pred))
+  $('compare').textContent='单位为像素。前两项看第 '+(32+frame)+' 帧，第三项看所选方法全程。'+
+    (counter.length>1?'每帧对两条等概率物理分支的误差取平均。':'均与目标物理轨迹比较。')
+  const diff=before-after
+  const verdict=method===0?'换一种方法看误差。':Math.abs(diff)<.0005?'这一帧误差几乎没变。':
+    '这一帧比原预测'+(diff>0?'少错':'多错')+' '+fmt(Math.abs(diff))+' 像素。'
+  $('tip').textContent='最后一推在原世界从'+impact(item.source)+'看到效果，目标世界从'+impact(item.target)+'看到效果。'+verdict
+  mark('frames',frame)
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+choices('frames',Array.from({length:6},(_,i)=>(32+i)+' 帧'),i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===5)stop()
+  },650)
+}
+function historyPlot(){
+  const applied=[5,11,17,23]
+  const x=t=>72+15*t
+  function row(times,y,color,label){
+    return '<g fill="'+color+'"><text x="11" y="'+(y+5)+'">'+label+'</text>'+
+      times.map((t,i)=>'<path d="M'+x(t)+' '+y+'H'+x(applied[i])+'" stroke="'+color+'" stroke-width="4"/>'+
+        '<circle cx="'+x(t)+'" cy="'+y+'" r="5"/><text x="'+x(t)+'" y="'+(y-11)+'" text-anchor="middle">'+t+'</text>').join('')+'</g>'
+  }
+  const marks=applied.map(t=>'<path d="M'+x(t)+' 34V127" stroke="#91aaa8" stroke-dasharray="3 4"/>'+
+    '<path d="M'+x(t)+' 118l6 6-6 6-6-6Z"/><text x="'+x(t)+'" y="149" text-anchor="middle">'+t+'</text>').join('')
+  $('timeline').innerHTML='<g font-size="15" font-weight="600"><g fill="#a35009">'+marks+'<text x="11" y="129">施力</text></g>'+
+    row(item.history,34,'#526674','原发令')+row(item.altHistory,86,'#067660','目标')+'</g>'
+  $('timeline').setAttribute('aria-label','原发令帧 '+item.history.join('、')+'。目标发令帧 '+item.altHistory.join('、')+'。共同施力帧 '+applied.join('、'))
+  $('history').textContent='最后一推原本在第 '+(31-item.source[1])+' 帧发令，目标在第 '+(31-item.target[1])+
+    ' 帧发令。图中目标记录供对照，编辑器只能读旧记忆和单项修改请求。'
+}
+function read(){
+  const value=(i,x)=>i===1?x+' 帧':i===3?fmt(x):x
+  const orig=item.states[0].read,now=item.states[method].read
+  const changed=item.target.findIndex((v,i)=>v!==item.source[i])
+  $('request').textContent=(changed===1?'已等时间':'环境规律')+'　'+value(changed,item.source[changed])+' → '+value(changed,item.target[changed])
+  $('force').textContent='向'+item.target[2]+'推 · 力度 '+fmt(item.target[3])
+  const pass=item.target.map((v,i)=>now[i]===v)
+  const rows=[['原条件',item.source],['目标条件',item.target],['未编辑读数',orig],['当前读数',now]].map(([label,values],row)=>[
+    label,...values.map((v,i)=>row===3?'<span class="'+(pass[i]?'good':'warn')+'">'+(pass[i]?'✓ ':'× ')+value(i,v)+'</span>':value(i,v))])
+  table('readings',['属性',...attr],rows)
+  Array.from($('readings').rows).forEach(row=>{row.cells[changed+1].className='change'})
+  $('match').textContent=pass.filter(Boolean).length+' / 4 符合目标'
+  const errors=attr.filter((_,i)=>!pass[i])
+  const gain=average(item.states[0].path)-average(item.states[method].path)
+  $('result').textContent=errors.length?'探针读出的'+errors.join('、')+'与目标有差异。探针本身也可能误读，别忘了对照未编辑读数。':
+    '四项读数都符合目标。'+(gain>.0005?'六帧平均误差也下降了 '+fmt(gain)+' 像素。':gain<-.0005?
+    '六帧平均误差却增加了 '+fmt(-gain)+' 像素。读得出来，未必用得好。':'六帧平均误差几乎没变。')
+}
+function meanOf(runs){
+  const first=runs[0]
+  if(typeof first==='number')return runs.reduce((x,y)=>x+y,0)/runs.length
+  if(Array.isArray(first))return first.map((_,i)=>meanOf(runs.map(r=>r[i])))
+  return Object.fromEntries(Object.keys(first).map(k=>[k,meanOf(runs.map(r=>r[k]))]))
+}
+function report(){
+  const names=view===0?data.methods:data.tasks
+  const rows=view===0?batch.scores[task]:batch.scores.map(s=>s[method])
+  $('groupTitle').textContent=view===0?data.tasks[task]+' · 比较方法':data.methods[method]+' · 比较任务'
+  table('scores',[view===0?'方法':'任务','时间对','环境对','方向与力度对','四项全对','六帧误差','距均值','轨迹改善','同时达成'],
+    rows.map((s,i)=>[names[i],percent(s.age),percent(s.env),percent(s.push),percent(s.all),
+      fmt(s.ade),fmt(s.mid),percent(s.win),percent(s.joint)]),view===0?method:task)
+  const scores=batch.scores[task]
+  $('groupInfo').textContent=data.tasks[task]+' · '+data.methods[method]+'。六帧平均误差为 '+fmt(scores[method].ade)+
+    ' 像素，保留原记忆为 '+fmt(scores[0].ade)+'，重放目标指令为 '+fmt(scores.at(-1).ade)+'。四项都读对且误差下降的样本占 '+percent(scores[method].joint)+'。'
+  $('groupInfo').textContent+=' 原本其余三项都正确的样本中，仍能读对这三项的占 '+percent(scores[method].safe)+'。'
+  mark('views',view)
+}
+function refresh(){
+  stop()
+  item=data.examples[task]
+  mark('wait',task)
+  mark('rules',task-6)
+  mark('methods',method)
+  $('methodInfo').textContent=descriptions[method]
+  $('chosen').textContent='● '+data.methods[method]
+  $('goal').textContent=item.counter.length>1?'◇ 延迟 3 帧':'◇ 目标物理轨迹'
+  $('branch').hidden=item.counter.length===1
+  $('device').textContent=data.device
+  batch=[meanScores,data,...data.repeats][$('training').selectedIndex]
+  $('setup').textContent='每项 '+data.test+' 个开场，共 '+data.n+' 条。误差单位为像素。下方可切换训练结果，上方回放固定使用训练种子 '+data.seeds[0]+'。'
+  table('order',['编辑器','先改时间 · 六帧误差','先改环境 · 六帧误差','两路读数均全对','两路预测平均距离'],
+    batch.order.map((s,i)=>[data.methods[i+1],fmt(s.timeFirst.ade),fmt(s.envFirst.ade),percent(s.both),fmt(s.gap)]),method-1)
+  $('ambiguous').textContent='还有一种无法辨认的情况。'+data.test+' 个开场中，有 '+data.identical+
+    ' 个随机环境的四次试推恰好都延迟 5 帧。此时视频和发令记录都与固定环境相同。只要求把已等 0 帧改成 2 帧，模型无从判断要保留哪种规律。'
+  draw()
+  read()
+  historyPlot()
+  report()
+}
+choices('views',['按方法','按任务'],i=>{view=i;report()})
+$('training').onchange=refresh
+async function load(demo){
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson23/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    meanScores=meanOf([data,...data.repeats].map(r=>({scores:r.scores,order:r.order})))
+    if(!$('training').options.length){
+      for(const name of ['三次均值',...data.seeds])$('training').add(new Option(name))
+    }
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(!$('methods').children.length){
+      choices('wait',data.tasks.slice(0,6),i=>{task=i;refresh()})
+      choices('rules',data.tasks.slice(6),i=>{task=6+i;refresh()})
+      choices('methods',data.methods,i=>{method=i;refresh()})
+    }
+    if(demo){
+      task=view=0
+      frame=5
+      method=4
+    }
+    refresh()
+    $('lab').hidden=false
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
