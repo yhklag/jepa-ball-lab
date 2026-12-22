@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十九课 · 时间隐藏变量与历史状态依赖 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1130px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+h3{font-size:14px}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:11px}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.top{margin-bottom:12px}
+#rounds,.jumps{gap:6px}
+#rounds button,.jumps button{padding:5px 10px}
+button[aria-pressed=true]{color:var(--green);border-color:#7db8aa;background:var(--pale)}
+.frameLabel{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+canvas{display:block;width:100%;height:auto}
+#field{max-width:420px;border-radius:12px;background:#102e36;margin:auto}
+.guide{justify-content:center;text-align:center;flex-wrap:wrap;font-size:12px;color:var(--sub);gap:3px 13px}
+.guide i{display:inline-block;vertical-align:middle;width:15px;height:0;margin-right:5px;border-top:2px solid var(--green)}
+.guide i.dashed{border-top:2px dashed var(--green)}
+.guide i.band{border:1px solid #ca942c;height:10px;background:#ffecae;border-radius:2px}
+.controls{gap:7px}
+.controls input{flex:1;min-width:60px;margin:0 2px}
+.controls button{padding:6px 10px}
+#play{min-width:72px}
+#current{font-weight:bold;font-size:13px}
+.toggle{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--green);font-size:13px;font-weight:600}
+.toggle input{width:16px;height:16px;margin:0}
+.note{background:#eff7f4;border-radius:11px;padding:11px 14px;color:#34544d;font-size:13px}
+.note b{color:var(--green)}
+#rounds b{display:inline-grid;place-items:center;border-radius:50%;width:21px;height:21px;background:#edf2f2;margin-right:6px}
+#rounds button[aria-pressed=true] b{background:var(--green);color:white}
+#samples{gap:4px}
+#samples button{font-size:12px;padding:3px 7px}
+#answer{background:#fff5df;color:#814d0c;padding:8px 12px;border-radius:9px;font-size:13px}
+#rounds button:not([aria-pressed=true]){color:var(--sub)}
+#rounds button:hover{color:var(--green)}
+#batch,#pair,details{margin-top:16px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+#scores td:nth-child(2),#scores tr:last-child td{font-weight:bold;color:var(--green)}
+#scores tr:last-child{background:#f1f9f6}
+summary{font-weight:700;color:var(--green)}
+details p{margin:10px 0 0}
+
+[hidden]{display:none!important}
+#observation{font-size:14px;font-weight:700;color:var(--green)}
+#prediction{margin:6px 0;padding-top:6px;border-top:1px solid #cfe5de}
+#readout{display:grid;gap:9px}
+.warn,.note b.warn{color:#9c4707}
+#nextRound{margin-top:auto}
+#timeline{display:grid;grid-template-columns:66px repeat(var(--n),minmax(0,1fr));align-items:center;row-gap:4px}
+#timeline span{font-weight:600;font-size:12px}
+#timeline button{padding:0;color:var(--sub);font-size:11px;line-height:22px;border:0;border-radius:4px}
+#timeline button[aria-current=true]{background:var(--green);color:white}
+#timeline i{display:grid;place-items:center;font-size:11px;font-style:normal;height:24px;border-right:1px solid #fff;background:#f0f4f4}
+#timeline i.focus{background:#dbefe9}
+#timeline i.hit{background:var(--color);color:white;font-weight:bold;border-radius:4px}
+#timeline i.unknown{color:#b2bcbc;background:#f5f6f6}
+#timeline i.hit.focus{outline:2px solid #113b40;outline-offset:1px;z-index:1}
+#clockNote{margin-top:5px}
+#timeline i.force{font-size:14px;font-weight:bold;color:var(--color)}
+#timeline i.lock{background:repeating-linear-gradient(135deg,#d7e0e0 0 2px,#eef3f3 2px 6px)}
+#verdict{border-left:3px solid var(--green);padding-left:11px;font-size:13px}
+#verdict strong{font-size:16px}
+@media(max-width:1180px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:900px){
+  main,nav>div{width:min(95%,690px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:14px 0}
+  #field{max-width:400px}
+}
+@media(max-width:640px){
+  body{font-size:13px}.brand svg{width:29px;height:29px}
+  nav .links{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,.controls button,#rounds button,.jumps button{padding:6px 8px;font-size:12px}
+  #rounds,.jumps{gap:4px}
+  #play{min-width:62px}
+  .guide{font-size:11px;gap:3px 9px}
+  table{font-size:12px;table-layout:fixed}
+  th,td{padding:6px 1px}
+  #timeline{grid-template-columns:47px repeat(var(--n),minmax(0,1fr))}
+  #timeline button,#timeline i{font-size:10px}
+  #timeline span{font-size:11px}
+  #rounds b{margin-right:3px}
+  #rounds button{padding:4px 6px}
+}
+.pushList{display:flex;gap:4px 8px;flex-wrap:wrap}
+.pushList span{color:#23618a;font-size:12px;background:#eff6fd;border:1px solid #d5e5f1;border-radius:6px;padding:2px 5px}
+#weights{display:grid;gap:6px}
+.weight{display:grid;grid-template-columns:80px 1fr 68px;align-items:center;gap:8px;font-size:13px}
+.weight i{display:block;height:100%;background:var(--green);border-radius:5px}
+.weight .track{background:#eef3f3;height:10px;border-radius:5px}
+.weight b{color:var(--green);text-align:right}
+.weight.best .track{background:#e5f5f0}
+.weight.best span{color:var(--green);font-weight:700}
+#reason,#pending{font-size:13px;line-height:1.6}
+#panel{gap:11px}
+
+#stage{font-size:13px}
+#answered{font-size:13px}
+#expect{color:#33645c}
+@media(max-width:640px){
+  #timeline button:nth-child(2n+1):not([aria-current=true]){color:transparent}
+  .weight{grid-template-columns:70px 1fr 62px}
+  .weight,#answered{font-size:12px}
+}
+#historyGrid{display:grid;grid-template-columns:4fr 5fr;align-items:center;gap:22px}
+#history{background:#102e36;border-radius:12px}
+#historyInfo{display:grid;gap:11px;font-size:13px}
+#historyInfo button{font-size:12px;padding:4px 9px}
+#historyInfo .amber{color:#a35e11}
+#historyInfo .green{color:#087b66}
+#gap{color:var(--green);font-size:17px;font-weight:bold}
+.twrap{overflow-x:auto}
+table{min-width:580px}
+#counts{line-height:1.7}
+@media(max-width:900px){
+  #historyGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #history{max-width:450px;margin:auto}
+}
+@media(max-width:640px){
+  #historyInfo{font-size:12px}
+  #gap{font-size:15px}
+  th:first-child{width:16%}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>推了球，为什么还要等几帧？</h1>
+    <p>第十九课 · 时间隐藏变量与历史状态依赖　改变推力的时刻和次数，追查动作何时生效。</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="2"></label>
+    <button id="run" class="primary">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p id="notice" role="status">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="spread wrap top">
+    <div id="rounds" class="row wrap" aria-label="同一隐藏规律的四次试验">
+      <button id="first"><b>1</b>首次试探</button>
+      <button id="second"><b>2</b>复位试探</button>
+      <button id="third"><b>3</b>再试一次</button>
+      <button id="fourth"><b>4</b>独立复验</button>
+    </div>
+    <div class="row wrap">
+      <span id="source" class="sub" role="status"></span>
+      <div class="row sub" id="samples">示例 <button id="demo">2</button><button id="case6">6</button><button id="case5">5</button><button id="case4">4</button></div>
+    </div>
+  </div>
+  <div class="layout">
+    <section id="board">
+      <div class="spread wrap"><h2>先预测，再观察</h2><span class="frameLabel" id="frame"></span></div>
+      <canvas id="field" width="900" height="900" role="img" aria-label="球心进入屏风后消失，青线表示本轮观测前的预测轨迹"></canvas>
+      <div class="guide row"><span><i></i>本帧及之前的推演</span><span><i class="dashed"></i>后续预测</span><span><i class="band"></i>首见格</span></div>
+      <div class="row controls">
+        <button class="primary" id="play">▶ 播放</button>
+        <button id="prev" aria-label="上一帧">−1</button>
+        <input id="time" type="range" min="0" step="1" aria-label="当前观察帧">
+        <button id="next" aria-label="下一帧">+1</button>
+        <output id="current" for="time"></output>
+      </div>
+      <div class="row jumps wrap">
+        <button id="start">从头看</button><button id="decision">第 3 帧</button>
+        <button id="before">前一刻</button><button id="end">露面或截止</button>
+      </div>
+      <p id="reason" class="note"></p>
+    </section>
+    <section id="panel">
+      <div class="spread wrap">
+        <h2>推力何时生效？</h2>
+        <label class="toggle"><input type="checkbox" id="reveal">揭晓规律和真相</label>
+      </div>
+      <div class="pushList" id="pushes"></div>
+      <div>
+        <div id="timeline" aria-label="各帧的推力次数"></div>
+        <p class="sub" id="clockNote"></p>
+      </div>
+      <div id="answer" hidden></div>
+      <div class="note">
+        <div id="expect"></div>
+        <div id="prediction"><div id="observation"></div><b id="match"></b></div>
+      </div>
+      <div class="spread wrap">
+        <h3 id="stage"></h3><span class="frameLabel" id="gain"></span>
+      </div>
+      <p id="pending">相机等待首次露面。看见球或到达截止帧，模型才会更新判断。</p>
+      <div id="readout">
+        <div id="weights"></div>
+        <div id="verdict"><strong id="estimate"></strong><p id="answered"></p></div>
+      </div>
+      <button class="primary" id="nextRound"></button>
+    </section>
+  </div>
+  <section id="pair">
+    <div class="spread wrap">
+      <h2>同一位置、同一速度，下一帧也会相同吗？</h2>
+      <span class="sub">独立对照 · 放大观看相邻两帧</span>
+    </div>
+    <div id="historyGrid">
+      <canvas width="900" height="410" id="history" role="img" aria-label="两颗球当前重合，下一帧因过去发出的推力而分开"></canvas>
+      <div id="historyInfo">
+        <div class="row wrap">
+          <button id="same">第 6 帧 · 现在</button><button id="split">第 7 帧 · 下一步</button>
+        </div>
+        <p id="historySetup"></p>
+        <div class="note"><div id="historyState"></div><div id="gap"></div></div>
+        <p id="historyWhy"></p>
+      </div>
+    </div>
+  </section>
+  <section id="batch">
+    <div class="spread wrap">
+      <h2>换时刻、拆成几次推，有帮助吗？</h2><span class="sub" id="examSize"></span>
+    </div>
+    <p id="counts"></p>
+    <div class="twrap">
+      <table aria-label="同一批小球的规律推断与新动作复验">
+        <thead>
+          <tr><th>策略</th><th>类别<br>正确</th><th>全部参数<br>正确</th><th>锁定<br>帧数</th><th>延迟<br>帧数</th><th>周期<br>长度</th><th>周期和<br>相位</th><th>复验<br>命中</th><th>有露面<br>命中</th></tr>
+        </thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+    <p class="sub">类别和全部参数按所有球统计。锁定、延迟、周期列分别只看对应类型，类别也要判对。复验要准确预测首见帧、侧边和高度格，双方都未见也算命中。最后一列只统计实际露面的复验。</p>
+    <div class="note" id="contrast"></div>
+    <p class="sub">各组使用同一批球。即时基线假定推力立即生效。单推组只看一次。固定组每次都在第 4 帧推一次，只按信息增益选择方向。随机组和主动组共用第一次推力，后两次分别随机抽方案、按信息增益选方案。新时序留到最后检验，不再改答案。</p>
+  </section>
+  <details>
+    <summary>读懂这次实验 · 时间里藏了什么？</summary>
+    <p><b>先猜再揭晓。</b>种子 2 沿用了第十八课里令模型拒答的场景。看青线和首见格，再到第二、三次查看哪些推力被改期或拆开。第四次先记下模型预计的露面时间和位置，再点「露面或截止」。最后揭晓，比较发出、预测生效、实际生效三行。</p>
+    <p><b>参数猜对和预测命中要分开看。</b>换种子 6，比较最后的推断与真实规律，再核对复验球从哪里出现。即使时刻参数正确，运动预测的小偏差也可能让球落入隔壁格，或相差一帧。种子 5 和 4 可用来比较另外两种规律。</p>
+    <p><b>锁定与延迟有什么差别？</b>第 4 帧指从第 3 帧到第 4 帧的更新。锁定期间，运动和自旋暂停，积下来的推力在恢复时一起生效。延迟期间，小球照常运动，只有指令要排队。假如第 4 帧发出第一推，晚 3 帧在第 7 帧生效，这两条规则都能说得通。再推一次，看两次推力是一起释放，还是分别晚 3 帧。</p>
+    <p><b>为什么要试不同的时刻？</b>周期性外力让相隔一段时间的球受到不同推动。周期决定几帧重复一次，相位决定第 4 帧开始时处于一个周期里的哪个位置。第 t 帧对竖直速度的额外改变量是 0.45 × cos(2π × (t − 4 + 相位) / 周期)，向下为正。</p>
+    <p><b>什么是时间隐藏变量？</b>还要锁几帧、哪些旧命令即将到期、周期外力走到了哪一步，这些量都能改变下一帧。把它们一同记入状态，模型就有机会区分看起来一样、经历却不同的球。</p>
+    <p><b>信息增益怎样帮忙？</b>如果不同解释对同一个动作预测的首见读数都差不多，就难靠这次推力分辨它们。主动组试算多种方案，优先选预计能让判断更明确的那一种。每次复位保留同一个隐藏规律，推力大小之和都为 2.4。</p>
+    <p><b>模型知道什么？</b>我们提供即时、锁定、延迟和周期外力四类可搜索的规则。具体类型、时长、周期和相位都不告诉模型。进入屏风后的证据只有相机首见读数或到截止仍未出现。青线来自推演，白色真相只供揭晓核对。不同规律可能给出相同的粗略读数，单次预测命中也不能证明参数完全正确。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=(v,n=2)=>v.toFixed(n)
+const pct=(v,n=1)=>fmt(100*v,n)+'%'
+const probability=v=>v<.00005?'&lt;0.01%':v>=.99995?'&gt;99.99%':pct(v,2)
+const arrows=['→','↘','↓','↙','←','↖','↑','↗']
+const current=()=>Number($('time').value)
+const reveal=()=>$('reveal').checked
+let data,action,index,last,timer
+const seen=t=>action.visibleAt!=null&&t>=action.visibleAt
+function line(ctx,points,color,width,dash=[]){
+  ctx.beginPath()
+  for(const [x,y] of points) ctx.lineTo(x,y)
+  ctx.lineWidth=width
+  ctx.strokeStyle=color
+  ctx.setLineDash(dash)
+  ctx.stroke()
+  ctx.setLineDash([])
+}
+function dot(ctx,[x,y],r,fill,stroke,width=.1){
+  ctx.beginPath()
+  ctx.arc(x,y,r,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function drawField(t){
+  const {screen:[left,right],size,radius}=data
+  const ctx=$('field').getContext('2d'),s=ctx.canvas.width/(size+1)
+  ctx.setTransform(s,0,0,s,s/2,s/2)
+  ctx.fillStyle='#254b52'
+  ctx.fillRect(-.5,-.5,size+1,size+1)
+  const bg=ctx.createLinearGradient(0,0,size,size)
+  bg.addColorStop(0,'#163e46')
+  bg.addColorStop(1,'#0b2730')
+  ctx.fillStyle=bg
+  ctx.fillRect(0,0,size,size)
+  ctx.lineCap=ctx.lineJoin='round'
+  for(let i=4;i<size;i+=4){
+    line(ctx,[[i,0],[i,size]],'#34565c',.05)
+    line(ctx,[[0,i],[size,i]],'#507076',.06)
+  }
+  ctx.fillStyle='#0b1e2a'
+  ctx.fillRect(left,0,right-left,size)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(left,0,right-left,size)
+  ctx.clip()
+  for(let i=-size;i<right;i+=1.4)line(ctx,[[i,0],[i+size,size]],'#17303b',.09)
+  ctx.restore()
+  for(const x of [left,right])line(ctx,[[x,0],[x,size]],'#81a0a7',.105,[.35,.27])
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.font='1px "Microsoft YaHei UI", sans-serif'
+  ctx.fillStyle='#aec2ca'
+  ctx.fillText('遮 挡 区',size/2,1.3)
+  for(let i=1;i<=8;i++){
+    for(const x of [1,size-1])ctx.fillText(String(i),x,4*i-2)
+  }
+  if(seen(t)){
+    const x=action.side==='左'?0:right,y=(action.band-1)*4,w=size-right
+    ctx.fillStyle='#ffdb7240'
+    ctx.fillRect(x,y,w,4)
+    ctx.lineWidth=.15
+    ctx.strokeStyle='#ffdb72'
+    ctx.strokeRect(x+.1,y+.1,w-.2,3.8)
+  }
+  const path=action.predicted
+  line(ctx,path.slice(0,t+1),'#61f2cb',.23)
+  line(ctx,path.slice(t),'#61f2cb',.14,[.35,.27])
+  dot(ctx,path[0],.3,'#fff','#102e36')
+  dot(ctx,path[t],.48,'#102e36','#61f2cb',.18)
+  if(reveal()){
+    const truth=action.actual
+    line(ctx,truth.slice(0,t+1),'#fff',.15)
+    line(ctx,truth.slice(t),'#fff',.13,[.4,.28])
+    for(const when of action.actualEffect){
+      if(when<=t)dot(ctx,truth[when-1],.36,'#ffba61','#192f32')
+    }
+    dot(ctx,truth[t],radius,'#ffffff20','#fff')
+    dot(ctx,truth[t],.25,'#fff','#102e36')
+  }else if(t===0)dot(ctx,path[t],radius,'#ffffff20','#fff')
+}
+const tabs=['first','second','third','fourth']
+const verify=()=>index===3
+const sent=()=>action.pushes.map(p=>p.t)
+function drawClock(){
+  const panel=$('timeline')
+  panel.replaceChildren()
+  panel.style.setProperty('--n',last+1)
+  const label=name=>{
+    const el=document.createElement('span')
+    el.textContent=name
+    panel.append(el)
+  }
+  label('帧号')
+  for(let t=0;t<=last;t++){
+    const btn=document.createElement('button')
+    btn.textContent=t
+    btn.dataset.t=t
+    btn.setAttribute('aria-label','第 '+t+' 帧')
+    btn.onclick=()=>seek(t)
+    panel.append(btn)
+  }
+  function marks(name,frames,color,clock){
+    label(name)
+    for(let t=0;t<=last;t++){
+      const v=document.createElement('i')
+      v.dataset.t=t
+      if(clock?.kind===1&&t>data.decision&&t<=data.decision+clock.frames){
+        v.className='lock'
+        v.title='第 '+t+' 帧 · 锁定中'
+      }
+      if(!frames)v.className='unknown'
+      else{
+        const n=frames.filter(a=>a===t).length
+        if(n){
+          v.className='hit'
+          v.style.setProperty('--color',color)
+          v.textContent=n
+          v.title='第 '+t+' 帧 · '+name+' '+n+' 次'
+        }
+      }
+      panel.append(v)
+    }
+  }
+  function force(name,clock,color){
+    if(clock?.kind!==3)return
+    label(name)
+    for(let t=0;t<=last;t++){
+      const v=document.createElement('i')
+      v.dataset.t=t
+      if(t>data.decision){
+        const a=.45*Math.cos(2*Math.PI*(t-data.decision-1+clock.phase)/clock.frames)
+        v.className='force'
+        v.style.setProperty('--color',color)
+        v.textContent=Math.abs(a)<.001?'·':a>0?'↓':'↑'
+        v.title='第 '+t+' 帧 · 竖直速度增量 '+fmt(a,3)
+      }
+      panel.append(v)
+    }
+  }
+  const truth=reveal()?data.truth:null
+  marks('发出',sent(),'#326da5')
+  marks('预测',action.effect,'#087b66',action.prior)
+  force('预测力',action.prior,'#087b66')
+  marks(reveal()?'实际':'待揭晓',reveal()?action.actualEffect:null,'#a35e11',truth)
+  force('实际力',truth,'#a35e11')
+  const clocks=[action.prior.kind,truth?.kind]
+  $('clockNote').textContent='点帧号跳转。数字是整轮计划中各帧的推力次数，预测行在取证前写好。'+
+    (clocks.includes(1)?'斜线表示锁定。':'')+
+    (clocks.includes(3)?'箭头表示周期外力的方向，圆点表示零。':'')
+}
+function moveClock(t){
+  for(const el of $('timeline').querySelectorAll('[data-t]')){
+    const here=Number(el.dataset.t)===t
+    if(el.tagName==='BUTTON')el.setAttribute('aria-current',here)
+    else el.classList.toggle('focus',here)
+  }
+}
+function readout(round){
+  const r=data.rounds[round]
+  $('weights').innerHTML=r.belief.map((v,k)=>{
+    const best=v===Math.max(...r.belief)
+    return '<div class="weight'+(best?' best':'')+'"><span>'+data.labels[k]+
+      '</span><div class="track"><i style="width:'+100*v+'%"></i></div><b>'+probability(v)+'</b></div>'
+  }).join('')
+  $('estimate').textContent=r.estimate.text
+  $('answered').textContent=verify()?'保持第三次试验后的判断，本次只检查预测。':
+    '色条是各类解释的相对权重。生效时间轴仍保留取证前的预测。'
+}
+function refresh(){
+  const t=current()
+  const done=seen(t)||t===last
+  const round=verify()?2:done?index:index-1
+  $('frame').textContent='第 '+t+' 帧 · '+action.pushes.length+' 次推力'
+  $('current').textContent=t+' / '+last
+  $('prev').disabled=t===0
+  $('next').disabled=t===last
+  $('time').setAttribute('aria-valuetext','第 '+t+' 帧')
+  $('observation').textContent=seen(t)?'实测第 '+action.visibleAt+' 帧首见 · '+action.side+'侧第 '+action.band+' 格':
+    t===last?'截至第 '+last+' 帧仍未露面':t===0?'起点可见':'相机尚未拍到球出幕'
+  $('match').textContent=done?(action.match?'首见读数完全吻合':'预测与读数不符'):'等待实测读数'
+  if(seen(t)&&(reveal()?action.actualEffect:sent()).some(k=>k>action.visibleAt))
+    $('match').textContent+=' · 首见后停止取证，之后生效的推力不会影响本次读数。'
+  $('match').classList.toggle('warn',done&&!action.match)
+  $('answer').hidden=!reveal()
+  $('answer').textContent=reveal()?data.truth.text+'。白线为真实轨迹，橙点标记真实推力生效前的球心。':''
+  $('stage').textContent=verify()?'已冻结 · 第三次试验后的判断':
+    round<0?'等待第一次取证':done?'第 '+(round+1)+' 次试验后':'沿用第 '+(round+1)+' 次试验的判断'
+  $('readout').hidden=round<0
+  $('pending').hidden=round>=0
+  if(round>=0)readout(round)
+  $('nextRound').textContent=!done?'看本次结果 →':verify()?'返回首次试探':index===2?'用新时序验证 →':'看第 '+(index+2)+' 次试验 →'
+  moveClock(t)
+  drawField(t)
+}
+function historyStep(future){
+  const h=data.history
+  const v=xy=>'('+xy.map(u=>fmt(u,2)).join(', ')+')'
+  $('same').setAttribute('aria-pressed',!future)
+  $('split').setAttribute('aria-pressed',future)
+  $('historySetup').innerHTML='<b class="green">A 球</b> 第 '+h.issued+' 帧曾发出推力，延迟 '+h.delay+
+    ' 帧生效。<b class="amber">B 球</b> 没有这条旧指令。第 '+h.to+' 帧都不发新指令。'
+  $('historyState').textContent=future?'A 到达 '+v(h.a)+'，B 到达 '+v(h.b)+'。':
+    '第 '+h.from+' 帧，两颗球的位置都是 '+v(h.pos)+'，速度都是 '+v(h.velocity)+'。'
+  $('gap').textContent=future?'两球相距 '+fmt(h.gap,2)+' 像素':'当前两球重合'
+  $('historyWhy').textContent=future?
+    '若两种历史等可能，仅凭当前球心和速度预测同一个落点，平均距离误差至少是两球间距的一半，即 '+fmt(h.floor,2)+' 像素。记住待生效的推力才能区分它们。':
+    '先猜两颗球下一帧是否还会重合，再点「下一步」。'
+  const ctx=$('history').getContext('2d')
+  const coords=[h.pos,h.a,h.b]
+  const bounds=[0,1].map(k=>{
+    const values=coords.map(p=>p[k])
+    return [Math.min(...values),Math.max(...values)]
+  })
+  const scale=Math.min(...bounds.map(([a,b],k)=>(k?116:298)/Math.max(.01,b-a)))
+  const point=p=>p.map((x,k)=>[225,109][k]+scale*(x-(bounds[k][0]+bounds[k][1])/2))
+  const start=future?point(h.pos):[225,109]
+  ctx.setTransform(2,0,0,2,0,0)
+  ctx.fillStyle='#11343e'
+  ctx.fillRect(0,0,450,205)
+  for(let x=0;x<=450;x+=30)line(ctx,[[x,0],[x,205]],'#264650',.65)
+  for(let y=0;y<=205;y+=30)line(ctx,[[0,y],[450,y]],'#264650',.65)
+  ctx.fillStyle='#dcf0ee'
+  ctx.font='bold 14px "Microsoft YaHei UI", sans-serif'
+  ctx.fillText('第 '+(future?h.to:h.from)+' 帧',15,24)
+  if(future){
+    for(const [name,xy,c] of [['A',h.a,'#61f2cb'],['B',h.b,'#ffc172']]){
+      const end=point(xy)
+      line(ctx,[start,end],c,2.5,[5,4])
+      dot(ctx,end,12,c,'#0b2730',1)
+      ctx.fillStyle='#0b2730'
+      ctx.fillText(name,end[0]-5,end[1]+5)
+    }
+    dot(ctx,start,5,'#fff')
+  }else{
+    dot(ctx,start,15,'#ffc172')
+    dot(ctx,start,9,'#61f2cb')
+    ctx.fillStyle='#dcf0ee'
+    ctx.fillText('A 和 B',start[0]-21,start[1]-24)
+  }
+}
+$('same').onclick=()=>historyStep(false)
+$('split').onclick=()=>historyStep(true)
+function report(){
+  const {n,checks,counts,methods,late,multi}=data.exam
+  $('examSize').textContent='固定考试 '+n+' 颗 · '+checks+' 次复验 · 其中 '+data.exam.visibleN+' 次露面'
+  $('counts').textContent=data.labels.map((name,i)=>name+' '+counts[i]+' 颗').join('　')
+  const names={blind:'即时基线',one:'首次单推',fixed:'固定时刻',random:'随机试探',active:'主动试探'}
+  $('scores').innerHTML=Object.keys(names).map(key=>{
+    const row=methods[key]
+    const cells=['kind','exact','lock','delay','period','phase','verify','visible']
+    return '<tr><td>'+names[key]+'</td>'+cells.map(k=>'<td>'+pct(row[k],2)+'</td>').join('')+'</tr>'
+  }).join('')
+  $('contrast').textContent='主动组中，有 '+pct(late)+' 的球尝试了不同的首次推力时刻，'+pct(multi)+
+    ' 的球尝试了分次推力。每颗球另用四种新时序复验，动画展示其中一种。'
+  historyStep(false)
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent=current()===last?'▶ 回放':'▶ 播放'
+}
+function seek(t){
+  $('time').value=Math.min(last,Math.max(0,t))
+  pause()
+  refresh()
+}
+$('play').onclick=()=>{
+  if(timer){pause();return}
+  if(current()===last)seek(0)
+  $('play').textContent='Ⅱ 暂停'
+  timer=setInterval(()=>{
+    $('time').stepUp()
+    refresh()
+    if(current()===last)pause()
+  },360)
+}
+$('prev').onclick=()=>seek(current()-1)
+$('next').onclick=()=>seek(current()+1)
+$('time').oninput=()=>seek(current())
+$('reveal').onchange=()=>{drawClock();refresh()}
+$('start').onclick=()=>seek(0)
+$('decision').onclick=()=>seek(data.decision)
+$('before').onclick=()=>seek((action.visibleAt??last)-1)
+$('end').onclick=()=>seek(action.visibleAt??last)
+function select(i){
+  index=i
+  action=data.rounds[i]
+  tabs.forEach((id,k)=>$(id).setAttribute('aria-pressed',k===i))
+  $('pushes').innerHTML=action.pushes.map(p=>{
+    const angle=Math.atan2(p.y,p.x)*4/Math.PI
+    return '<span>第 '+p.t+' 帧 '+arrows[(Math.round(angle)+8)%8]+' '+fmt(Math.hypot(p.x,p.y),1)+'</span>'
+  }).join('')
+  $('gain').textContent=action.bits==null?(verify()?'新动作复验':'首次试探'):'预期增益 '+fmt(action.bits,3)+' bit'
+  $('reason').textContent=action.reason
+  $('expect').textContent='事先假设 · '+action.prior.text+'。预计'+action.prediction+'。'
+  drawClock()
+  seek(i===0?(action.visibleAt??last):data.decision)
+}
+tabs.forEach((id,k)=>$(id).onclick=()=>select(k))
+$('nextRound').onclick=()=>{
+  if(current()<(action.visibleAt??last))seek(action.visibleAt??last)
+  else select((index+1)%4)
+}
+function display(result,source){
+  data=result
+  last=data.last
+  $('time').max=last
+  $('source').textContent=source+' · 种子 '+data.seed
+  $('seed').value=data.seed
+  $('notice').hidden=true
+  $('lab').hidden=false
+  $('reveal').checked=false
+  report()
+  select(0)
+}
+function warn(msg){
+  $('notice').className='error'
+  $('notice').hidden=false
+  $('notice').textContent=msg
+}
+$('random').onclick=()=>{
+  $('seed').value=1+Math.floor(Math.random()*999999)
+  $('settings').requestSubmit()
+}
+async function experiment(demo){
+  const form=$('settings')
+  pause()
+  const inputs=[...form.elements,...$('samples').querySelectorAll('button')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  if(!demo)$('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson19/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    display(result,demo?'内置实录':'本机重跑')
+  }catch(err){warn((demo?'实录读取失败，请尝试重新实验。':'实验未切换。')+err.message)}
+  finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('settings').onsubmit=e=>{e.preventDefault();experiment(false)}
+$('demo').onclick=()=>experiment(true)
+for(const seed of [6,5,4])$('case'+seed).onclick=()=>{
+  $('seed').value=seed
+  $('settings').requestSubmit()
+}
+experiment(true)
+</script>
+</body>
+</html>

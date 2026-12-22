@@ -56,12 +56,12 @@ def trajectories(past, actions, panel, kind, when, value, wind=None):
 
 
 def branch_likelihood(paths):
-    """每条路径给 11 帧 × 16 格及截止未见分配概率。先前没露面，才有本帧首见。"""
+    """每条路径给各帧的 16 格及截止未见分配概率。先前没露面，才有本帧首见。"""
     x, y = paths[..., DECISION + 1:, :].unbind(-1)
     side = torch.stack((SCREEN[0] - x, x - SCREEN[1]), -1).div(.22).sigmoid()
     remain = (1 - side.sum(-1)).cumprod(-1)
     first = side * torch.nn.functional.pad(remain[..., :-1], (1, 0), value=1.)[..., None]
-    edges = torch.arange(1, ROWS) * (SIZE / ROWS)
+    edges = torch.arange(1, ROWS, device=paths.device) * (SIZE / ROWS)
     cdf = torch.special.ndtr((edges - y[..., None]) / .85)
     rows = torch.diff(torch.nn.functional.pad(cdf, (0, 1), value=1.), dim=-1,
                       prepend=torch.zeros_like(cdf[..., :1]))
@@ -95,7 +95,7 @@ def camera(path):
     seen = ~world.hidden(frames[..., 0])
     t = seen.long().argmax(-1)
     mask = seen.any(-1)
-    out = torch.full_like(t, UNSEEN)
+    out = torch.full_like(t, frames.shape[-2] * CELLS)
     xy = frames[mask, t[mask]]
     x, y = measure(render(xy)).unbind(-1)
     side = (x > SIZE / 2).long()
