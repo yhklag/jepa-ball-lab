@@ -50,3 +50,5 @@ runs/*
 !runs/lesson25.json
 !runs/lesson25.pt
 !runs/lesson26.json
+!runs/lesson27.json
+!runs/lesson27.pt

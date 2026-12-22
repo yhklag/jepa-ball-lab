@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二十七课 · 可辨识性与知识边界 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#dae5e3}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav>div{width:min(1160px,94%);margin:auto}
+main{padding-bottom:40px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav>div{min-height:60px;padding:9px 0}
+nav .links{justify-content:flex-end;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:9px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+header{padding:21px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;line-height:1.4;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+p,small,.sub{color:var(--sub)}
+small,.sub{font-size:12px}
+header p{margin-top:4px}
+button,input,select,summary{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover{background:#f1f7f6;border-color:#9bc5bb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:3px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#056450}
+form.row{gap:6px}
+input[type=number]{width:86px;padding-inline:7px}
+#notice{margin-bottom:12px}
+#notice.error{padding:12px;background:#fff1ea;color:#953a26;border-radius:10px}
+section,details{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px}
+.layout{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:16px}
+button[aria-pressed=true]{color:var(--green);border-color:#70baa9;background:var(--pale)}
+[hidden]{display:none!important}
+.pill{color:var(--green);background:var(--pale);font-weight:700;border-radius:8px;font-size:13px;padding:3px 8px}
+h3{font-size:15px}
+.note{color:#34544d;background:#eff7f4;padding:10px 13px;border-radius:10px;font-size:13px}
+#demo{font-size:12px;padding:4px 8px}
+
+#labs{display:flex;gap:8px;margin-bottom:12px}
+#labs button{flex:1;font-size:14px;padding:8px}
+#labs button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#74b8aa}
+.top{margin-bottom:12px;display:grid;gap:9px}
+.top button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.choose{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.choose>div,#frames{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.choose button,#frames button,#play{padding:5px 8px}
+#field{display:block;width:100%;background:#102e36;border-radius:12px}
+#play{min-width:80px}
+.legend{justify-content:center;gap:4px 16px;font-size:13px;color:var(--sub)}
+.legend label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#frames{grid-template-columns:repeat(6,1fr);grid-auto-flow:row;flex:1}
+#frames button{padding:3px}
+#sequence{margin-bottom:16px}
+#steps{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+#steps button{flex:auto;padding:7px 8px}
+#steps button[aria-pressed=true]{border-color:#087b66;color:#fff;background:var(--green)}
+#steps .future{border-style:dashed;color:var(--sub)}
+#probes{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;gap:8px}
+#probes>div{padding:7px 10px;background:#f4f7f6;border:1px solid transparent;border-radius:9px}
+#probes .paid{background:var(--pale);color:#126050}
+#probes .current{border-color:var(--green)}
+#probes small{display:block}
+#decision.waiting{background:#fff2dc;color:#90570d}
+#explain{min-height:3.3em}
+#measurements{gap:12px}
+#measurements label{cursor:pointer;color:var(--sub);font-size:13px}
+#marker{padding:8px 12px;border:1px dashed #bad5d0;border-radius:10px;font-size:13px}
+#marker strong{color:var(--green)}
+#bars{display:grid;gap:6px}
+#bars>div{display:grid;grid-template-columns:4em 1fr 4em;align-items:center;font-size:13px}
+#bars span:last-child{text-align:right}
+.track{height:9px;border-radius:15px;background:#e9efee;position:relative}
+.track div{height:100%;border-radius:inherit;background:#9bbcb6}
+.track i{position:absolute;border-left:1.5px dashed #aa5813;top:-4px;bottom:-4px}
+.best .track div{background:var(--green)}
+.best{font-weight:700;color:var(--green)}
+#trust button{padding:2px 7px;background:transparent;border-color:transparent;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+#trust button:hover{background:#fff}
+#trust button[aria-pressed=true]{border-color:#69ae9f;text-decoration:none}
+#review{border-left:3px solid #ce8e41;padding-left:10px}
+#pairs,#results{margin-top:16px}
+#cost{font-size:15px;white-space:nowrap}
+#shots{gap:6px}
+#shots button{padding:4px 8px}
+@media(max-width:700px){
+  #probes{grid-template-columns:repeat(2,1fr)}
+  #steps{order:1;flex-basis:100%}
+  #trust button{font-size:12px;padding-inline:3px}
+}
+#results,details{margin-top:16px}
+summary{font-weight:700;color:var(--green)}
+details p{margin-top:9px}
+.tableWrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--sub)}
+td:first-child,th:first-child{text-align:left}
+tr.selected{background:#eff8f5;color:var(--green);font-weight:700}
+@media(max-width:1260px){
+  nav>div{flex-wrap:wrap}
+  nav .links{justify-content:flex-start;gap:4px 10px}
+}
+@media(max-width:960px){
+  main,nav>div{width:min(95%,700px)}
+  .layout{grid-template-columns:1fr}
+  header{padding:15px 0}
+}
+@media(max-width:730px){
+  .choose>div{display:flex;flex-wrap:wrap}
+  .choose button{flex:auto}
+}
+@media(max-width:640px){
+  body{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  nav .links{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;font-size:12px}
+  section,details{padding:12px;gap:9px}
+  h2{font-size:15px}
+  button,select{padding:5px 7px;font-size:12px}
+  #labs button{font-size:13px;padding:6px 3px}
+  .choose{gap:6px 8px}
+  .choose button{padding:5px 6px}
+  .legend{gap:2px 8px}
+  table{font-size:12px}
+  #steps,#frames{gap:4px}
+}
+@media(max-width:440px){
+  #frames{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row links"><a href="/">第一课</a><a href="/lesson2">第二课</a><a href="/lesson3">第三课</a><a href="/lesson4">第四课</a><a href="/lesson5">第五课</a><a href="/lesson6">第六课</a><a href="/lesson7">第七课</a><a href="/lesson8">第八课</a><a href="/lesson9">第九课</a><a href="/lesson10">第十课</a><a href="/lesson11">第十一课</a><a href="/lesson12">第十二课</a><a href="/lesson13">第十三课</a><a href="/lesson14">第十四课</a><a href="/lesson15">第十五课</a><a href="/lesson16">第十六课</a><a href="/lesson17">第十七课</a><a href="/lesson18">第十八课</a><a href="/lesson19">第十九课</a><a href="/lesson20">第二十课</a><a href="/lesson21">第二十一课</a><a href="/lesson22">第二十二课</a><a href="/lesson23">第二十三课</a><a href="/lesson24">第二十四课</a><a href="/lesson25">第二十五课</a><a href="/lesson26">第二十六课</a></div>
+</div></nav>
+
+<main>
+<header class="spread wrap">
+  <div><h1>当四个来源说法不一，该相信谁？</h1>
+    <p>第二十七课 · 可辨识性与自主判断知识边界</p></div>
+  <form class="row wrap" id="settings">
+    <label>种子 <input id="seed" type="number" min="1" max="999999" required value="7"></label>
+    <button class="primary" id="run">重新实验</button><button type="button" id="random">随机换一组</button>
+  </form>
+</header>
+<p role="status" id="notice">正在读取本课实录…</p>
+<div id="lab" hidden>
+  <div class="top">
+    <div class="spread wrap">
+      <p>先看证据能否分清故障，再比较不同补测方案。真实轨迹与故障标签只用于复盘。</p>
+      <div class="row"><span id="source" class="sub"></span><button id="demo">回到实录</button></div>
+    </div>
+    <div id="labs" role="group" aria-label="切换实验">
+      <button id="reliability">实验一 · 谁值得信任</button>
+      <button id="policy">实验二 · 下一步查什么</button>
+    </div>
+    <div class="choose"><b>案例</b><div id="cases" role="group" aria-label="选择案例"></div></div>
+    <div class="choose" id="policies" hidden>
+      <b>策略</b><div id="methods" role="group" aria-label="选择策略"></div>
+    </div>
+  </div>
+  <section id="sequence" hidden>
+    <div class="spread wrap">
+      <h2 id="stage"></h2>
+      <span class="pill" id="cost"></span>
+    </div>
+    <div class="row wrap">
+      <button id="prev">← 上一步</button>
+      <div id="steps" role="group" aria-label="跳到某次补测"></div>
+      <button id="next">下一步 →</button>
+    </div>
+    <div id="probes"></div>
+    <p id="stepNote"></p>
+    <p class="sub">只问 JEPA 自身是否正常、可能有哪种故障。选“主动选择”，对比“盲区 · 甲”和“恢复参照”，看哪项读数能改变判断。</p>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="spread wrap">
+        <h2>十二帧运动记录</h2>
+        <div class="row" id="shots" role="group" aria-label="选择推力方向">
+          <button id="first">初次试推</button><button id="reverse">反向重推</button>
+        </div>
+      </div>
+      <div class="spread wrap" id="measurements">
+        <span class="pill" id="action"></span>
+        <label><input id="relative" type="checkbox"> 各自首帧归零</label>
+        <label><input id="reveal" type="checkbox"> 揭示真值复盘</label>
+      </div>
+      <svg id="field" viewBox="0 0 600 286" role="img" aria-label="各来源的运动轨迹"></svg>
+      <div class="row wrap legend" id="legend">
+        <label style="color:#087b66"><input id="line0" type="checkbox" checked>● JEPA</label>
+        <label style="color:#3464b7"><input id="line1" type="checkbox" checked>□ 相机 A</label>
+        <label style="color:#79529b"><input id="line2" type="checkbox" checked>△ 相机 B</label>
+        <label style="color:#9b5d08"><input id="line3" type="checkbox" checked>◇ 运动计</label>
+        <label id="trueKey" style="color:#b03926"><input id="line4" type="checkbox" checked>＋ 真实轨迹</label>
+      </div>
+      <div class="row wrap">
+        <button id="play">▶ 回放</button>
+        <div id="frames" role="group" aria-label="选择显示到哪一帧"></div>
+      </div>
+      <p id="motion" class="sub"></p>
+      <div class="row wrap" id="marker">
+        <svg id="inset" viewBox="0 0 78 78" width="78" height="78" role="img" aria-label="固定标记读数偏移"></svg>
+        <p id="markerText" style="flex:1;min-width:150px"></p>
+      </div>
+    </section>
+    <section>
+      <div class="spread wrap"><h2 id="question"></h2><span id="decision" class="pill"></span></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+      <div id="sources">
+        <div class="tableWrap"><table id="trust" aria-label="各来源的正常概率与故障判断"></table></div>
+        <p class="sub">点来源名称查看它的五类判断。正常概率表示诊断器对该来源正常工作的估计。</p>
+      </div>
+      <div class="spread wrap"><h3 id="dist"></h3><small id="threshold"></small></div>
+      <div id="bars"></div>
+      <p id="limit"></p>
+      <p id="review"></p>
+    </section>
+  </div>
+  <section id="pairs">
+    <h2>两个原因给出同一条残差，怎样打破平局？</h2>
+    <p>JEPA 向右偏 1.5 像素，或相机 A 向左偏 1.5 像素，都会让“预测减观测”增加 1.5 像素。切换两个成对案例，先关掉真值。两条轨迹的相对位置能告诉你谁错了吗？</p>
+    <div class="tableWrap"><table id="twins" aria-label="成对反例二选一正确率"></table></div>
+    <p id="boundary" class="note"></p>
+  </section>
+  <section id="results">
+    <div class="spread wrap"><h2 id="group"></h2><span id="device" class="sub"></span></div>
+    <p id="setup"></p>
+    <div class="tableWrap"><table id="scores" aria-label="GPU 分组实验成绩"></table></div>
+    <p id="metric"></p>
+    <p id="result" class="note"></p>
+  </section>
+  <details>
+    <summary>如何判断证据够不够？</summary>
+    <p><b>可辨识性。</b> 如果两种故障能产生完全相同的可用信息，再重复看这类信息也分不开它们。相机 B 可给出第二个位置读数，固定标记可用来检查相机 A 的坐标是否偏了。</p>
+    <p><b>只测运动有什么局限？</b> 试着打开“各自首帧归零”。一个来源即使每一帧都向右偏，减去自己的第一帧后，这个常量也会消失。运动计能补充位移证据，无法单独判断恒定位置偏差。</p>
+    <p><b>暂缓判断。</b> 一个可区分的问题也可能因噪声而暂时证据不足。对照“直接强猜”和“直接暂缓”，观察已答准确率和未决率。再点“主动选择”，逐步检查每次花费有没有改变判断。</p>
+    <p><b>看清成本。</b> 主动策略在校准集上估计每项补测的当前费用和预期后续费用。实际选择时只用已买的证据、领先类别和置信度区间。即使没读到数据，也要计费。只有在答对率、错误率和未决率相近时，平均花费才适合直接比较。</p>
+  </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toFixed(3)
+const percent=n=>(100*n).toFixed(1)+'%'
+const rate=n=>(100*n).toFixed(2)+'%'
+function choices(id,labels,click){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>click(i)
+    return b
+  }))
+}
+function mark(id,index){
+  Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+}
+function table(id,head,rows,selected=-1){
+  $(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([name,...values],i)=>'<tr'+(selected===i?' class="selected"':'')+'><th scope="row">'+name+
+      '</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+let data,example,run,item,timer,testing=false,scene=0,method=4,source=0,step=0,frame=11,reversed=false
+const acquired=i=>!!(item.mask & (1<<i))
+const visible=i=>i<2||acquired(i===2?2:1)
+const review=()=>$('reveal').checked
+const choice=p=>p.indexOf(Math.max(...p))
+const money=n=>Number(n.toFixed(2)).toString()
+function draw(){
+  const relative=$('relative').checked
+  const traces=data.sources.map((_,i)=>{
+    if(!visible(i)||reversed&&i>1)return null
+    if(i===3&&!relative&&!review())return null
+    return reversed?example.reversePaths[i]:example.paths[i]
+  })
+  traces.push(review()?(reversed?example.reverseActual:example.actual):null)
+  $('trueKey').hidden=!review()
+  const paths=traces.map((line,i)=>{
+    $('line'+i).disabled=!line
+    if(!line)return null
+    if(!relative)return line
+    return line.map(([x,y])=>[x-line[0][0],y-line[0][1]])
+  })
+  const all=paths.filter(Boolean).flat()
+  const field=$('field')
+  if(all.length){
+    const [[x0,x1],[y0,y1]]=[0,1].map(k=>{
+      const axis=all.map(p=>p[k])
+      return [Math.min(...axis),Math.max(...axis)]
+    })
+    // 计算绘图范围时只使用此步已知的轨迹，复盘前不让真值改变比例尺。
+    const scale=Math.min(420,516/(x1-x0),183/(y1-y0))
+    const place=([x,y])=>[300+scale*(x-(x0+x1)/2),124+scale*(y-(y0+y1)/2)]
+    const unit=[.1,.2,.5,1,2,4,8,16,32].filter(u=>scale*u<=95).pop()||.1
+    const colors=['#65ebc3','#84c8ff','#d9b3ff','#ffd16f','#ff937b']
+    const dashes=['none','7 4','3 4','11 4','4 3']
+    const points=['<circle r="5.5" fill="currentColor"/>','<rect x="-8" y="-8" width="16" height="16"/>',
+      '<path d="M0 -15L13 8H-13Z"/>','<path d="M0 -16L16 0L0 16L-16 0Z"/>','<path d="M0 -17V17M-17 0H17"/>']
+    const tracks=paths.map((path,i)=>{
+      if(!path||!$('line'+i).checked)return ''
+      const line=path.slice(0,frame+1).map(place)
+      return '<g color="'+colors[i]+'" stroke="currentColor" stroke-width="2.5" fill="none">'+
+        '<polyline points="'+line.join(' ')+'" stroke-dasharray="'+dashes[i]+'"/>'+
+        line.slice(0,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6"/>').join('')+
+        '<g transform="translate('+line[frame]+')">'+points[i]+'</g></g>'
+    }).join('')
+    field.innerHTML='<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#2a4d54" fill="none"/></pattern></defs>'+
+      '<rect width="600" height="286" fill="url(#grid)"/>'+tracks+
+      '<path d="M20 251v10m0 -5h'+unit*scale+'m0 -5v10" stroke="#bedcd8" stroke-width="2"/>'+
+      '<g font-size="16" fill="#deedee"><text x="'+(30+unit*scale)+'" y="261">'+unit+' 像素</text>'+
+      '<text x="580" y="261" text-anchor="end">'+(relative?'各自首帧归零':'同一坐标系')+'　·　第 '+(32+frame)+' 帧</text></g>'
+  }else{
+    field.innerHTML='<text x="300" y="145" text-anchor="middle" font-size="19" fill="#deedee">本次试推暂无可画的轨迹</text>'
+  }
+  mark('frames',frame)
+  mark('shots',Number(reversed))
+  const action=reversed?example.reverse:example.action
+  $('action').textContent='向'+action[0]+'推 · 力度 '+action[1]
+  $('motion').textContent=reversed?'反向重推记录 JEPA 和相机 A，固定标记来自单独的测量。':
+    relative?'每条轨迹减去自己的首帧坐标。这样方便对比位移，也会把恒定的位置偏移消掉。':
+    '运动计只测位移。'+(review()?'复盘时按真实首帧对齐，仅供展示。':'勾选“各自首帧归零”可比较已测到的位移。')
+}
+function drawMarker(){
+  const m=acquired(0)?example.marker:null
+  $('inset').style.display=m?'':'none'
+  if(!m){
+    $('markerText').textContent=acquired(0)?'已尝试读固定标记，但没有获得读数。':'尚未读取固定标记。'
+    return
+  }
+  const x=m[0]-6,y=m[1]-6
+  const px=39+12*x,py=39+12*y
+  $('inset').innerHTML='<rect x="3" y="3" width="72" height="72" fill="#eaf3f3" rx="5"/>'+
+    '<path d="M39 7v64M7 39h64" stroke="#a0b7b6"/><path d="M39 39L'+px+' '+py+'" stroke="#2575ac" stroke-width="2"/>'+
+    '<circle cx="39" cy="39" r="2.5" fill="#175a50"/><circle cx="'+px+'" cy="'+py+'" r="5" fill="none" stroke="#2167a8" stroke-width="2"/>'
+  $('markerText').textContent='固定标记位于 (6, 6)。相机 A 读到 ('+m[0].toFixed(2)+', '+m[1].toFixed(2)+')，相距 '+Math.hypot(x,y).toFixed(2)+' 像素。'
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  $('play').textContent='▶ 回放'
+}
+choices('frames',Array.from({length:12},(_,i)=>(32+i)+' 帧'),i=>{stop();frame=i;draw()})
+$('play').onclick=()=>{
+  if(timer)return stop()
+  frame=0
+  draw()
+  $('play').textContent='■ 停止'
+  timer=setInterval(()=>{
+    frame++
+    draw()
+    if(frame===11)stop()
+  },340)
+}
+
+for(let i=0;i<5;i++)$('line'+i).onchange=draw
+$('relative').onchange=draw
+$('first').onclick=()=>{stop();reversed=false;draw()}
+$('reverse').onclick=()=>{stop();reversed=true;draw()}
+function describeProbes(){
+  $('stage').textContent=step?'补测 '+step+' · '+data.probes[item.probe]:'起点 · JEPA 和相机 A'
+  $('cost').textContent='累计花费 '+money(item.cost)+' / '+money(data.costs.reduce((a,b)=>a+b,0))
+  $('prev').disabled=step===0
+  $('next').disabled=step===run.length-1
+  $('probes').innerHTML=data.probes.map((s,i)=>{
+    let status='尚未补测'
+    if(acquired(i)){
+      const reading=i===0?example.marker:i===1?example.paths[3]:i===2?example.paths[2]:example.reversePaths.some(Boolean)
+      status=!reading?'已付费 · 无读数':i===3&&!example.reversePaths.every(Boolean)?'已付费 · 部分可用':'已取得读数'
+    }
+    return '<div class="'+(acquired(i)?'paid':'')+(item.probe===i?' current':'')+'">'+
+      '<b>'+s+' · '+money(data.costs[i])+'</b><small>'+status+'</small></div>'
+  }).join('')
+  const more=run[step+1]
+  $('stepNote').textContent=more?'下一步将'+data.probes[more.probe]+'，需花费 '+money(data.costs[more.probe])+'。点“下一步”查看结果。':
+    item.answer<0?'策略已停止，本局证据尚不足以给出判断。':'策略已停止，本局不再追加测量。'
+  Array.from($('steps').children).forEach((button,i)=>{
+    button.className=i>step?'future':''
+    button.textContent=!i?'起点':i<=step?data.probes[run[i].probe]:'补测 '+i
+  })
+  mark('steps',step)
+}
+function diagnosis(){
+  const p=item.probs[testing?0:source]
+  const best=choice(p)
+  const enough=p[best]>=data.threshold
+  const verdict=testing?item.answer:best
+  $('decision').textContent=verdict<0?'暂缓判断':data.labels[verdict]
+  $('decision').className=verdict<0?'pill waiting':'pill'
+  $('dist').textContent=data.sources[testing?0:source]+' · 五类可能'
+  $('threshold').textContent=testing?'虚线为 '+percent(data.threshold)+' 作答门槛':''
+  $('bars').innerHTML=p.map((v,i)=>'<div'+(i===best?' class="best"':'')+'><span>'+data.labels[i]+
+    '</span><div class="track"><div style="width:'+100*v+'%"></div>'+
+    (testing?'<i style="left:'+100*data.threshold+'%"></i>':'')+'</div><span>'+percent(v)+'</span></div>').join('')
+  $('review').hidden=!review()
+  $('review').textContent=review()?'真值复盘 · '+data.sources.flatMap((s,i)=>visible(i)?[s+' '+data.labels[example.truth[i]]]:[]).join('，')+'。':''
+  const lead='“'+data.labels[best]+'”得分最高，概率为 '+percent(p[best])+'。'
+  if(testing){
+    $('explain').textContent=lead+(method===0?'强猜组始终给出最高分的类别。':
+      verdict<0?(enough?'全部测量组继续采集证据。':'尚未达到作答门槛。'):'当前判断为“'+data.labels[verdict]+'”。')
+    if(step){
+      const before=run[step-1].probs[0]
+      const old=choice(before)
+      $('limit').textContent='上一步最可能是“'+data.labels[old]+'”（'+percent(before[old])+'）。'+
+        (old!==best?'这次补测改变了领先的解释。':'这次补测没有改变领先的解释。')
+    }else{
+      $('limit').textContent='这里只判断 JEPA 的状态。初始证据来自 JEPA 和相机 A，未购买的读数不会参与判断。'
+    }
+    return
+  }
+  const names=data.sources
+  const head=['来源','正常概率','最高分类']
+  if(review())head.push('真值')
+  table('trust',head,item.probs.map((values,i)=>{
+    const row=['<button aria-pressed="'+(i===source)+'" type="button">'+names[i]+'</button>',
+      percent(values[0]),data.labels[choice(values)]]
+    if(review())row.push(data.labels[example.truth[i]])
+    return row
+  }),source)
+  Array.from($('trust').querySelectorAll('button')).forEach((button,i)=>{
+    button.onclick=()=>{source=i;diagnosis()}
+  })
+  $('explain').textContent='已尝试全部测量。'+names[source]+' 的五类判断中，'+lead
+  $('limit').textContent=(scene===1||scene===2)?
+    '固定标记缺失，相机 B 失效。比较两例的五类概率，再勾选真值。只看相对运动，无法把共同平移分配给某一个来源。':
+    '最高分类代表当前首选解释。切到实验二，观察模型会不会在证据不够时先保留意见。'
+}
+function selectStep(i){
+  stop()
+  step=i
+  item=run[i]
+  frame=11
+  reversed=testing&&item.probe===3
+  $('reverse').disabled=!acquired(3)
+  if(testing){
+    $('relative').checked=item.probe===1
+    describeProbes()
+  }
+  diagnosis()
+  drawMarker()
+  draw()
+}
+$('reveal').onchange=()=>{diagnosis();draw()}
+$('prev').onclick=()=>selectStep(step-1)
+$('next').onclick=()=>selectStep(step+1)
+function scores(){
+  $('setup').textContent='GPU 成绩由 '+data.seeds.length+' 次训练汇总，共用 '+data.n+' 个开场。换种子只更新单局回放。'
+  const rel=data.reliability,twins=data.twins
+  if(!testing){
+    $('group').textContent='随机故障盲测 · 四个来源分别判得准吗？'
+    table('twins',['只看残差强猜','加运动计','加固定标记','加相机 B'],
+      [[twins.single,twins.motion,twins.marker,twins.camera].map(rate)])
+    $('boundary').textContent='表中是模型偏移和相机 A 偏移二选一的正确率。如果固定标记和相机 B 都不可用，即使把补测全部做完，暂缓率仍为 '+rate(twins.abstain)+'。'
+    table('scores',['五类状态判断',...data.sources,'四项全对'],[
+      ['全部开场',...rel.perSource.map(rate),rate(rel.accuracy)],
+      ['并发故障',...rel.jointPerSource.map(rate),rate(rel.jointAccuracy)]
+    ])
+    $('metric').textContent='其中 '+rel.joint+' 个开场的 JEPA 和至少一个传感器同时发生故障，这些开场中四项全判对的比例为 '+rate(rel.jointAccuracy)+'。'
+    $('result').textContent='在 '+rel.positions+' 个至少有一个位置来源可用的开场里，直接平均的位置误差为 '+fmt(rel.uniform)+' 像素，按正常概率加 0.02 后归一化加权，误差为 '+fmt(rel.weighted)+' 像素。这里用 JEPA 和两台相机做位置融合，运动计只辅助诊断。'
+    return
+  }
+  const rows=data.policy.scores
+  $('group').textContent='诊断 JEPA · 每种策略花了多少？'
+  table('scores',['策略','平均费用','平均补测次数','答对','答错','未决','已答准确率'],
+    rows.map((r,i)=>[data.policy.methods[i],fmt(r.cost),r.tests.toFixed(2),rate(r.correct),rate(r.wrong),
+      rate(r.abstain),r.answered==null?'—':rate(r.answered)]),method)
+  $('metric').textContent='答对、答错、未决按全部开场计，已答准确率只看给出判断的开场。直接强猜忽略门槛，直接暂缓在证据不足时不补测。'
+  $('result').textContent='主动选择平均花费 '+fmt(rows[4].cost)+'，固定顺序为 '+fmt(rows[2].cost)+'。事后遍历不同测量组合，按达到门槛或全部测完才停止，平均费用下界为 '+fmt(data.policy.floor)+'。事前不知道各次实验会测出什么，不能直接照用这个下界。'
+}
+function showScene(){
+  stop()
+  mark('labs',Number(testing))
+  mark('cases',scene)
+  mark('methods',method)
+  $('sources').hidden=$('pairs').hidden=testing
+  $('policies').hidden=$('sequence').hidden=!testing
+  $('question').textContent=testing?'证据足够判断 JEPA 吗？':'全部测量后，谁值得信任？'
+  example=data.examples[scene]
+  source=0
+  run=example.runs[testing?method:data.policy.methods.length-1]
+  if(testing)choices('steps',run.map((_,i)=>String(i)),selectStep)
+  selectStep(testing?0:run.length-1)
+  scores()
+}
+function setLab(second){
+  testing=second
+  $('reveal').checked=!testing&&scene===0
+  $('relative').checked=false
+  showScene()
+}
+$('reliability').onclick=()=>setLab(false)
+$('policy').onclick=()=>setLab(true)
+async function load(demo){
+  stop()
+  const inputs=[...$('settings').elements,$('demo')]
+  for(const el of inputs)el.disabled=true
+  $('run').textContent=demo?'读取中…':'实验中…'
+  $('notice').hidden=true
+  try{
+    const opts=demo?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed:+$('seed').value})}
+    const res=await fetch('/api/lesson27/'+(demo?'demo':'run'),opts)
+    const result=await res.json()
+    if(!res.ok)throw new Error(result.error||'服务器没有返回实验结果。')
+    data=result
+    $('device').textContent=data.device
+    $('source').textContent=(demo?'内置实录':'本机重跑')+' · 种子 '+data.seed
+    $('seed').value=data.seed
+    if(demo){
+      testing=false
+      scene=0
+      method=4
+    }
+    choices('cases',data.examples.map((e,i)=>i===1?'盲区 · 甲':i===2?'盲区 · 乙':e.name),i=>{
+      scene=i
+      if(i===1||i===2)$('reveal').checked=false
+      showScene()
+    })
+    choices('methods',data.policy.methods,i=>{method=i;showScene()})
+    $('lab').hidden=false
+    setLab(testing)
+  }catch(err){
+    $('notice').className='error'
+    $('notice').textContent=(demo?'实录读取失败。':'本次实验未切换。')+err.message
+    $('notice').hidden=false
+  }finally{
+    $('run').textContent='重新实验'
+    for(const el of inputs)el.disabled=false
+  }
+}
+$('demo').onclick=()=>load(true)
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('settings').requestSubmit()}
+$('settings').onsubmit=e=>{e.preventDefault();load(false)}
+load(true)
+</script>
+</body>
+</html>
