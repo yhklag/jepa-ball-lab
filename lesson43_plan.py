@@ -37,12 +37,13 @@ def history_events(trace, walls):
     return torch.cat([walls, count.float(), torch.stack([times, y], -1).flatten(2)], 2)
 
 
-def forecast(p, v, goal, packed, actions, start, gpu):
-    count = actions.size(1)//5
+def forecast(p, v, goal, packed, actions, start, gpu, *, slots=5):
+    assert slots in (5, 17) and actions.size(1) % slots == 0
+    count = actions.size(1)//slots
     if gpu is not None:
         extra = p.new_tensor([start, count]).expand(len(p), 1, 2)
         return gpu(p, v, goal, extra, actions, packed, True)
-    return cpu_forecast(p, v, goal, packed, actions, start)
+    return cpu_forecast(p, v, goal, packed, actions, start, slots)
 
 
 def constraints(events, count):
@@ -72,11 +73,11 @@ def constraints(events, count):
     return (lo > hi).all(-1).float(), 1-(hi-lo).clamp_min(0).sum(-1)/.066
 
 
-def cpu_forecast(p, v, goal, packed, actions, start):
+def cpu_forecast(p, v, goal, packed, actions, start, slots=5):
     # 互动重算。只需对前半组的停顿假设求解匀速约束。
     n, a, k = len(p), actions.size(1), packed.size(1)
     side = k//2
-    delay = 4*(torch.arange(a)//(a//5))
+    delay = (16//(slots-1))*(torch.arange(a)//(a//slots))
     p, v = p[:, None, None], v[:, None, None]
     w = packed[:, None, :, :7]
     count = packed[:, None, :side, 7].long().expand(n, a, side).clone()
@@ -108,7 +109,7 @@ def cpu_forecast(p, v, goal, packed, actions, start):
                         torch.cat([shrink, zeros], -1)], -1)
 
 
-def plan(models, images, target, p, v, state, trace, policy, start, reached, gpu):
+def plan(models, images, target, p, v, state, trace, policy, start, reached, gpu, *, pool=False):
     prob = state["prob"]
     kinds = torch.arange(5).expand_as(prob)
     pause, _ = draw(state, kinds == 4, S)
@@ -166,6 +167,9 @@ def plan(models, images, target, p, v, state, trace, policy, start, reached, gpu
         cost = (hit[rows, aim]-hit[rows, choice]).clamp_min(0)
         value = evidence-.20*cost
         stop = value < 0
+        if pool:  # 下一课复用同一批候选，保留原策略两个动作和原判决。
+            return dict(actions=actions, probe=choice, aim=aim, stop=stop, power=power,
+                        hit=hit, gain=gain, packed=packed)
         choice = torch.where(stop, aim, choice)
         audit = dict(evidence=evidence, cost=cost, value=value)
     idx = rows, choice

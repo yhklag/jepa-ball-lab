@@ -6,7 +6,8 @@ kernel void routes(global const float2* input, global const float* walls,
     int row = id/(A*K), a = id/K % A, k = id % K;
     input += row*(A+4);
     float2 p = input[0], v = input[1], goal = input[2];
-    int start = (int)input[3].x, delay = 4*(a/(int)input[3].y);
+    int start = (int)input[3].x, count = (int)input[3].y;
+    int delay = (16/(A/count-1))*(a/count);
     global const float* w = walls+24*(row*K+k);
     float2 events[16];
     int n = (int)w[7];
