@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三十九课 · 探索的价值与自主决策 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#d9e5e1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav{background:white;border-bottom:1px solid var(--line)}
+main,nav>div{width:min(1120px,94%);margin:auto}
+main{padding-bottom:36px}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.spread,form,.wrap{flex-wrap:wrap}
+header{padding:18px 0 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,28px);line-height:1.4;letter-spacing:-.03em}
+h2{font-size:17px}
+h3{font-size:14px}
+p,small{color:var(--sub)}
+small,nav a{font-size:12px}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;background:white;border-radius:9px;padding:6px 10px}
+button:hover,select:hover{border-color:#83bcb0;background:#f1f7f6}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:2px}
+button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#70baa9}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+input[type=number]{width:78px}
+form,label{font-size:13px}
+label{cursor:pointer}
+section{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:16px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,49fr) minmax(0,51fr);gap:16px;align-items:start}
+.side{display:grid;gap:16px;min-width:0}
+#cases{margin-bottom:12px}
+#cases button{padding-block:5px}
+#status,.note{background:#eff7f4;color:#31594e;padding:9px 12px;border-radius:10px;font-size:13px}
+#status{margin-bottom:12px}
+#status.error,.fail,#truth{color:#9b451e}
+#status.error{background:#fff1ea}
+#retry{margin-bottom:12px}
+#field{display:block;width:100%;max-width:442px;height:auto;margin:auto;border-radius:12px;background:#102e36;cursor:crosshair;touch-action:none;user-select:none}
+#field:active{cursor:grabbing}
+#scrub{flex:1;min-width:26px}
+#play{min-width:56px}
+#frame{min-width:4.7em;text-align:right}
+#goal,#frame,.good{color:var(--green);font-weight:700}
+#marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#marks button{padding:5px 2px;font-size:12px}
+.legend{display:flex;justify-content:center;gap:4px 12px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.legend b{color:#216489}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--color)}
+.legend u{display:inline-block;border-top:2px dashed #8050b5;width:16px;vertical-align:middle}
+#truth{background:#fff2e9;border-radius:8px;padding:6px 9px}
+#choices{display:grid;gap:5px}
+#choices button,.labels{display:grid;align-items:center;gap:6px;text-align:right;grid-template-columns:1.6fr 1fr 1fr}
+.labels,#choices button{padding:6px 10px}
+.labels{padding-block:0;color:var(--sub);font-size:12px}
+#choices span:first-child,.labels span:first-child{text-align:left}
+#report{margin-top:16px}
+.tableWrap{overflow-x:auto;min-width:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:13px}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+#stepState{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;color:#16695d;background:#e4f5ee}
+#stepState.probe{background:#eee9fb;color:#6042a2}
+#allowance{display:flex;gap:4px;align-items:center}
+#allowance i{width:17px;height:9px;border-radius:2px;background:var(--green)}
+#allowance i.spent{background:#dce6e2}
+#marks .last{font-weight:700}
+#controls{gap:6px}
+#controls select{padding-inline:5px}
+#compare{border-top:1px solid var(--line);padding-top:8px}
+#choices .probed{color:#6943ad}
+#review{gap:9px}
+#moment{font-size:16px}
+#evidence{background:#f6f4fb;border-radius:11px;padding:9px 12px}
+#evidence b{color:#6042a2}
+#evidence small{font-size:12px}
+#weights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:5px}
+#weights div{font-size:12px;text-align:center}
+#weights i{display:block;height:5px;background:#e3dff2;border-radius:3px;overflow:hidden;margin:4px 0}
+#weights i span{display:block;height:100%;background:#9977cf}
+#weights .lead{color:#533991;font-weight:700}
+#weights .lead i span{background:#6740b1}
+#values{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#values div{display:grid;border:1px solid var(--line);border-radius:10px;padding:6px 10px;align-content:center}
+#values b{font-size:15px;font-weight:650}
+#detail,#decision,#truth,#compare{font-size:13px}
+#review p,#compare{line-height:1.55}
+#review #decision{color:#31594e}
+#legacy{border-left:3px solid var(--green);padding:3px 12px}
+#recheck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#recheck div{display:grid;gap:3px;background:#f4f7f6;border-radius:10px;padding:9px 12px}
+#recheck div:last-child{background:#e6f5ef;color:#087b66}
+#recheck b{font-size:18px}
+#recheck small{line-height:1.45}
+#sets{margin-block:2px}
+#sets select{margin-left:5px}
+#scores td strong{color:var(--green)}
+#scores td.pick,#scores th.pick{background:#eff7f4}
+#scores td span{display:block;background:#087b6620;height:4px;border-radius:2px;margin-top:5px}
+#scores td i{display:block;background:#14977e;height:100%;border-radius:2px}
+#markTitle{font-size:12px;color:var(--sub)}
+@media(max-width:920px){
+  main,nav>div{width:min(95%,650px)}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav>div{padding:9px 0}
+}
+@media(max-width:520px){
+  body{font-size:13px}
+  .brand{font-size:15px}
+  .brand svg{width:28px;height:28px}
+  nav .row,#controls,form.row,#cases{gap:5px}
+  nav .extra{display:none}
+  section{padding:11px;gap:9px}
+  h2{font-size:15px}
+  header{padding:12px 0}
+  button,select,input[type=number]{padding:6px;font-size:12px}
+  input[type=number]{width:68px}
+  #play{min-width:44px}
+  #marks{gap:3px}
+  #marks button{font-size:11px}
+  #controls,#choices button{font-size:12px}
+  #controls select{padding-inline:1px}
+  #allowance i{width:12px}
+  #values div{padding:5px}
+  #values b{font-size:13px}
+  #evidence{padding:8px}
+  #weights{gap:3px}
+  #weights div{font-size:11px}
+  #stepState{font-size:11px;padding-inline:6px}
+  #choices button,.labels{padding-inline:5px;gap:2px}
+  #choices button{grid-template-columns:1.55fr 1fr 1fr}
+  .tableWrap td,.tableWrap th{padding:6px 5px}
+  .legend{gap:3px 8px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">首页</a><a class="extra" href="/lesson12">第十二课 · 主动探索</a><a class="extra" href="/lesson37">第三十七课 · 预测修正</a><a href="/lesson38">← 第三十八课</a></div>
+</div></nav>
+<main>
+<header class="spread">
+  <div><h1>这次推力，值得用来探路吗？</h1><p>第三十九课 · 探索的价值与自主决策</p></div>
+  <form class="row" id="settings" hidden>
+    <label>场地 <select id="world"></select></label>
+    <label>预算 <select id="budget"><option value="2">2 推</option><option value="3">3 推</option><option value="4">4 推</option><option value="5">5 推</option></select></label>
+    <label>种子 <input type="number" id="seed" required min="1" max="999999"></label>
+    <button type="submit">应用</button>
+    <button type="button" id="random">随机开场</button>
+  </form>
+</header>
+<p role="status" id="status">正在读取本课实录…</p>
+<button id="retry" hidden>重试</button>
+<div id="lab" hidden>
+  <div class="row wrap" id="cases"><b>对比案例</b><button id="reset">回到实录</button></div>
+  <div class="layout">
+    <section>
+      <div class="spread"><h2 id="current"></h2><label class="row"><input type="checkbox" id="reveal">揭晓真实挡板</label></div>
+      <canvas id="field" width="960" height="960" tabindex="0" aria-label="小球场地，点击或拖动目标，方向键微调" aria-describedby="help"></canvas>
+      <div class="legend">
+        <span><i style="--color:#e99730"></i>小球</span><span><i style="--color:#28a378"></i>目标</span>
+        <span><b>━━</b> 已走轨迹</span>
+        <span><u></u> 预测</span><span><b style="color:#8050b5">┃</b> 当前猜测</span>
+        <span id="actual" hidden><b style="color:#c8532d">┃</b> 真实挡板</span>
+      </div>
+      <div class="row" id="controls">
+        <button class="primary" id="play">播放</button>
+        <select id="speed" aria-label="播放速度"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <button id="back" aria-label="上一帧">−1</button>
+        <input type="range" id="scrub" min="0" max="80" value="0" aria-label="查看帧">
+        <button id="next" aria-label="下一帧">+1</button>
+        <output id="frame"></output>
+      </div>
+      <div class="spread" id="markTitle"><span>查看决策时刻</span><span>每隔 16 帧观察一次</span></div>
+      <div id="marks" role="group" aria-label="查看决策时刻">
+        <button>开场</button><button>16 帧</button><button>32 帧</button><button>48 帧</button><button>64 帧</button><button class="last">终局</button>
+      </div>
+      <div class="spread"><output id="goal"></output><small id="source"></small></div>
+      <small id="help">拖动绿圈或点击场地更换目标，方向键微调 0.5 格。松开后所有策略从开场重跑。</small>
+    </section>
+    <aside class="side">
+      <section id="review">
+        <div class="spread"><h2 id="moment"></h2><span id="stepState"></span></div>
+        <div class="spread"><span id="allowance" aria-hidden="true"></span><small id="remaining"></small></div>
+        <div id="evidence">
+          <div class="spread"><b id="model"></b><small id="alert"></small></div>
+          <div id="weights" aria-label="五种结构的假设权重"></div>
+        </div>
+        <div id="values">
+          <div><small>本次推力</small><b id="power"></b></div>
+          <div><small>预测分歧</small><b id="entropy"></b></div>
+          <div><small>信息价值</small><b id="value"></b></div>
+        </div>
+        <p id="detail"></p>
+        <p id="decision" class="note"></p>
+        <p id="truth" hidden></p>
+      </section>
+      <section>
+        <div class="spread"><h2>换个策略，结局怎样？</h2><small>点击一行切换轨迹</small></div>
+        <div id="labels" class="labels"><span>策略</span><span>用推 / 探测</span><span>最终结果</span></div>
+        <div id="choices" role="group" aria-label="切换实验组"></div>
+        <p id="compare"></p>
+      </section>
+    </aside>
+  </div>
+  <section id="report">
+    <div class="spread"><h2>GPU 分组实测 · 先复核上次的 19 局</h2><small id="device"></small></div>
+    <div id="recheck"></div>
+    <p id="legacy"></p>
+    <div class="spread" id="sets">
+      <h3>本课 · 80 帧内多一次推力有什么用？</h3>
+      <div class="row wrap">
+        <label>考题<select id="batch"></select></label>
+        <label>查看明细<select id="limit"></select></label>
+      </div>
+    </div>
+    <div class="tableWrap" tabindex="0"><table id="scores" aria-label="各推力预算下的命中率"></table></div>
+    <p id="finding" class="note"></p>
+    <p id="counter"></p>
+    <div class="spread"><h3 id="counts"></h3><small>推力按次取平均，其余列为局数</small></div>
+    <div class="tableWrap" tabindex="0"><table id="cost" aria-label="任务与判断结果"></table></div>
+    <p id="timing"></p>
+    <small id="protocol">固定 80 帧，每推最多 1.4，连续 3 帧进入目标圈才算成功。「探测」只统计因信息评分改变过选择的局。「留力」统计有推力却至少一次选择不推的局。「结构判对」列以作出过判断的局数为分母，只看最后一次是否选对类型，不代表测准长度或位置。本表按已测考题汇总，拖动目标只影响上方本机回放。</small>
+  </section>
+</div>
+</main>
+<script>
+
+'use strict'
+const $=id=>document.getElementById(id)
+const field=$('field'),ctx=field.getContext('2d')
+const point=([x,y])=>x.toFixed(1)+', '+y.toFixed(1)
+const percent=x=>(100*x).toFixed(2)+'%'
+const signed=x=>(x>0?'+':'')+x.toFixed(2)
+const current=()=>scene.plays[policy]
+const position=(p,t)=>t?p.path[Math.min(t,p.frames)-1]:scene.past.at(-1)
+let demo,scene,goal,seed,world,budget,policy,frame,timer,pointer,delay
+let revision=0,pending,busy=false
+function add(parent,tag,text){
+  const el=document.createElement(tag)
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function line(points,color,width){
+  ctx.strokeStyle=color
+  ctx.lineWidth=width
+  ctx.beginPath()
+  for(const p of points)ctx.lineTo(...p)
+  ctx.stroke()
+}
+function circle([x,y],radius,fill,stroke){
+  ctx.beginPath()
+  ctx.arc(x,y,radius,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.lineWidth=.13;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function arrow([x,y],[dx,dy]){
+  const size=Math.hypot(dx,dy)*3.7
+  if(size<.01)return
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.rotate(Math.atan2(dy,dx))
+  line([[0,0],[size,0]],'#c5ddff',.2)
+  line([[size-.55,-.4],[size,0],[size-.55,.4]],'#c5ddff',.2)
+  ctx.restore()
+}
+function board(step){
+  const unit=field.width/32
+  ctx.setTransform(unit,0,0,unit,0,0)
+  ctx.lineCap=ctx.lineJoin='round'
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  for(let k=2;k<32;k+=2){
+    const ink=k%8?'#1d4048':'#29515a'
+    line([[k,0],[k,32]],ink,.05)
+    line([[0,k],[32,k]],ink,.05)
+  }
+  ctx.font='.72px system-ui'
+  ctx.fillStyle='#84a2a6'
+  for(let k=8;k<32;k+=8){ctx.fillText(k,.4,k+.2);ctx.fillText(k,k-.35,31.65)}
+  $('goal').textContent='目标 ('+point(goal)+')'
+  const [x,y]=goal
+  circle(goal,3,'#39de8b36','#66edb7')
+  circle(goal,.85,'#39de8b36','#66edb7')
+  line([[x-.4,y],[x+.4,y]],'#b1ffde',.12)
+  line([[x,y-.4],[x,y+.4]],'#b1ffde',.12)
+  if(!step)return
+  const play=current(),start=position(play,0)
+  function walls(segments,actual){
+    for(const [x,top,bottom,slope,drift] of segments){
+      if(top>bottom)continue
+      const ends=[top,bottom].map(h=>{
+        const y=h+drift*frame
+        return [x+slope*(y-16),y]
+      })
+      const color=actual?'#ff9465':'#ceacff'
+      line(ends,color,actual ? .20:.47)
+      for(const p of ends)circle(p,actual ? .23:.29,color)
+    }
+  }
+  walls(step.guess,false)
+  if($('reveal').checked)walls(scene.wall,true)
+  // 虚线只展示当前决策的预测，下一次重看之前不借用新证据。
+  const origin=position(play,step.at)
+  ctx.setLineDash([.44,.34])
+  for(const route of step.routes)line([origin,...route],'#f2dfff',.125)
+  ctx.setLineDash([])
+  for(const route of step.routes)if(route.length)circle(route.at(-1),.35,'#c89ffe40','#e4bfff')
+  line([start,...play.path.slice(0,frame)],'#85f3ed',.18)
+  for(const s of play.steps)if(s.at<=frame){
+    circle(position(play,s.at),s.probe ? .32:.23,s.probe?'#d6adff':'#d4e5ff')
+  }
+  const ball=position(play,frame)
+  const shine=ctx.createRadialGradient(ball[0]-.55,ball[1]-.65,0,...ball,1.6)
+  shine.addColorStop(0,'#fff5cc')
+  shine.addColorStop(.5,'#ffc566')
+  shine.addColorStop(1,'#ed942c')
+  circle(ball,1.6,shine,'#ffdf91')
+  arrow(origin,step.action)
+}
+const pushed=step=>Math.hypot(...step.action)>1e-6
+const formatValue=x=>x>0&&x<.001?'<0.001':x.toFixed(3)
+function explain(step){
+  const {at,action,left,probe,entropy,value,kind,alert,prob,detail}=step
+  const spent=pushed(step)?1:0
+  $('moment').textContent='第 '+at+' 帧 · 第'+['一','二','三','四','五'][at/16]+'次决策'
+  $('stepState').textContent=at===0?'共同首推':probe?(spent?'为探测改选':'滑行探测'):spent?'直接行动':left?'保留推力':'用完后滑行'
+  $('stepState').classList.toggle('probe',probe)
+  $('remaining').textContent='决策前剩 '+left+' 推，执行后剩 '+(left-spent)+' 推'
+  $('allowance').replaceChildren()
+  for(let i=0;i<budget;i++)add($('allowance'),'i','').classList.toggle('spent',i>=left-spent)
+  $('model').textContent=kind<0?'尚不确定':'当前判断 · '+demo.worlds[kind]
+  $('alert').textContent=alert?'单竖板拟合落后，触发警报':at?'暂无失配警报':'等待观察第一段轨迹'
+  $('weights').hidden=!prob.length
+  $('weights').replaceChildren()
+  prob.forEach((w,i)=>{
+    const box=add($('weights'),'div','')
+    box.classList.toggle('lead',i===kind)
+    add(box,'span',demo.worlds[i])
+    add(add(box,'i',''),'span','').style.width=(100*w)+'%'
+    add(box,'span',(100*w).toFixed(1)+'%')
+  })
+  $('power').textContent=spent?Math.hypot(...action).toFixed(2):'不推'
+  $('entropy').textContent=at&&at<64?entropy.toFixed(2)+' 比特':'—'
+  $('value').textContent=at?formatValue(value):'—'
+  $('detail').textContent=detail
+  let note=spent?'推力 ('+action.map(signed).join(', ')+')。':'不追加推力，球继续运动。'
+  if(!at)note+='各组先按同一视觉策略行动。若还未命中，第 16 帧再重看轨迹。'
+  else if(left===spent||at===64)note+='执行后没有再推的机会，之后获得的信息无法用于本局的下一推。'
+  else note+='分歧衡量各假设对反弹的预测有多不同。信息价值估计观察后改变方案能减少多少任务代价。'
+  if(at&&Number.isFinite(step.price)&&step.price>0)note+='本次每推额外代价 '+formatValue(step.price)+'。'
+  $('decision').textContent=note
+  $('actual').hidden=$('truth').hidden=!$('reveal').checked
+  $('truth').textContent=$('truth').hidden?'':'橙色线是第 '+frame+' 帧的真实挡板，仅展示给你。模型只根据它看到的小球轨迹推断。'
+}
+function draw(){
+  const play=current()
+  const step=play.steps.filter(s=>s.at<=frame).at(-1)
+  board(step)
+  explain(step)
+  $('scrub').value=frame
+  $('frame').textContent=frame+' / '+play.frames+' 帧'
+  $('play').textContent=timer?'暂停':frame===play.frames?'重放':frame?'继续':'播放'
+  $('back').disabled=!frame
+  $('next').disabled=frame===play.frames
+  for(const btn of $('marks').children)btn.setAttribute('aria-pressed',!btn.disabled&&frame===Number(btn.value))
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+}
+function schedule(){
+  timer=setInterval(()=>{
+    if(++frame===current().frames)stop()
+    draw()
+  },160/+$('speed').value)
+}
+$('speed').onchange=()=>{
+  if(timer){stop();schedule()}
+}
+function seek(t){
+  stop()
+  frame=Math.max(0,Math.min(t,current().frames))
+  draw()
+}
+$('play').onclick=()=>{
+  if(timer){seek(frame);return}
+  if(frame===current().frames)frame=0
+  schedule()
+  draw()
+}
+$('scrub').oninput=()=>seek(+$('scrub').value)
+$('back').onclick=()=>seek(frame-1)
+$('next').onclick=()=>seek(frame+1)
+$('reveal').onchange=draw
+function select(i){
+  policy=i
+  const play=current()
+  $('current').textContent=demo.policies[i]
+  $('scrub').max=play.frames
+  Array.from($('marks').children).forEach((btn,j)=>{
+    btn.value=j===5?play.frames:j*16
+    btn.disabled=j<5&&btn.value>=play.frames
+    btn.onclick=()=>seek(+btn.value)
+  })
+  Array.from($('choices').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
+  seek(frame)
+}
+function display(data){
+  scene=data
+  goal=data.goal
+  $('seed').value=seed=data.seed
+  $('world').value=world=data.world
+  $('budget').value=budget=data.budget
+  $('status').hidden=$('retry').hidden=true
+  $('review').hidden=$('labels').hidden=false
+  $('source').textContent=(scene===demo?'实录':'本机重跑')+' · 种子 '+seed+' · '+budget+' 推'
+  for(const control of document.querySelectorAll('#controls>*,#reveal'))control.disabled=false
+  $('choices').replaceChildren()
+  demo.policies.forEach((name,i)=>{
+    const p=scene.plays[i]
+    const btn=add($('choices'),'button','')
+    btn.onclick=()=>select(i)
+    add(btn,'span',name)
+    const probes=p.steps.filter(s=>s.probe).length
+    add(btn,'span',p.steps.filter(pushed).length+' / '+probes).classList.toggle('probed',probes>0)
+    add(btn,'span',(p.hit?'命中':'未中')+' · '+p.frames+' 帧').className=p.hit?'good':'fail'
+  })
+  $('compare').textContent='用推统计出手次数，探测统计因信息评分改变选择的次数。每种结构下方是当前假设权重，并非识别准确率。'
+  select(policy)
+}
+function message(text,error=false){
+  $('status').hidden=false
+  $('status').classList.toggle('error',error)
+  $('status').textContent=text
+  $('retry').hidden=!error
+}
+function invalidate(){
+  stop()
+  clearTimeout(delay)
+  revision++
+  pending=scene=null
+  $('status').hidden=$('retry').hidden=$('review').hidden=$('labels').hidden=true
+  $('choices').replaceChildren()
+  $('source').textContent=demo.worlds[world]+' · 种子 '+seed
+  $('frame').textContent='—'
+  $('scrub').value=0
+  $('play').textContent='播放'
+  $('compare').textContent='松开目标后，从开场重新执行。'
+  $('reveal').checked=false
+  $('actual').hidden=true
+  for(const el of document.querySelectorAll('#controls>*,#reveal,#marks button'))el.disabled=true
+  board()
+}
+// 实验室一次只接收一个实验。只排队最新请求，过期结果不再画到新场景。
+async function run(){
+  pending={id:revision,body:JSON.stringify({seed,world,goal,budget})}
+  $('compare').textContent='正在本机重新推演和执行…'
+  if(busy)return
+  busy=true
+  while(pending){
+    const work=pending
+    pending=null
+    try{
+      const response=await fetch('/api/lesson39/run',{method:'POST',headers:{'Content-Type':'application/json'},body:work.body})
+      const data=await response.json()
+      if(!response.ok)throw new Error(data.error||'本机实验没有完成。')
+      if(work.id===revision)display(data)
+    }catch(err){
+      if(work.id===revision){
+        message('重跑失败。'+err.message,true)
+        $('compare').textContent='当前目标还没有新的执行轨迹。'
+      }
+    }
+  }
+  busy=false
+}
+function edit(xy){
+  goal=xy.map(v=>Math.max(3,Math.min(29,v)))
+  board()
+}
+function locationOnField(e){
+  const r=field.getBoundingClientRect()
+  return [32*(e.clientX-r.left)/r.width,32*(e.clientY-r.top)/r.height]
+}
+field.onpointerdown=e=>{
+  if(pointer||e.button!==0)return
+  field.focus({preventScroll:true})
+  field.setPointerCapture(e.pointerId)
+  const offset=locationOnField(e).map((v,i)=>v-goal[i])
+  pointer={id:e.pointerId,offset:Math.hypot(...offset)<=3?offset:[0,0]}
+  invalidate()
+  frame=0
+  field.onpointermove(e)
+}
+field.onpointermove=e=>{
+  if(e.pointerId!==pointer?.id)return
+  edit(locationOnField(e).map((v,i)=>v-pointer.offset[i]))
+}
+field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>{
+  if(e.pointerId!==pointer?.id)return
+  if(e.type==='pointerup')field.onpointermove(e)
+  pointer=null
+  run()
+}
+field.onkeydown=e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!dir||pointer)return
+  e.preventDefault()
+  invalidate()
+  frame=0
+  edit(goal.map((v,i)=>v+.5*dir[i]))
+  delay=setTimeout(run,170)
+}
+function switchField(data,example=false){
+  pointer=null
+  world=data.world
+  budget=data.budget
+  $('budget').value=budget
+  goal=data.goal
+  seed=data.seed
+  $('world').value=world
+  $('seed').value=seed
+  frame=example?(data.at??16):0
+  if(example)policy=demo.policies.length-1
+  invalidate()
+  if(data===demo)display(demo)
+  else run()
+}
+$('settings').onsubmit=e=>{
+  e.preventDefault()
+  switchField({seed:+$('seed').value,world:+$('world').value,goal,budget:+$('budget').value})
+}
+$('world').onchange=$('budget').onchange=()=>switchField({seed,world:+$('world').value,goal,budget:+$('budget').value})
+$('random').onclick=()=>switchField({seed:1+Math.floor(Math.random()*999999),world,goal,budget})
+$('reset').onclick=()=>switchField(demo,true)
+$('retry').onclick=()=>{
+  if(!demo){load();return}
+  $('status').hidden=$('retry').hidden=true
+  run()
+}
+function table(id,headers,values){
+  const t=$(id)
+  t.replaceChildren()
+  const header=t.createTHead().insertRow()
+  for(const label of headers)add(header,'th',label)
+  const body=t.createTBody()
+  for(const row of values){
+    const tr=body.insertRow()
+    for(const value of row)tr.insertCell().textContent=value
+  }
+  return t
+}
+function inspect(){
+  const worldId=+$('batch').value,b=+$('limit').value
+  const {policies,stats,worlds}=demo
+  const entry=amount=>stats.find(s=>s.world===worldId&&s.budget===amount)
+  const {rows,n,pairs}=entry(b)
+  const budgets=[2,3,4,5]
+  const t=table('scores',['策略',...budgets.map(k=>k+' 推')],policies.map(name=>[name]))
+  for(const [j,k] of budgets.entries()){
+    const r=entry(k).rows
+    const best=Math.max(...r.map(s=>s.hits))
+    t.rows[0].cells[j+1].classList.toggle('pick',k===b)
+    r.forEach((s,i)=>{
+      const cell=t.rows[i+1].insertCell()
+      cell.classList.toggle('pick',k===b)
+      add(cell,s.hits===best?'strong':'bdi',percent(s.rate))
+      add(add(cell,'span',''),'i','').style.width=(100*s.rate)+'%'
+    })
+  }
+  const diff=(a,c)=>signed(100*(rows[a].rate-rows[c].rate))
+  const pair=pairs.find(p=>p.new===4&&p.base===3)
+  $('finding').textContent=worlds[worldId]+' · '+b+' 推。同样按预算决策，允许修正结构后，命中率变化 '+diff(4,0)+' 个百分点。把分歧奖励换成任务价值，变化 '+diff(3,2)+' 个百分点。再考虑剩余预算，变化 '+diff(4,3)+' 个百分点，救回 '+pair.saved+' 局、丢掉 '+pair.lost+' 局。'
+  $('counts').textContent=worlds[worldId]+' · '+b+' 推 · 每组 '+n.toLocaleString('zh-CN')+' 局'
+  table('cost',['策略','命中','平均用推','探测','留力','竖板失配','结构判对 / 已判断'],
+    rows.map((r,j)=>[policies[j],r.hits,r.pushes.toFixed(2),r.probes,r.waits,r.alerts,r.correct+' / '+r.observed]))
+  const r=rows[4]
+  const c=r.contrast
+  const change=worldId===3?'填平缺口':'将移动板固定在初始位置'
+  $('counter').textContent='按预算决策组中，首次判断错、最后判对的有 '+r.repaired+' 局。另有 '+r.regressed+' 局从对变错。'+
+    (c?'保持动作不变，事后'+change+'，在最后判断前有 '+c.same+' 局轨迹相同。轨迹发生变化的 '+c.changed+' 局里，模型判对 '+c.correctChanged+' 局。':'')
+  const at=r.probeTurns.slice(1).map((v,i)=>(i+1)*16+' 帧 '+v+' / '+r.decisions[i+1])
+  $('timing').textContent='按预算决策组 · 每次重看时，记录「探测局数 / 仍有推力的局数」。'+at.join('，')+'。'
+}
+function report(){
+  const {legacy,worlds}=demo
+  $('device').textContent=demo.device
+  $('recheck').replaceChildren()
+  const labels=['不奖励探测','奖励分歧','奖励任务价值']
+  legacy.hits.forEach((hits,i)=>{
+    const item=add($('recheck'),'div','')
+    add(item,'small',labels[i])
+    add(item,'b',hits.toLocaleString('zh-CN'))
+    add(item,'small','命中 / 3,072 局')
+  })
+  $('legacy').textContent='第 38 课随机挡板 · 沿用 3 推、48 帧和两步规划。改用任务价值后，原来因探测输掉的 '+legacy.lost+' 局救回 '+legacy.recovered+' 局，赢回的 '+legacy.saved+' 局保住 '+legacy.kept+' 局。另有 '+legacy.newLosses+' 局从两组都赢变成输，'+legacy.newWins+' 局从两组都输变成赢。'
+  $('batch').replaceChildren()
+  $('limit').replaceChildren()
+  worlds.forEach((name,i)=>$('batch').add(new Option(name,i)))
+  for(const k of [2,3,4,5])$('limit').add(new Option(k+' 推',k))
+  $('batch').value=demo.world
+  $('limit').value=demo.budget
+  $('batch').onchange=$('limit').onchange=inspect
+  inspect()
+}
+async function load(){
+  message('正在读取本课实录…')
+  try{
+    const response=await fetch('/api/lesson39/demo')
+    if(!response.ok)throw new Error('请确认本课实录已经生成。')
+    demo=await response.json()
+    report()
+    demo.worlds.forEach((name,i)=>$('world').add(new Option(name,i)))
+    for(const c of demo.cases)add($('cases'),'button',c.name).onclick=()=>switchField(c,true)
+    switchField(demo,true)
+    $('settings').hidden=$('lab').hidden=false
+  }catch(err){
+    demo=null
+    $('world').replaceChildren()
+    $('cases').querySelectorAll('button:not(#reset)').forEach(b=>b.remove())
+    message('实录读取失败。'+err.message,true)
+  }
+}
+load()
+</script>
+</body>
+</html>

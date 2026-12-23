@@ -32,6 +32,9 @@ P = c.c_void_p
 
 
 class Planner:
+    source = Path(__file__).with_suffix(".cl")
+    channels = 7
+
     def __init__(self):
         cl, name = driver()
         self.cl = cl
@@ -49,7 +52,7 @@ class Planner:
             return P(result)
         self.ctx = create(cl.clCreateContext, None, 1, c.byref(gpu), None, None)
         self.queue = create(cl.clCreateCommandQueue, self.ctx, gpu, c.c_ulonglong(0))
-        source = c.c_char_p(Path(__file__).with_suffix(".cl").read_bytes())
+        source = c.c_char_p(self.source.read_bytes())
         self.program = create(cl.clCreateProgramWithSource, self.ctx, 1, c.byref(source), None)
         err = cl.clBuildProgram(self.program, 1, c.byref(gpu), b"-cl-std=CL1.2", None, None)
         if err:
@@ -64,7 +67,7 @@ class Planner:
         features = torch.cat([position[:, None], velocity[:, None], goal[:, None], aims, actions], 1)
         n, a, _ = actions.shape
         k = walls.shape[1]
-        depth = 7 if lookahead else 2
+        depth = self.channels if lookahead else 2
         result = torch.empty(n, a, k, depth)
         tensors = [features.contiguous(), walls.contiguous(), result]
         buffers = []

@@ -35,7 +35,7 @@ DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson32/demo": "lesson32.json", "/api/lesson33/demo": "lesson33.json",
          "/api/lesson34/demo": "lesson34.json", "/api/lesson35/demo": "lesson35.json",
          "/api/lesson36/demo": "lesson36.json", "/api/lesson37/demo": "lesson37.json",
-         "/api/lesson38/demo": "lesson38.json"}
+         "/api/lesson38/demo": "lesson38.json", "/api/lesson39/demo": "lesson39.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
@@ -56,7 +56,7 @@ PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson32": 32, "/lesson32.html": 32, "/lesson33": 33, "/lesson33.html": 33,
          "/lesson34": 34, "/lesson34.html": 34, "/lesson35": 35, "/lesson35.html": 35,
          "/lesson36": 36, "/lesson36.html": 36, "/lesson37": 37, "/lesson37.html": 37,
-         "/lesson38": 38, "/lesson38.html": 38}
+         "/lesson38": 38, "/lesson38.html": 38, "/lesson39": 39, "/lesson39.html": 39}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -129,13 +129,19 @@ def continual_fields(pairs):
     return fields
 
 
-def control_fields(pairs):
+def control_fields(pairs, with_budget=False):
     fields = dict(pairs)
-    if len(pairs) != 3 or fields.keys() != {"seed", "world", "goal"}:
+    keys = {"seed", "world", "goal"}
+    if with_budget:
+        keys.add("budget")
+        budget = fields.get("budget")
+        if type(budget) is not int or not 2 <= budget <= 5:
+            raise ValueError
+    if len(pairs) != len(keys) or fields.keys() != keys:
         raise ValueError
     seed, world, goal = fields["seed"], fields["world"], fields["goal"]
     if (type(seed) is not int or not 1 <= seed <= 999999
-            or type(world) is not int or world < 0
+            or type(world) is not int or world < 0 or (with_budget and world > 4)
             or not isinstance(goal, list) or len(goal) != 2
             or not all(type(v) in (int, float) and 3 <= v <= 29 for v in goal)):
         raise ValueError
@@ -312,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
                      "/api/lesson26/run", "/api/lesson27/run", "/api/lesson28/run", "/api/lesson29/run",
                      "/api/lesson30/run", "/api/lesson31/run", "/api/lesson32/run", "/api/lesson33/run",
                      "/api/lesson34/run", "/api/lesson35/run", "/api/lesson36/run", "/api/lesson37/run",
-                     "/api/lesson38/run"):
+                     "/api/lesson38/run", "/api/lesson39/run"):
             continual = {"/api/lesson10/run": 10, "/api/lesson11/run": 11,
                          "/api/lesson12/run": 12, "/api/lesson13/run": 13,
                          "/api/lesson14/run": 14, "/api/lesson15/run": 15,
@@ -326,14 +332,14 @@ class Handler(BaseHTTPRequestHandler):
                          "/api/lesson32/run": 32, "/api/lesson33/run": 33,
                          "/api/lesson34/run": 34, "/api/lesson35/run": 35,
                          "/api/lesson36/run": 36, "/api/lesson37/run": 37,
-                         "/api/lesson38/run": 38}.get(route)
-            control = continual in (36, 37, 38)
+                         "/api/lesson38/run": 38, "/api/lesson39/run": 39}.get(route)
+            control = continual in (36, 37, 38, 39)
             adapt = route == "/api/lesson9/run"
             ood = route == "/api/lesson8/run"
             with_risk = route == "/api/lesson7/run"
             try:
                 if control:
-                    body = self.read_json(object_pairs_hook=control_fields)
+                    body = self.read_json(object_pairs_hook=lambda pairs: control_fields(pairs, continual == 39))
                 elif continual:
                     body = self.read_json(object_pairs_hook=continual_fields)
                 elif adapt:
@@ -345,6 +351,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(body, dict):
                     raise ValueError
             except ValueError:
+                if continual == 39:
+                    return self.reply({"error": "请检查种子、环境、目标坐标（3 到 29）和推力预算（2 到 5 的整数）。"}, 400)
                 if control:
                     return self.reply({"error": "请输入有效的种子、环境和目标坐标（3 到 29）。"}, 400)
                 if continual:
@@ -365,7 +373,9 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
                     lab.active = continual
             try:
-                if continual == 38:
+                if continual == 39:
+                    from lesson39 import run_experiment as run_scene
+                elif continual == 38:
                     if body["world"] not in (0, 1):
                         return self.reply({"error": "请选择有效的环境。"}, 400)
                     from lesson38 import run_experiment as run_scene
