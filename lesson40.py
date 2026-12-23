@@ -81,6 +81,8 @@ def frozen(wall):
 def uniform(wall):
     """将停顿改为同方向的匀速运动。速度取全程平均值，限在匀速试题范围。"""
     alt = frozen(wall)
+    alt[:, 4:6] = 81
+    alt[:, 6] = 0
     displacement = curves(wall)[:, -1, 1]-wall[:, 1]
     alt[:, 3] = displacement.sign()*(displacement.abs()/80).clamp(.062, .095)
     return alt
