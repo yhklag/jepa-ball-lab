@@ -19,7 +19,7 @@ CHECK = (46201, 46202, 46203)
 OLD = (45101, 45102, 45103)
 
 
-def collect(models, controllers, seed, gpu, policy=None, legacy=False, n=N):
+def collect(models, controllers, seed, gpu, policy=None, legacy=False, n=N, track_options=False):
     op, walls, order = bundle(n, seed)
     if legacy:
         order = order[order >= 4*n]
@@ -28,7 +28,7 @@ def collect(models, controllers, seed, gpu, policy=None, legacy=False, n=N):
         start = tuple(v[ids % n] for v in op)
         wall = walls[ids]
         truth = torch.where(ids//n == 5, torch.where(wall[:, 3] > 0, 2, 1), ids//n)
-        chunk.append(tree(models, controllers, start, wall, truth, gpu, policy))
+        chunk.append(tree(models, controllers, start, wall, truth, gpu, policy, track_options=track_options))
     result = join(chunk, order.argsort())
     pa, twin = slice(-2*n, -n), slice(-n, None)
     x = result["x1"]

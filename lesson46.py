@@ -60,7 +60,7 @@ def features(x):
 
 
 @torch.no_grad()
-def tree(models, controllers, op, wall, truth, gpu=None, policy=None, detail=False):
+def tree(models, controllers, op, wall, truth, gpu=None, policy=None, detail=False, track_options=False):
     """policy(stage, features, old_choice) 只接收当前信息。无策略时收集离线训练数据。"""
     root = opening(op)
     x0, starts = proposals(*root[2:5])
@@ -73,6 +73,11 @@ def tree(models, controllers, op, wall, truth, gpu=None, policy=None, detail=Fal
         x, routes = plan_stage(models, opened, gpu, 1)
         b1 = second(controllers[0], x)[3]["choice"]
         a = dict(x1=features(x), b1=b1, located=opened[6][0]["located"])
+        if track_options:
+            # 第49课统计不同的第二推，同一时刻同一向量只计一次。
+            key = torch.cat([routes["action"], routes["at"][..., None]], -1)
+            equal = (key[:, :, None] == key[:, None, :]).all(-1)
+            a["unique1"] = ~equal.tril(-1).any(-1)
         if policy:
             a["c1"], a["v1"] = policy(1, a["x1"], b1)
         children, branches = [], []
