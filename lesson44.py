@@ -121,7 +121,7 @@ def options(models, images, target, pos, vel, state, trace, reached, gpu, slots)
 
 
 @torch.no_grad()
-def prepare(models, op, wall, gpu=None, slots=17):
+def opening(op, wall):
     p, v, goal = op
     images, target = render(history(p, v)), render(goal)
     xy = locate(images)
@@ -131,26 +131,42 @@ def prepare(models, op, wall, gpu=None, slots=17):
     edge = torch.stack([16-pos[:, 0], near-pos[:, 1]], 1)
     duration = (edge.norm(dim=1, keepdim=True)/1.4).clamp(5., 10.)
     s = dict(action=limit(edge/duration-vel), at=zero, decided=0, gain=zero.float(), stop=zero.bool())
-    steps, reads, paths, traces = [], [], [], []
-    for start, length in ((0, 16), (16, 32)):
-        if start:
-            s = plan(models, images, target, pos, vel, state, trace, 3, start, reached, gpu)
-        steps.append(s)
-        act, delay = s["action"], s["at"]-start
-        path, v, _ = move(p, v, wall, start, length, act, delay)
-        p = path[:, -1]
-        paths.append(path)
-        camera = render(path)
-        pos, vel, events = measure(pos, vel, camera, act, delay)
-        traces.append(events)
-        trace = torch.cat(traces, 1)
-        state = read(trace)
-        reads.append(state)
-        images = camera[:, -CONTEXT:]
-        reached = judge(torch.cat([trace[..., :2], pos[:, None]], 1)[:, 1:], centers(target))[0]
-    routes, inputs = options(models, images, target, pos, vel, state, trace, reached, gpu, slots)
-    # inputs 是唯一进入选择器的参数。真位置、真速度和挡板只在环境副本里使用。
+    return advance((p, v, pos, vel, target, [], [], [], []), wall, s, 16)
+
+
+def advance(scene, wall, s, length):
+    p, v, pos, vel, target, steps, reads, paths, traces = scene[:9]
+    start = s["decided"]
+    act, delay = s["action"], s["at"]-start
+    path, v, _ = move(p, v, wall, start, length, act, delay)
+    camera = render(path)
+    pos, vel, events = measure(pos, vel, camera, act, delay)
+    trace = torch.cat(traces+[events], 1)
+    state = read(trace)
+    reached = judge(torch.cat([trace[..., :2], pos[:, None]], 1)[:, 1:], centers(target))[0]
+    return (path[:, -1], v, pos, vel, target, steps+[s], reads+[state], paths+[path],
+            traces+[events], camera[:, -CONTEXT:], reached)
+
+
+def second_inputs(scene):
+    _, _, pos, vel, target, _, reads, _, traces, images, reached = scene
+    return images, target, pos, vel, reads[0], traces[0], reached
+
+
+@torch.no_grad()
+def follow(models, scene, wall, s, gpu, slots=17):
+    p, v, pos, vel, target, steps, reads, paths, traces, images, reached = advance(scene, wall, s, 32)
+    trace = torch.cat(traces, 1)
+    routes, inputs = options(models, images, target, pos, vel, reads[-1], trace, reached, gpu, slots)
     return inputs, (p, v, pos, vel, trace, routes, steps, reads, torch.cat(paths, 1))
+
+
+@torch.no_grad()
+def prepare(models, op, wall, gpu=None, slots=17):
+    scene = opening(op, wall)
+    images, target, pos, vel, state, trace, reached = second_inputs(scene)
+    s = plan(models, images, target, pos, vel, state, trace, 3, 16, reached, gpu)
+    return follow(models, scene, wall, s, gpu, slots)
 
 
 @torch.no_grad()
