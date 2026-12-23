@@ -6,7 +6,7 @@ def evaluate(data):
     scores = .85*data["strict"].float()+.15*data["hit"].float()
     ids = torch.arange(len(scores))
     results = []
-    for i in range(4):
+    for i in range(data["c0"].size(-1)):
         first = data["c0"][:, i].long()
         second = data["c1"][:, :, i].long()
         last = data["c2"][:, :, :, i].long()
