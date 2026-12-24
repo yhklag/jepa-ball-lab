@@ -29,8 +29,11 @@ def history_events(trace, walls):
     crossed &= ((px+vx)[:, None]-walls[..., :1]).abs() > .0005
     crossed |= hit[:, None].bool()
     count = crossed.sum(-1, keepdim=True)
-    assert count.max() <= 8
-    idx = crossed.int().argsort(dim=-1, descending=True, stable=True)[..., :8]
+    # 第48帧的视觉估计偶尔连续报碰撞。保留全部观测，不截断，也不扩大常规 GPU 输入。
+    width = max(8, int(count.max()))
+    if trace.size(1) <= 16:
+        assert width == 8  # 首推阶段的变时刻内核仍使用原格式
+    idx = crossed.int().argsort(dim=-1, descending=True, stable=True)[..., :width]
     times = (dt+torch.arange(trace.size(1))).gather(2, idx).clamp_min(.00001)
     y = (py[:, None]+dt*vy[:, None]).gather(2, idx)
     times = torch.where(hit[:, None].expand_as(dt).gather(2, idx).bool(), times, -times)
@@ -41,6 +44,17 @@ def forecast(p, v, goal, packed, actions, start, gpu, *, slots=5):
     assert slots in (5, 17) and actions.size(1) % slots == 0
     count = actions.size(1)//slots
     if gpu is not None:
+        if packed.size(-1) > 24:
+            # 只将超出内核历史容量的行交给同一物理规则的 CPU 版本。
+            long = (packed[..., 7] > 8).any(1)
+            out = p.new_empty(len(p), actions.size(1), packed.size(1), 4)
+            if (~long).any():
+                out[~long] = forecast(p[~long], v[~long], goal[~long], packed[~long, :, :24],
+                                      actions[~long], start, gpu, slots=slots)
+            for ix in long.nonzero().flatten().split(2):
+                if len(ix):
+                    out[ix] = cpu_forecast(p[ix], v[ix], goal[ix], packed[ix], actions[ix], start, slots)
+            return out
         extra = p.new_tensor([start, count]).expand(len(p), 1, 2)
         return gpu(p, v, goal, extra, actions, packed, True)
     return cpu_forecast(p, v, goal, packed, actions, start, slots)
@@ -81,8 +95,9 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None, cont
     p, v = p[:, None, None], v[:, None, None]
     w = packed[:, None, :, :7]
     count = packed[:, None, :side, 7].long().expand(n, a, side).clone()
-    events = p.new_zeros(n, a, side, 16, 2)
-    events[..., :8, :] = packed[:, None, :side, 8:].unflatten(-1, (8, 2))
+    width = (packed.size(-1)-8)//2
+    events = p.new_zeros(n, a, side, width+8, 2)
+    events[..., :width, :] = packed[:, None, :side, 8:].unflatten(-1, (width, 2))
     pattern = torch.zeros(n, a, k, dtype=torch.long)
     distances = []
     crossings = torch.zeros_like(pattern) if wait is not None else None
