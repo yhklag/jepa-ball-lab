@@ -49,7 +49,7 @@ def rank(model, previous, d):
 
 
 @torch.no_grad()
-def grade(models, controllers, s, r, gpu):
+def grade(models, controllers, s, r, gpu, *, pause_results=None):
     """停顿题候选全部执行，非停顿题只重放各组实际选中路线。"""
     width = r["pool"].size(1)
     history = s in OLD
@@ -62,6 +62,9 @@ def grade(models, controllers, s, r, gpu):
     if history:
         y = execute(models, controllers, op, wall, truth, r["pool"], ratio, angle, gpu)
         y = {k: v[:, None].expand(-1, 4, -1) for k, v in y.items()}
+    elif pause_results is not None:
+        y = pause_results
+        assert y["strict"].shape == (N, 4, width)
     else:
         y = four(models, controllers, s, r["pool"][pause], gpu)
     choice = r["choice"]
