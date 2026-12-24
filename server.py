@@ -43,7 +43,8 @@ DEMOS = {"/api/demo": "demo.json", "/api/plain": "plain.json",
          "/api/lesson48/demo": "lesson48.json", "/api/lesson49/demo": "lesson49.json",
          "/api/lesson50/demo": "lesson50.json", "/api/lesson51/demo": "lesson51.json",
          "/api/lesson52/demo": "lesson52.json",
-         "/api/lesson53/demo": "lesson53.json", "/api/lesson54/demo": "lesson54.json"}
+         "/api/lesson53/demo": "lesson53.json", "/api/lesson54/demo": "lesson54.json",
+         "/api/lesson55/demo": "lesson55.json"}
 STATES = {"/api/state": 1, "/api/lesson2": 2, "/api/lesson3": 3, "/api/lesson4": 4,
           "/api/lesson5": 5}
 PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
@@ -74,7 +75,8 @@ PAGES = {"/lesson2": 2, "/lesson2.html": 2, "/lesson3": 3, "/lesson3.html": 3,
          "/lesson51": 51, "/lesson51.html": 51,
          "/lesson52": 52, "/lesson52.html": 52,
          "/lesson53": 53, "/lesson53.html": 53,
-         "/lesson54": 54, "/lesson54.html": 54}
+         "/lesson54": 54, "/lesson54.html": 54,
+         "/lesson55": 55, "/lesson55.html": 55}
 MODES = {"normal": 1, "plain": 1, "background": 2, "occlusion": 3, "counterfactual": 4,
          "planning": 5}
 
@@ -346,7 +348,8 @@ class Handler(BaseHTTPRequestHandler):
                      "/api/lesson45/run", "/api/lesson46/run", "/api/lesson47/run",
                      "/api/lesson48/run", "/api/lesson49/run", "/api/lesson50/run",
                      "/api/lesson51/run", "/api/lesson52/run",
-                     "/api/lesson53/run", "/api/lesson54/run"):
+                     "/api/lesson53/run", "/api/lesson54/run",
+                     "/api/lesson55/run"):
             continual = {"/api/lesson10/run": 10, "/api/lesson11/run": 11,
                          "/api/lesson12/run": 12, "/api/lesson13/run": 13,
                          "/api/lesson14/run": 14, "/api/lesson15/run": 15,
@@ -368,15 +371,15 @@ class Handler(BaseHTTPRequestHandler):
                          "/api/lesson48/run": 48, "/api/lesson49/run": 49,
                          "/api/lesson50/run": 50, "/api/lesson51/run": 51,
                          "/api/lesson52/run": 52, "/api/lesson53/run": 53,
-                         "/api/lesson54/run": 54}.get(route)
-            control = continual in (36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54)
+                         "/api/lesson54/run": 54, "/api/lesson55/run": 55}.get(route)
+            control = continual in (36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55)
             adapt = route == "/api/lesson9/run"
             ood = route == "/api/lesson8/run"
             with_risk = route == "/api/lesson7/run"
             try:
                 if control:
                     body = self.read_json(object_pairs_hook=lambda pairs: control_fields(
-                        pairs, with_budget=continual == 39, with_fault=continual in (50, 51, 52, 53, 54)))
+                        pairs, with_budget=continual == 39, with_fault=continual in (50, 51, 52, 53, 54, 55)))
                 elif continual:
                     body = self.read_json(object_pairs_hook=continual_fields)
                 elif adapt:
@@ -390,7 +393,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 if continual == 39:
                     return self.reply({"error": "请检查种子、环境、目标坐标（3 到 29）和推力预算（2 到 5 的整数）。"}, 400)
-                if continual in (50, 51, 52, 53, 54):
+                if continual in (50, 51, 52, 53, 54, 55):
                     return self.reply({"error": "请检查种子、环境、目标坐标（3 到 29）和第二推干扰（0 到 3 的整数）。"}, 400)
                 if control:
                     return self.reply({"error": "请输入有效的种子、环境和目标坐标（3 到 29）。"}, 400)
@@ -412,10 +415,12 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply({"error": "正在训练或退出，请稍后重试。"}, 409)
                     lab.active = continual
             try:
-                if continual in (40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54):
+                if continual in (40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55):
                     if body["world"] > 4:
                         return self.reply({"error": "请选择有效的环境。"}, 400)
-                    if continual == 54:
+                    if continual == 55:
+                        from lesson55 import interactive as run_scene
+                    elif continual == 54:
                         from lesson54 import interactive as run_scene
                     elif continual == 53:
                         from lesson53 import interactive as run_scene

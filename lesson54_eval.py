@@ -50,7 +50,8 @@ def rank(model, previous, d):
 
 @torch.no_grad()
 def grade(models, controllers, s, r, gpu):
-    """停顿题九条全部执行，非停顿题只重放各组实际选中路线。"""
+    """停顿题候选全部执行，非停顿题只重放各组实际选中路线。"""
+    width = r["pool"].size(1)
     history = s in OLD
     op, wall = inputs(s, history)
     scene = torch.full((N,), 4) if history else torch.arange(len(wall))//N
@@ -64,7 +65,7 @@ def grade(models, controllers, s, r, gpu):
     else:
         y = four(models, controllers, s, r["pool"][pause], gpu)
     choice = r["choice"]
-    selected = torch.zeros(len(scene), 9, dtype=torch.bool).scatter_(1, choice, True)
+    selected = torch.zeros(len(scene), width, dtype=torch.bool).scatter_(1, choice, True)
     i, j = (selected & ~pause[:, None]).nonzero(as_tuple=True)
     other = []
     if len(i):
@@ -72,7 +73,7 @@ def grade(models, controllers, s, r, gpu):
             other.append(execute(models, controllers, tuple(z[i] for z in op), wall[i], truth[i],
                                  r["pool"][i, j, None], low[i % N], turn[i % N], gpu))
     for name, all_values in y.items():
-        picked = all_values.new_zeros((len(scene), 2, 9))
+        picked = all_values.new_zeros((len(scene), 2, width))
         picked[pause, 0] = all_values[:, 0]
         picked[pause, 1] = all_values[torch.arange(N), f]
         for br, data in enumerate(other):
@@ -80,7 +81,7 @@ def grade(models, controllers, s, r, gpu):
         result[name] = picked.gather(2, choice[:, None].expand(-1, 2, -1))
         if name != "kind":
             result["all_"+name] = picked
-            by_mode = all_values.new_zeros((len(scene), 4, 9))
+            by_mode = all_values.new_zeros((len(scene), 4, width))
             by_mode[pause] = all_values
             result["four_"+name] = by_mode
     return result
