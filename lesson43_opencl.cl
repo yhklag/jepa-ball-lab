@@ -4,10 +4,13 @@ kernel void routes(global const float2* input, global const float* walls,
                    global float* output, int A, int K, int stride) {
     int id = get_global_id(0);
     int row = id/(A*K), a = id/K % A, k = id % K;
-    input += row*(A+4);
+    // 第51课额外传每个候选的独立等待时间。首推后预演第二推归零直到第48帧。
+    int flexible = stride == 6;
+    input += row*(A+4+flexible*A);
     float2 p = input[0], v = input[1], goal = input[2];
     int start = (int)input[3].x, count = (int)input[3].y;
-    int delay = (16/(A/count-1))*(a/count);
+    int delay = flexible ? (int)input[4+a].x : (16/(A/count-1))*(a/count);
+    int steps = flexible && start == 0 ? 48 : 32;
     global const float* w = walls+24*(row*K+k);
     float2 events[16];
     int n = (int)w[7];
@@ -15,8 +18,8 @@ kernel void routes(global const float2* input, global const float* walls,
     int pattern = 0;
     float2 prev = (float2)(1e6f);
     float best = 1e6f;
-    for (int i=0; i<32; ++i) {
-        if(i == delay) v += input[4+a];
+    for (int i=0; i<steps; ++i) {
+        if(i == delay) v += input[4+flexible*A+a];
         float dt = v.x == 0 ? -1.f : (w[0]-p.x)/v.x;
         if (dt>0 && dt<=1) {
             float y = p.y+dt*v.y, t = start+i+dt;
@@ -65,4 +68,8 @@ kernel void routes(global const float2* input, global const float* walls,
     output[id*stride+2] = all(lo>hi) ? 1.f : 0.f;
     float2 room = max(0.f,hi-lo);
     output[id*stride+3] = 1.f-(room.x+room.y)/.066f;
+    if(flexible) {
+        output[id*stride+4] = (float)(n-(int)w[7]);
+        output[id*stride+5] = fabs(v.x);
+    }
 }

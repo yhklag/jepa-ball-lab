@@ -62,12 +62,12 @@ class Planner:
         self.kernel = create(cl.clCreateKernel, self.program, b"routes")
         self.create = create
 
-    def __call__(self, position, velocity, goal, aims, actions, walls, lookahead):
+    def __call__(self, position, velocity, goal, aims, actions, walls, lookahead, *, channels=None):
         cl = self.cl
         features = torch.cat([position[:, None], velocity[:, None], goal[:, None], aims, actions], 1)
         n, a, _ = actions.shape
         k = walls.shape[1]
-        depth = self.channels if lookahead else 2
+        depth = (channels or self.channels) if lookahead else 2
         result = torch.empty(n, a, k, depth)
         tensors = [features.contiguous(), walls.contiguous(), result]
         buffers = []

@@ -73,11 +73,11 @@ def constraints(events, count):
     return (lo > hi).all(-1).float(), 1-(hi-lo).clamp_min(0).sum(-1)/.066
 
 
-def cpu_forecast(p, v, goal, packed, actions, start, slots=5):
+def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None):
     # 互动重算。只需对前半组的停顿假设求解匀速约束。
     n, a, k = len(p), actions.size(1), packed.size(1)
     side = k//2
-    delay = (16//(slots-1))*(torch.arange(a)//(a//slots))
+    delay = (16//(slots-1))*(torch.arange(a)//(a//slots))[None] if wait is None else wait
     p, v = p[:, None, None], v[:, None, None]
     w = packed[:, None, :, :7]
     count = packed[:, None, :side, 7].long().expand(n, a, side).clone()
@@ -85,8 +85,9 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5):
     events[..., :8, :] = packed[:, None, :side, 8:].unflatten(-1, (8, 2))
     pattern = torch.zeros(n, a, k, dtype=torch.long)
     distances = []
-    for i in range(32):
-        v = v+actions[:, :, None]*(delay == i)[None, :, None, None]
+    crossings = torch.zeros_like(pattern) if wait is not None else None
+    for i in range(48 if wait is not None and start == 0 else 32):
+        v = v+actions[:, :, None]*(delay == i)[:, :, None, None]
         vx = v[..., 0]
         dt = (w[..., 0]-p[..., 0])/torch.where(vx == 0, 1., vx)
         cross = (vx != 0) & (dt > 0) & (dt <= 1)
@@ -94,6 +95,8 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5):
         y = p[..., 1]+dt*v[..., 1]
         shift = offset(w, t)
         hit = cross & (y >= w[..., 1]+shift) & (y <= w[..., 2]+shift)
+        if crossings is not None:
+            crossings += cross
         ix = cross[..., :side].nonzero(as_tuple=True)
         events[(*ix, count[ix])] = torch.stack([torch.where(hit[ix], t[ix], -t[ix]), y[ix]], -1)
         count[ix] += 1
@@ -105,8 +108,10 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5):
     hold = torch.stack(distances, -1).unfold(-1, 3, 1).amax(-1).amin(-1).sqrt()
     reject, shrink = constraints(events, count)
     zeros = torch.zeros_like(reject)
-    return torch.stack([hold, pattern.float(), torch.cat([reject, zeros], -1),
-                        torch.cat([shrink, zeros], -1)], -1)
+    out = [hold, pattern.float(), torch.cat([reject, zeros], -1), torch.cat([shrink, zeros], -1)]
+    if crossings is not None:
+        out.extend([crossings.float(), v[..., 0].abs()])
+    return torch.stack(out, -1)
 
 
 def plan(models, images, target, p, v, state, trace, policy, start, reached, gpu, *, pool=False):
