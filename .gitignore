@@ -114,3 +114,5 @@ runs/*
 !runs/lesson63_value.json
 !runs/lesson64.json
 !runs/lesson64_value.json
+!runs/lesson65.json
+!runs/lesson65_value.json
