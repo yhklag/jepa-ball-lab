@@ -92,3 +92,5 @@ runs/*
 !runs/lesson52_net.json
 !runs/lesson53.json
 !runs/lesson53_value.json
+!runs/lesson54.json
+!runs/lesson54_value.json

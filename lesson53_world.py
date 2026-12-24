@@ -130,7 +130,7 @@ def imagined(opened, rows, wall, command, template, models, controllers, gpu):
 
 
 @torch.no_grad()
-def forecasts(models, controllers, op, wall, gpu, *, recorded=None):
+def forecasts(models, controllers, op, wall, gpu, *, recorded=None, expand=None):
     opened, x, reps, inv, trace = base.prepare(models, controllers, op, wall, gpu)
     pool = proposals(x)
     if recorded is not None:
@@ -138,10 +138,13 @@ def forecasts(models, controllers, op, wall, gpu, *, recorded=None):
         torch.testing.assert_close(pool[inv], recorded, rtol=0, atol=1e-5)
         pool = recorded[reps]
     fields = observed(opened)
+    if expand is not None:
+        pool = expand(chunk(fields, reps), trace[reps], pool, gpu)
+    k = pool.size(1)
     info = join([project(chunk(fields, reps[ix]), trace[reps[ix]], pool[ix], gpu)
                  for ix in torch.arange(len(x)).split(24)])
-    ids = torch.arange(len(x)).repeat_interleave(14)
-    candidate = torch.arange(len(ids))//2 % 7
+    ids = torch.arange(len(x)).repeat_interleave(2*k)
+    candidate = torch.arange(len(ids))//2 % k
     weather = torch.arange(len(ids)) % 2
     rollout = []
     for ix in torch.arange(len(ids)).split(256):
@@ -150,14 +153,14 @@ def forecasts(models, controllers, op, wall, gpu, *, recorded=None):
         command[:, :2] *= torch.where(f == 0, 1., .525)[:, None]
         rollout.append(imagined(opened, reps[p], info["boards"][p, f], command,
                                 info["template"][p, 2*a+f], models, controllers, gpu))
-    r = {k: v.unflatten(0, (len(x), 7, 2)) for k, v in join(rollout).items()}
+    r = {name: v.unflatten(0, (len(x), k, 2)) for name, v in join(rollout).items()}
     # 两个场景同分时才用原评分打破并列。
     total = info["total"]
     matched = r["exact"].mean(2)+.001*total
     proxy = r["proxy"].mean(2)+.001*total
     command = pool/pool.new_tensor([1.4, 1.4, 16.])
-    features = torch.cat([x[:, None, :16].expand(-1, 7, -1), command, command-command[:, :1],
-                          (torch.arange(7) == 0).float()[None, :, None].expand(len(x), -1, -1),
+    features = torch.cat([x[:, None, :16].expand(-1, k, -1), command, command-command[:, :1],
+                          (torch.arange(k) == 0).float()[None, :, None].expand(len(x), -1, -1),
                           info["scores"], total[..., None], r["exact"], r["proxy"],
                           r["extra"].flatten(2), r["terminal"].mean(2)], 2)
     result = dict(x=features, pool=pool, base=total, matched=matched, proxy=proxy,

@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五十四课 · 条件化行动价值学习与鲁棒决策 | JEPA 小球实验室</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#172b33;--sub:#536a73;--green:#087b66;--pale:#e3f5ee;--line:#d9e5e1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav{background:white;border-bottom:1px solid var(--line)}
+main,nav>div{width:min(1120px,94%);margin:auto}
+main{padding-bottom:36px}
+nav>div{min-height:60px}
+a{color:var(--green);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.brand strong{font-size:20px}
+.row,.spread{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.spread,form,.wrap{flex-wrap:wrap}
+header{padding:18px 0 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.2vw,28px);line-height:1.4;letter-spacing:-.03em}
+h2{font-size:17px}
+h3{font-size:14px}
+p,small{color:var(--sub)}
+small,nav a{font-size:12px}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--green)}
+button,select,input[type=number]{border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;background:white;border-radius:9px;padding:6px 10px}
+button:hover,select:hover{border-color:#83bcb0;background:#f1f7f6}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #44b29c;outline-offset:2px}
+button[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#70baa9}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#056450}
+input[type=number]{width:78px}
+form,label{font-size:13px}
+label{cursor:pointer}
+section{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 4px #294d4110;padding:16px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.layout{display:grid;grid-template-columns:minmax(0,49fr) minmax(0,51fr);gap:16px;align-items:start}
+.side{display:grid;gap:16px;min-width:0}
+#cases{margin-bottom:12px}
+#cases button{padding-block:5px}
+#status,.note{background:#eff7f4;color:#31594e;padding:9px 12px;border-radius:10px;font-size:13px}
+#status{margin-bottom:12px}
+#status.error,.fail{color:#9b451e}
+#status.error{background:#fff1ea}
+#retry{margin-bottom:12px}
+#field{display:block;width:100%;max-width:442px;height:auto;margin:auto;border-radius:12px;background:#102e36;cursor:crosshair;touch-action:none;user-select:none}
+#field:active{cursor:grabbing}
+#scrub{flex:1;min-width:26px}
+#play{min-width:56px}
+#frame{min-width:4.7em;text-align:right}
+#goal,#frame,.good{color:var(--green);font-weight:700}
+#marks{display:flex;gap:5px;flex-wrap:wrap}
+#marks button{padding:5px 8px;font-size:12px;flex:1 0 auto}
+.legend{display:flex;justify-content:center;gap:4px 12px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.legend b{color:#216489}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--color)}
+#audit{background:#fff4ec;border-radius:9px;padding:9px 11px;font-size:13px}
+#truth{color:#8d431d}
+#split{color:#86295c;border-color:#f1bbd8;margin-top:6px;padding:3px 9px}
+#phase{font-size:12px;color:var(--sub)}
+#phase button{display:grid;text-align:left;justify-content:start;gap:3px;padding:6px 9px;flex:1 0 auto}
+#phase button span{font-weight:500;font-size:11px;color:var(--sub)}
+#phase button small{font-weight:500}
+#phase button b{font-size:14px}
+#plan{border-left:3px solid var(--green);color:#195e50;background:#eff8f4;padding:6px 10px;font-size:13px}
+#plan.probe{border-color:#6552a6;background:#f7f4fc;color:#523b82}
+#plan p{color:inherit}
+#intent{font-weight:700;font-size:14px}
+#gain{color:inherit}
+#trade{display:grid;gap:4px;padding:4px 0}
+#trade table{white-space:normal;line-height:1.4;font-variant-numeric:tabular-nums}
+#disturbance{background:#eef6f6;border-radius:9px;padding:6px 9px;gap:4px}
+#disturbance label{font-size:13px;font-weight:600}
+#disturbance select{padding:4px 6px}
+#handover,#feedback,#opening{display:grid;gap:6px}
+#trade,#handover,.side{grid-template-columns:minmax(0,1fr)}
+#opening,#handover{border-top:1px solid #cddfdd;padding-top:6px;margin-top:5px}
+#vectors{display:grid;grid-template-columns:25% minmax(0,1fr);gap:8px;align-items:center}
+#directions{width:100%;max-width:118px;margin:auto}
+#actions i,#inspect i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#trade #actions th,#trade #actions td{padding:3px 4px}
+#actions button{padding:2px 5px;font-size:12px}
+#actions tbody tr{cursor:pointer}
+#actions tbody tr:hover{background:#ffffffa8}
+#actions .best{color:#5433a3;font-weight:700}
+#actions .bar{display:block;height:4px;background:#56719a1a;margin-top:2px;overflow:hidden;border-radius:2px}
+#actions .bar b{display:block;height:100%;background:#7464ae}
+#actions tr.pick td{font-weight:700}
+#actions th,#trade #actions td{font-size:12px;white-space:nowrap}
+#actions .marked{color:var(--green)}
+#actions .missed{color:#a84b19}
+#actions .viewing{outline:1px solid #7464ae;outline-offset:-1px}
+#inspectActual{padding:4px 8px;background:white;border-radius:6px}
+#rankTable .pick,#common .pick{background:#eff8f4}
+#rankTable .top1{font-weight:700}
+#rankTable td:nth-child(3){font-variant-numeric:tabular-nums;font-weight:600}
+#rankTable td:nth-child(2),#common td:nth-child(2){text-align:left}
+#rankTable td span{display:block;background:#087b6620;height:4px;border-radius:2px;margin-top:5px}
+#rankTable td i{display:block;background:#14977e;height:100%;border-radius:2px}
+#rankCondition{margin-left:6px}
+#rankVerdict{color:#174c46;line-height:1.65;background:#eff8f4;border-radius:6px;padding:7px 10px}
+#actions .chosen::after{content:' ✓';font-weight:700;color:var(--green)}
+#trade #forecastScores td,#trade #forecastScores th{padding:3px 4px;font-size:12px;white-space:nowrap}
+#verdict,#inspect{line-height:1.55}
+#inspect{margin-top:4px}
+@media(max-width:430px){
+  #vectors{grid-template-columns:1fr;gap:0}
+  #directions{max-width:90px}
+  #trade #actions th,#trade #actions td{padding:3px 2px}
+}
+#feedback{padding:7px 0;border-block:1px solid #cddfdd}
+#forecast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#forecast div{display:grid;background:#ffffffcd;border-radius:6px;gap:2px;padding:5px 7px}
+#forecast b{font-size:15px}
+#forecast small{font-size:11px}
+#handover summary{cursor:pointer;font-size:12px;font-weight:600}
+#handover details small{display:block;margin-top:4px}
+#settlement{display:grid;gap:3px;border-top:1px solid #cedfd8;padding-top:6px}
+#scores tr.pick,#calibration tr.pick{background:#eff8f4;color:#105f52;font-weight:700}
+#priorStatus{font-size:13px;font-weight:700}
+#legacy.fail{border-color:#d88337;color:#844310}
+#timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#timeline button{display:grid;gap:2px;text-align:left;padding:6px 8px}
+#timeline button small{font-size:11px;font-weight:500;color:inherit}
+#timeline button b{font-size:13px}
+#timeline button[aria-pressed=true]{border-color:#2d9e86;background:#eff8f4;color:#195e50}
+#trade th,#trade td{padding:6px 5px}
+#trade th{font-size:12px}
+#trade tr.pick{background:white;color:#105f52;font-weight:700}
+#trade td:first-child{border-radius:6px 0 0 6px}
+#trade td:last-child{border-radius:0 6px 6px 0}
+#trade small{line-height:1.45;color:inherit}
+#effects th:nth-child(2),#effects td:nth-child(2){text-align:left}
+#forks{border:1px solid #badbd9;border-radius:9px;background:#f2faf8;display:grid;gap:6px;padding:8px 10px}
+#forks label{color:#1d5d56;font-weight:700}
+#forks select{max-width:100%;padding:4px 6px}
+#forkNote{font-size:13px;color:#1d5d56}
+#rivals{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:9px}
+#examples{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#examples button{font-size:12px;text-align:left;padding:5px 8px}
+#examples button small{display:block;font-size:11px;font-weight:500}
+#examples button[aria-pressed=true]{border-color:#6daddc;background:#edf7ff;color:#1764a2}
+#examples button[aria-pressed=true] small{color:inherit}
+@media(max-width:410px){
+  #examples button{padding:4px;font-size:11px}
+  #trade small,#trade th,#trade td{font-size:11px}
+  #trade th,#trade td{padding:5px 2px}
+  #plan{padding:6px}
+  #timeline button{padding-inline:4px}
+  #timeline button b{font-size:12px}
+}
+#search{display:grid;gap:4px}
+#example{color:#1764a2;font-weight:600}
+#ranges{display:grid;gap:4px}
+.band{display:grid;grid-template-columns:2.5em 1fr 9.5em;gap:8px;align-items:center;font-size:12px;color:var(--sub)}
+.band strong{font-weight:600;color:#1764a2;text-align:right}
+.track{position:relative;height:10px;background:#e4edf2;border-radius:4px;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;background:#247eba;min-width:2px}
+#rangesTitle{font-size:13px}
+#rangesNote{line-height:1.5}
+#rangesNote strong{color:var(--ink)}
+#detail{padding-top:2px}
+#choices{display:grid;gap:5px}
+#choices button,.labels{display:grid;align-items:center;gap:6px;text-align:right;grid-template-columns:1.4fr 1.1fr 1fr}
+.labels,#choices button{padding:6px 10px}
+.labels{padding-block:0;color:var(--sub);font-size:12px}
+#choices span:first-child,.labels span:first-child{text-align:left}
+#report{margin-top:16px}
+.tableWrap{overflow-x:auto;min-width:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:13px}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+#stepState{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;color:#16695d;background:#e4f5ee}
+#allowance{display:flex;gap:4px;align-items:center}
+#allowance i{width:17px;height:9px;border-radius:2px;background:var(--green)}
+#allowance i.spent{background:#dce6e2}
+#controls{gap:6px}
+#controls select{padding-inline:5px}
+#compare{border-top:1px solid var(--line);padding-top:8px}
+#review{gap:9px}
+#moment{font-size:16px}
+#evidence{background:#f6f4fb;border-radius:11px;padding:9px 12px}
+#evidence b{color:#6042a2}
+#evidence small{font-size:12px}
+#curve{width:100%;display:block;height:116px;cursor:crosshair}
+#weights{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px}
+#weights span{display:inline-flex;align-items:center;gap:4px}
+#weights i{width:8px;height:8px;border-radius:2px}
+#stepState.unknown{color:#955313;background:#fff4e2}
+#curveTime{font-weight:600;color:#6843a8}
+#choices .unsure{color:#8c5713}
+#marks button[aria-pressed=true]{font-weight:700}
+@media(max-width:360px){#controls{flex-wrap:wrap}#scrub{flex-basis:27%}}
+#detail,#decision,#truth,#compare{font-size:13px}
+#review p,#compare{line-height:1.55}
+#review #decision{color:#31594e}
+#legacy{border-left:3px solid var(--green);padding:3px 12px}
+#goals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#goals button{text-align:left;padding:9px 10px}
+#goals b{display:block;font-size:16px}
+#goals small{font-size:11px}
+#goals .fail{color:#9b451e}
+#recheck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#recheck div{display:grid;gap:3px;background:#f4f7f6;border-radius:10px;padding:9px 12px}
+#recheck div.ok{background:#e6f5ef;color:#087b66}
+#recheck div.wait{background:#fff4e8;color:#98521c}
+#recheck small:first-child{color:inherit;font-weight:600}
+#recheck b{font-size:clamp(14px,3vw,20px)}
+#recheck small{line-height:1.45}
+#sets{margin-block:2px}
+#sets select{margin-left:5px}
+#scores td span{display:block;background:#087b6620;height:4px;border-radius:2px;margin-top:5px}
+#scores td i{display:block;background:#14977e;height:100%;border-radius:2px}
+#markTitle{font-size:12px;color:var(--sub)}
+@media(max-width:920px){
+  main,nav>div{width:min(95%,650px)}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav>div{padding:9px 0}
+}
+@media(max-width:520px){
+  body{font-size:13px}
+  .brand{font-size:15px}
+  .brand svg{width:28px;height:28px}
+  nav .row,#controls,form.row,#cases{gap:5px}
+  nav .extra{display:none}
+  section{padding:11px;gap:9px}
+  h2{font-size:15px}
+  header{padding:12px 0}
+  button,select,input[type=number]{padding:6px;font-size:12px}
+  input[type=number]{width:68px}
+  #play{min-width:44px}
+  #marks{gap:3px}
+  #marks button{font-size:11px;padding-inline:4px}
+  #intent{font-size:13px}
+  #controls,#choices button{font-size:12px}
+  #controls select{padding-inline:1px}
+  #allowance i{width:12px}
+  .band{gap:5px;grid-template-columns:2.3em 1fr 9.5em}
+  #review{gap:8px}
+  #evidence{padding:8px}
+  #curve{height:106px}
+  #goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #recheck{grid-template-columns:1fr 1fr}
+  #recheck div:nth-child(3n+1){grid-column:1/-1}
+  #phase button{padding:5px}
+  #phase button small{font-size:11px}
+  #stepState{font-size:11px;padding-inline:6px}
+  #choices button,.labels{padding-inline:5px;gap:2px}
+  #choices button,.labels{grid-template-columns:1.3fr 1.2fr 1fr}
+  .tableWrap td,.tableWrap th{padding:6px 5px}
+  .legend{gap:3px 8px}
+}
+</style>
+</head>
+<body>
+<nav><div class="spread">
+  <div class="brand row"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12343a"/><path d="M7 13L18 29L31 11" fill="none" stroke="#70e2c6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="12" r="4.8" fill="#ffc272"/><path d="M11 31H26" stroke="#c2f8ec" stroke-width="1.6" stroke-linecap="round"/></svg><strong>JEPA</strong> 小球实验室</div>
+  <div class="row"><a href="/">首页</a><a class="extra" href="/lesson51">第五十一课 · 可恢复性规划</a><a class="extra" href="/lesson52">第五十二课 · 长期规划</a><a href="/lesson53">← 第五十三课</a></div>
+</div></nav>
+<main>
+<header class="spread">
+  <div><h1>推力可能打折，还选原来的路线吗？</h1><p>第五十四课 · 条件化行动价值学习与鲁棒决策</p></div>
+  <form class="row" id="settings" hidden>
+    <label>场地 <select id="world"><option value="-1" disabled hidden>待揭晓</option></select></label>
+    <label>种子 <input type="number" id="seed" required min="1" max="999999"></label>
+    <button type="submit">应用</button>
+    <button type="button" id="random">随机混合开场</button>
+  </form>
+</header>
+<p role="status" id="status">正在读取本课实录…</p>
+<button id="retry" hidden>重试</button>
+<div id="lab" hidden>
+  <div class="row wrap" id="cases"><b>对比案例</b><button id="reset">回到实录</button></div>
+  <div class="layout">
+    <section>
+      <div class="spread"><label>决策组 <select id="strategy"></select></label><label class="row"><input type="checkbox" id="reveal">揭晓真板与对照结果</label></div>
+      <div class="spread" id="disturbance">
+        <label>第二推干扰 <select id="fault"><option value="0">正常</option><option value="1">限幅</option><option value="2">失效</option><option value="3">偏转</option></select></label>
+        <small>同一开场可换干扰。第 16 帧选方案时，模型看不到真实故障。</small>
+      </div>
+      <canvas id="field" width="960" height="960" tabindex="0" aria-label="小球场地，点击或拖动目标，方向键微调" aria-describedby="help"></canvas>
+      <div class="legend">
+        <span><i style="--color:#e99730"></i>小球</span><span><i style="--color:#28a378"></i>目标</span>
+        <span><b>━━</b> 已走轨迹</span>
+        <span><b style="color:#8050b5">┃</b> 候选挡板</span>
+        <span id="candidate" hidden><b style="color:#1764a2">┄</b> 匀速反例</span>
+        <span id="actual" hidden><b style="color:#c8532d">┃</b> 真实挡板</span>
+        <span id="altKey" hidden><b style="color:#ac3771">┄</b> 换板对照</span>
+        <span id="forkKey" hidden><b style="color:#aa6614">┄</b> 对照组轨迹</span>
+      </div>
+      <div id="forks" hidden>
+        <div class="spread">
+          <label for="fork">同一开场与干扰 · 比较整局</label>
+          <select id="fork"></select>
+        </div>
+        <p id="forkNote"></p>
+      </div>
+      <div class="row" id="controls">
+        <button class="primary" id="play">播放</button>
+        <select id="speed" aria-label="播放速度"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <button id="back" aria-label="上一帧">−1</button>
+        <input type="range" id="scrub" min="0" max="80" value="0" aria-label="查看帧">
+        <button id="next" aria-label="下一帧">+1</button>
+        <output id="frame"></output>
+      </div>
+      <div class="spread" id="markTitle"><span>观察与施力时刻</span><span>最多 3 推 · 观察至第 80 帧</span></div>
+      <div id="marks" role="group" aria-label="关键时刻"></div>
+      <div class="spread"><output id="goal"></output><small id="source"></small></div>
+      <div id="rivals" hidden>
+        <div class="spread"><h3>同一球路的匀速解释</h3><small id="rivalTime"></small></div>
+        <div id="examples" role="group" aria-label="选择匀速反例"></div>
+        <small>点击示例高亮对应的蓝色挡板。每块板分别用同一组参数解释已观察的全部相遇。这里只列出部分可行组合。</small>
+      </div>
+      <div id="audit" hidden>
+        <p id="truth"></p>
+        <button id="split" hidden></button>
+      </div>
+      <small id="help">拖动绿圈或点击场地可换目标，方向键微调 0.5 格。球心连续 3 帧进圈算命中，进球后继续观察。</small>
+    </section>
+
+    <aside class="side">
+      <section id="review">
+        <div class="spread"><h2 id="moment"></h2><span id="stepState"></span></div>
+        <div id="timeline" role="group" aria-label="逐推查看候选排名、预测概率和实际执行"></div>
+        <div id="plan">
+          <div class="spread"><b id="intent"></b><small id="gain"></small></div>
+          <div id="trade">
+            <div id="forecast">
+              <div><small>推力方向</small><b id="bearing"></b></div>
+              <div><small>力度</small><b id="magnitude"></b></div>
+              <div><small>出手时刻</small><b id="fire"></b></div>
+            </div>
+            <small>向右为 0°，顺时针增加，向下为 90°。第二推显示原计划。</small>
+            <div id="opening">
+              <b>同一推力，四种结局</b>
+              <small>上课有 241 对指令在正常和受扰时胜负反转。点「第二推」，看看四种情况下各自的估计。猜猜哪条路最能兼顾正常和限幅，再勾选「揭晓真板与对照结果」。</small>
+            </div>
+            <div id="handover" hidden>
+              <b id="verdict"></b>
+              <small id="guard"></small>
+              <small id="estimateNote"></small>
+              <div class="tableWrap"><table id="actions" aria-label="本组候选的严格通过概率，按本组评分排序，点选查看各条指令"></table></div>
+              <small>0 号是旧指令，✓ 是本组选择。点编号查看其他候选，原选择保持不变。</small>
+              <b id="inspect"></b>
+              <div id="vectors">
+                <canvas id="directions" width="256" height="256" aria-label="第二推候选方向与相对力度，粗箭头为当前查看的方案"></canvas>
+                <div class="tableWrap"><table id="forecastScores" aria-label="候选的四种预测与实际执行结果"></table></div>
+              </div>
+              <small id="summary"></small>
+              <small id="inspectActual" hidden></small>
+              <small>粗箭头指向当前查看的提案。概率只在停顿题上学习，换到其他场地仅供观察。组内分是排序依据，可能包含保护加分。</small>
+              <small>严格通过要认出并定位停顿挡板，还要排除匀速反例。只进球、证据不够时，仍然无法通过。</small>
+              <details>
+                <summary>四种估计怎样变成一次决定？</summary>
+                <small>给同一条指令分别假设正常、限幅、完全失效和偏转。每种条件的行动价值取严格通过概率的 95% 加进球概率的 5%。</small>
+                <small>条件均值按正常占一半、三种故障各占六分之一来估计平均回报。鲁棒决策给正常 35%、限幅 40%、偏转 10%，另把 15% 给正常和限幅中较低的价值，让短板影响名次。完全失效时各条指令都给小球零冲量。</small>
+                <small>随机加一与主动生成从同一批 12 条变体里各取一条。前者随机抽取，后者先预演再提名。保留退路在主动生成组的候选上给 0 号加保护分。</small>
+                <small>揭晓后每行的真实结果都是仿真器重新执行同一指令所得。每个条件只有这一次试验，可用来比较本局的反转，无法验证长期概率。</small>
+              </details>
+            </div>
+            <div id="feedback" hidden>
+              <b id="effect"></b>
+              <div class="spread"><span id="planned"></span><span id="executed"></span></div>
+              <small id="feedbackNote"></small>
+              <small id="recall"></small>
+            </div>
+            <p id="reason"></p>
+            <div id="settlement" hidden>
+              <b id="outcome"></b>
+              <small>揭晓只供复盘，模型在前面决策时看不到这些结果。</small>
+            </div>
+          </div>
+        </div>
+        <div id="search">
+          <div class="spread"><b id="rangesTitle">仍能解释球路的匀速范围</b><small id="example"></small></div>
+          <div id="ranges"></div>
+          <small id="rangesNote"></small>
+        </div>
+        <div id="evidence">
+          <div class="spread"><b>挡板上沿的纵坐标</b><small id="curveTime"></small></div>
+          <canvas id="curve" width="960" height="312" aria-label="候选运动规律随时间的变化，纵轴向下，点击跳帧"></canvas>
+          <div id="weights"></div>
+          <small>虚线为预测，深蓝线为选中的匀速反例。揭晓后，粉线表示换板对照。点击图中任意位置跳帧。</small>
+        </div>
+        <div id="phase" class="row wrap" role="group" aria-label="停顿权重与匀速反例"></div>
+        <p id="detail"></p>
+        <div class="spread"><small id="remaining"></small><span id="allowance" aria-hidden="true"></span></div>
+        <p id="decision"></p>
+      </section>
+      <section>
+        <h2>同一开场 · 按当前帧比较</h2>
+        <div class="labels" id="labels"><span>策略 · 当前推力</span><span>当前判断</span><span>是否进球</span></div>
+        <div id="choices"></div>
+        <p id="compare"></p>
+      </section>
+    </aside>
+  </div>
+  <section id="report">
+    <div class="spread"><h2 id="reportTitle"></h2><small id="device"></small></div>
+    <div id="recheck" aria-label="末组主测与复测三项目标"></div>
+    <h3>保留退路组 · 第二推受扰后还能严格通过吗？</h3>
+    <div class="tableWrap"><table id="faultSummary"></table></div>
+    <small>每批 128 局限幅停顿题，严格通过至少 65 局才达到恢复目标。第 53 课的末组在旧题上分别为 31/128 和 35/128。新题的比较以同场重测的「第53课保护」组为准。进球和严格通过分开计分。</small>
+    <h3>同一条指令能兼顾正常和限幅吗？</h3>
+    <div class="tableWrap"><table id="common"></table></div>
+    <small>仅看限幅题。把同一条指令正常和限幅各执行一次，两次都严格通过叫「兼顾」。原有七条都做不到、额外提案做到了，才算「新创」。其中真正被选中才算「用上」。模型事前看不到这些结局。</small>
+    <div class="spread">
+      <h3>评分第一名在两批题里都赢过第二、第三名吗？</h3>
+      <label>停顿题<select id="rankCondition"><option value="2">限幅</option><option value="0">正常</option><option value="1">全部受扰</option><option value="3">失效</option><option value="4">偏转</option></select></label>
+    </div>
+    <p id="rankVerdict"></p>
+    <div class="tableWrap"><table id="rankTable"></table></div>
+    <small id="rankExplain"></small>
+    <small>同一开场、同一干扰下，本组候选至少有一条能严格通过，就算有解。有解时选对率 = 实际通过局数 ÷ 有解局数。前五组比较原有七条，后三组各多一条，对应的有解局数可能不同。完整旧计划固定用 0 号，不给其余方案排名。</small>
+    <h3>三项假设 · 配对后各多赢了几局？</h3>
+    <div class="tableWrap"><table id="effects"></table></div>
+    <small>正数代表同一批题比对照多通过的局数，负数代表少通过。前两项分别测试分条件估值和决策权重，接着比较多给一条随机方案和多给一条主动提案。最后一项观察保护旧指令的代价。</small>
+    <h3>从 241 对胜负反转学到了什么？</h3>
+    <p id="pairExplain"></p>
+    <div class="tableWrap"><table id="pairSummary"></table></div>
+    <small>上表每个开场只对照实际分派的那一种故障。先筛出正常和受扰时都能分出胜负的指令对，再分别评估一直照正常排名、按执行条件切换排名。这里仅检查模型能否解释两种未来，决策时仍不知道哪一种会发生。</small>
+    <div class="tableWrap"><table id="reversals"></table></div>
+    <small>241 对来自旧训练开场。这里和下一张表改用新题，对每个停顿开场的七条原指令分别施加四种条件。比较甲、乙时，若正常只有甲过关，受扰只有乙过关，模型必须让甲的正常通过概率更高、乙的受扰通过概率更高，才算认对反转。平分不算。一个开场可能出现多对，这项诊断与正式验收的局数分开统计。</small>
+    <h3>四种执行条件 · 哪种估计更准？</h3>
+    <div class="tableWrap"><table id="probSummary"></table></div>
+    <small>预测严格通过的概率与实际结果（通过为 1，未通过为 0）之差的平方取平均，就得到 Brier 分数，越小越好。更准的概率不一定改变排在第一的路线。</small>
+    <div class="spread"><h3>正常执行 · 主测进球率</h3><small>点选场地，比较各组成绩。</small></div>
+    <div id="goals" role="group" aria-label="分环境进球率"></div>
+    <div class="tableWrap"><table id="falseAlarms"></table></div>
+    <small>误报率统计真实挡板不曾停顿却被判为停顿的比例。四类合计按总局数加权，近速匀速另列。</small>
+    <div class="spread" id="sets">
+      <h3 id="count"></h3>
+      <label>场地<select id="group"></select></label>
+      <label>第二推<select id="condition"><option value="0">正常</option><option value="1">全部受扰</option><option value="2">限幅</option><option value="3">失效</option><option value="4">偏转</option></select></label>
+    </div>
+    <div class="tableWrap"><table id="scores"></table></div>
+    <p id="metric"></p>
+    <div class="spread"><h3>正常执行 · 第 45 课旧题</h3><span id="priorStatus"></span></div>
+    <p id="legacy"></p>
+    <div class="tableWrap"><table id="calibration"></table></div>
+    <small>损失指第 45 课能严格通过、本组没通过的局数。主测和复测各自统计，旧题单独验收。</small>
+  </section>
+</div>
+</main>
+<script>
+
+'use strict'
+const $=id=>document.getElementById(id)
+const field=$('field'),ctx=field.getContext('2d')
+const point=([x,y])=>x.toFixed(1)+', '+y.toFixed(1)
+const percent=x=>(100*x).toFixed(2)+'%'
+const signed=x=>(x>0?'+':'')+x.toFixed(2)
+const current=()=>scene.plays[policy]
+const position=(p,t)=>t?p.path[t-1]:scene.past.at(-1)
+const revealed=()=>$('reveal').checked
+const stages=['首推','第二推','末推']
+const faults=['正常','限幅','失效','偏转']
+const showFeedback=()=>revealed()||frame>=48
+const fork=()=>revealed()&&$('fork').value!==''?scene.plays[+$('fork').value]:null
+const hasAlt=()=>revealed()&&!fork()&&current().alternate?.length>0
+const score=x=>Number.isFinite(x)?x.toFixed(3):'—'
+let demo,scene,goal,seed,world,policy,frame,timer,pointer,delay,fault
+let revision=0,pending,busy=false,handpicked=false
+function add(parent,tag,text){
+  const el=document.createElement(tag)
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function line(points,color,width){
+  ctx.strokeStyle=color
+  ctx.lineWidth=width
+  ctx.beginPath()
+  for(const p of points)ctx.lineTo(...p)
+  ctx.stroke()
+}
+function circle([x,y],radius,fill,stroke){
+  ctx.beginPath()
+  ctx.arc(x,y,radius,0,2*Math.PI)
+  ctx.fillStyle=fill
+  ctx.fill()
+  if(stroke){ctx.lineWidth=.13;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function arrow([x,y],[dx,dy]){
+  const size=Math.hypot(dx,dy)*3.7
+  if(size<.01)return
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.rotate(Math.atan2(dy,dx))
+  line([[0,0],[size,0]],'#c5ddff',.2)
+  line([[size-.55,-.4],[size,0],[size-.55,.4]],'#c5ddff',.2)
+  ctx.restore()
+}
+const colors=['#62748c','#783dad','#975b10','#00826a','#b83278']
+const label=i=>i<0?'暂缓':demo.worlds[i]
+let shownRead,examples=[],chosen=0
+function rivals(read){
+  if(shownRead===read)return
+  shownRead=read
+  chosen=0
+  examples=read?.located&&!read.uncertain?[read.exampleWall,...(read.rivalWalls||[])].filter(w=>w?.length):[]
+  const list=$('examples')
+  list.replaceChildren()
+  $('rivals').hidden=$('candidate').hidden=!examples.length
+  if(!examples.length)return
+  $('rivalTime').textContent='第 '+read.at+' 帧 · 速度单位为格/帧'
+  examples.forEach((wall,i)=>{
+    const [x,a,b]=wall[0],v=(wall[80][1]-a)/80
+    const button=add(list,'button',String.fromCharCode(65+i)+' · 向'+(v<0?'上':'下')+' '+speedText(v))
+    add(button,'small','横坐标 '+x.toFixed(4))
+    add(button,'small','初始上下沿 '+a.toFixed(2)+' / '+b.toFixed(2))
+    button.setAttribute('aria-pressed',i===chosen)
+    button.onclick=()=>{
+      chosen=i
+      Array.from(list.children).forEach((el,j)=>el.setAttribute('aria-pressed',j===chosen))
+      seek(frame)
+    }
+  })
+}
+function board(read){
+  const unit=field.width/32
+  ctx.setTransform(unit,0,0,unit,0,0)
+  ctx.lineCap=ctx.lineJoin='round'
+  ctx.fillStyle='#102e36'
+  ctx.fillRect(0,0,32,32)
+  for(let k=2;k<32;k+=2){
+    const ink=k%8?'#1d4048':'#29515a'
+    line([[k,0],[k,32]],ink,.05)
+    line([[0,k],[32,k]],ink,.05)
+  }
+  ctx.font='.72px system-ui'
+  ctx.fillStyle='#84a2a6'
+  for(let k=8;k<32;k+=8){ctx.fillText(k,.4,k+.2);ctx.fillText(k,k-.35,31.65)}
+  $('goal').textContent='目标 ('+point(goal)+')'
+  const [x,y]=goal
+  circle(goal,3,'#39de8b36','#66edb7')
+  circle(goal,.85,'#39de8b36','#66edb7')
+  line([[x-.4,y],[x+.4,y]],'#b1ffde',.12)
+  line([[x,y-.4],[x,y+.4]],'#b1ffde',.12)
+  if(!read)return
+  const play=current(),start=position(play,0)
+
+  function wall([x,top,bottom],color,width){
+    line([[x,top],[x,bottom]],color,width)
+  }
+  for(const candidate of read.curves){
+    const best=candidate.kind===read.kind
+    wall(candidate.wall[frame],best?'#d9b6ff':'#ca98ff70',best ? .58:.38)
+  }
+  if(examples.length){
+    ctx.setLineDash([.28,.26])
+    for(const w of examples)wall(w[frame],'#56bdff60',.22)
+    wall(examples[chosen][frame],'#56bdff',.35)
+    ctx.setLineDash([])
+  }
+  if(revealed())wall(scene.wall[frame],'#ff9363',.28)
+  if(hasAlt()){
+    ctx.setLineDash([.4,.24])
+    wall(scene.otherWall[frame],'#ffb2e4',.15)
+    ctx.setLineDash([])
+  }
+  line([start,...play.path.slice(0,frame)],'#85f3ed',.18)
+  if(hasAlt()&&frame){
+    ctx.setLineDash([.38,.28])
+    line([start,...play.alternate.slice(0,frame)],'#ffb2e4',.12)
+    ctx.setLineDash([])
+    if(play.difference&&frame>=play.difference)circle(play.alternate[frame-1],.55,'#ffb2e4','#69255d')
+  }
+  const compared=fork()
+  if(compared){
+    const path=[start,...compared.path]
+    ctx.setLineDash([.4,.28])
+    line(path,'#ffda7aa8',.14)
+    if(frame)line(path.slice(0,frame+1),'#ffda7a',.24)
+    ctx.setLineDash([])
+    for(const s of compared.steps)if(s.executed)circle(path[s.at],.27,'#ffda7a','#684820')
+    if(frame)circle(path[frame],.55,'#ffda7a','#684820')
+  }
+  for(const s of play.steps)if(s.at<=frame&&s.executed)circle(position(play,s.at),.25,'#d4e5ff')
+  const ball=position(play,frame)
+  const shine=ctx.createRadialGradient(ball[0]-.55,ball[1]-.65,0,...ball,1.6)
+  shine.addColorStop(0,'#fff5cc')
+  shine.addColorStop(.5,'#ffc566')
+  shine.addColorStop(1,'#ed942c')
+  circle(ball,1.6,shine,'#ffdf91')
+  const push=play.steps.find(s=>s.at===frame&&s.executed)
+  if(push)arrow(ball,push===play.steps[1]&&!showFeedback()?play.feedback.planned:push.action)
+}
+const chart=$('curve'),g=chart.getContext('2d')
+function graph({curves,at,kind,prob}){
+  const w=chart.clientWidth,h=chart.clientHeight
+  chart.width=w*2
+  chart.height=h*2
+  g.scale(2,2)
+  const tx=t=>24+(w-36)*t/80,ty=y=>10+(h-34)*y/20
+  g.textAlign='center'
+  g.textBaseline='middle'
+  g.font='11px system-ui'
+  g.fillStyle='#647082'
+  for(let y=0;y<=20;y+=5){
+    g.fillText(y,10,ty(y))
+    g.fillRect(24,ty(y),w-36,.35)
+  }
+  for(const t of [0,16,32,48,64,80])g.fillText(t,tx(t),h-10)
+  g.fillStyle='#18324b50'
+  g.fillRect(tx(frame)-.7,8,1.4,h-30)
+  function curve(wall,ink,strong,known){
+    const height=t=>ty(wall[t][1])
+    g.fillStyle=g.strokeStyle=ink
+    g.lineWidth=strong?2.35:1.4
+    for(const [start,end] of (known?[[0,frame]]:[[0,at],[at,80]])){
+      if(start===end)continue
+      g.beginPath()
+      g.setLineDash(known||end===at?[]:[4,4])
+      for(let t=start;t<=end;t++)g.lineTo(tx(t),height(t))
+      g.stroke()
+    }
+    g.beginPath()
+    g.arc(tx(frame),height(frame),strong?3.4:2.4,0,2*Math.PI)
+    g.fill()
+  }
+  for(const c of curves)curve(c.wall,colors[c.kind],kind===c.kind)
+  examples.forEach((wall,i)=>{if(i!==chosen)curve(wall,'#54a5dd99',false,false)})
+  if(examples.length)curve(examples[chosen],'#1764a2',true,false)
+  if(revealed())curve(scene.wall,'#cc501b',false,true)
+  if(hasAlt())curve(scene.otherWall,'#e6659c',false,true)
+  $('curveTime').textContent='第 '+frame+' 帧'
+  $('weights').replaceChildren()
+  prob.forEach((p,i)=>{
+    const entry=add($('weights'),'span','')
+    if(curves.some(c=>c.kind===i))add(entry,'i','').style.background=colors[i]
+    add(entry,i===kind?'b':'span',label(i)+' '+(100*p).toFixed(1)+'%')
+  })
+  if(!prob.length)$('weights').textContent='等待小球轨迹提供证据'
+}
+chart.onclick=e=>seek(Math.round(80*(e.clientX-chart.getBoundingClientRect().left-24)/(chart.clientWidth-36)))
+window.addEventListener('resize',()=>{if(scene)draw()})
+const speedText=v=>Math.abs(v).toFixed(5)
+function searchStatus(read){
+  if(!read.located)return '板位未知'
+  if(read.uncertain)return '边界存疑'
+  if(read.exists||read.intervals.length)return '匀速仍可行'
+  return read.exists42?'原搜索有解':'未找到匀速解'
+}
+function ranges(read){
+  const {at,located,intervals,xrange}=read
+  const list=$('ranges')
+  list.replaceChildren()
+  $('example').textContent=''
+  $('rangesTitle').textContent='联合搜索 · 仍可行的匀速范围'
+  if(located&&xrange?.length===2)$('example').textContent='横坐标 '+xrange.map(x=>x.toFixed(5)).join('–')
+  if(!at||!located){
+    $('rangesNote').textContent=at?'还没定位挡板，不能认定匀速已被排除。':'尚无观测，等待小球经过挡板。'
+    return
+  }
+  if(!intervals.length){
+    $('rangesNote').textContent=read.uncertain?'测量约束仍有疑点，无法排除匀速。':
+      read.exists42?'原搜索仍有匀速解，严格复核保留疑点。':
+      read.exists?'仍有候选挡板可以解释观察，无法排除匀速。':
+      '在本次搜索范围内没有找到匀速反例。仍需检验静止、往复等其他规律。'
+    return
+  }
+  const min=.062,max=.095,scale=v=>100*(v-min)/(max-min)
+  for(const sign of [-1,1]){
+    const direction=sign<0?'向上':'向下'
+    const row=add(list,'div','')
+    row.className='band'
+    add(row,'span',direction)
+    const track=add(row,'div','')
+    track.className='track'
+    const bounds=[]
+    for(const [lo,hi] of intervals){
+      const a=sign<0?-hi:lo,b=sign<0?-lo:hi
+      if(b<min-1e-7||a>max+1e-7)continue
+      const el=add(track,'i','')
+      el.style.left='min(calc(100% - 2px), '+Math.max(0,scale(a))+'%)'
+      el.style.width=Math.max(0,scale(b)-scale(a))+'%'
+      bounds.push(speedText(a)+'–'+speedText(b))
+    }
+    const text=bounds.length>1?bounds.length+' 段':bounds[0]||'无'
+    add(row,'strong',text)
+    if(bounds.length){
+      row.title=direction+' '+bounds.join('、')+' 格/帧'
+      track.setAttribute('role','img')
+      track.setAttribute('aria-label',row.title)
+    }
+  }
+  $('rangesNote').textContent=(read.uncertain?'测量容差内仍有疑点，未能构造具体反例。':'蓝色表示还可能找到相符的板位和初始上下沿。')+'两行均为每帧 0.062 到 0.095 格。'
+}
+const inks=['#326aa3','#00876b','#9547bf','#ce6209','#b43b72','#61851b','#4e468f','#b34126','#007a93']
+const force=v=>Math.hypot(...v)
+const heading=([x,y])=>force([x,y])<1e-6?'—':(Math.round((Math.atan2(y,x)*180/Math.PI+360)*10)/10%360).toFixed(1)+'°'
+function directions(choices,choice,order){
+  const c=$('directions').getContext('2d')
+  const scale=96/Math.max(.01,...order.map(i=>force(choices[i].action)))
+  c.clearRect(0,0,256,256)
+  c.save()
+  c.translate(128,128)
+  c.strokeStyle='#b6d1cf'
+  c.lineWidth=2
+  c.beginPath()
+  c.arc(0,0,106,0,Math.PI*2)
+  c.stroke()
+  c.beginPath()
+  c.moveTo(-119,0);c.lineTo(119,0)
+  c.moveTo(0,-119);c.lineTo(0,119)
+  c.stroke()
+  function drawVector(i){
+    const [x,y]=choices[i].action,len=Math.hypot(x,y)*scale
+    if(len<1)return
+    c.save()
+    c.rotate(Math.atan2(y,x))
+    c.strokeStyle=inks[i]
+    c.globalAlpha=i===choice?1:.45
+    c.lineWidth=i===choice?10:5
+    c.lineCap=c.lineJoin='round'
+    c.beginPath()
+    c.moveTo(0,0);c.lineTo(len,0)
+    const r=Math.min(15,len*.36)
+    c.moveTo(len-r,-r*.65);c.lineTo(len,0);c.lineTo(len-r,r*.65)
+    c.stroke()
+    c.restore()
+  }
+  order.forEach(i=>{if(i!==choice)drawVector(i)})
+  drawVector(choice)
+  c.restore()
+}
+let shownPlan,shownTruth,viewed
+function alternatives(plan){
+  const show=revealed()
+  if(shownPlan===plan&&shownTruth===show)return
+  const same=shownPlan===plan
+  shownPlan=plan
+  shownTruth=show
+  const {choices,choice,order}=plan
+  const top=order.slice(0,3).map(i=>i+' 号').join('、')
+  $('verdict').textContent=policy===0?'本组固定用 0 号，按编号展示七条指令。':
+    '前三名依次为 '+top+'。采用 '+choice+' 号。'
+  const added=policy===5?7:8
+  const generation=policy===5?'随机抽取的 7 号':'预演后提名的 8 号'
+  const alternative=policy===7?scene.plays[6].plan.choice:choice
+  const protectedText=policy===7?'主动组首选 '+alternative+' 号。给 0 号加 '+score(demo.margin)+' 分后，'+
+    (choice===alternative?'选择不变。':'改回旧指令。'):''
+  $('guard').textContent=policy<5?'本组只看 0～6 号。':generation+(choice===added?'获选。':'未获选。')+protectedText
+  $('estimateNote').textContent='表内四列为停顿题的预测严格通过率。'+(show?
+    (world===4?'绿色 ✓ 和棕色 × 表示各条件实际通过与否。':'当前场地没有停顿，绿色 ✓ 和棕色 × 表示实际进球与否。'):'颜色条越长，预估越高。')
+  const actions=table('actions',['名次','编号',...faults,'组内分'],order.map((i,k)=>{
+    const r=choices[i]
+    return [policy===0?'—':k+1,'',...r.values.map(v=>(100*v).toFixed(1)+'%'),policy===0?'—':score(r.score)]
+  }))
+  const rows=Array.from(actions.tBodies[0].rows)
+  function inspect(i){
+    viewed=i
+    const selected=choices[i]
+    rows.forEach((tr,k)=>{
+      tr.classList.toggle('viewing',i===order[k])
+      tr.querySelector('button').setAttribute('aria-pressed',i===order[k])
+    })
+    $('inspect').textContent=i+' 号 · '+selected.name+(choice===i?' · 已选':' · 仅查看')+
+      ' · '+heading(selected.action)+' · 力度 '+force(selected.action).toFixed(2)+' · 第 '+selected.at+' 帧'
+    const dot=document.createElement('i')
+    dot.style.background=inks[i]
+    $('inspect').prepend(dot)
+    directions(choices,i,order)
+    const headers=['条件','预测严过','预测进球']
+    if(show)headers.push(...(world===4?['严过','进球']:['进球']))
+    table('forecastScores',headers,faults.map((title,j)=>{
+      const cells=[title,percent(selected.values[j]),percent(selected.goals[j])]
+      if(show){
+        if(world===4)cells.push(selected.passed[j]?'是':'否')
+        cells.push(selected.scored[j]?'是':'否')
+      }
+      return cells
+    }))
+    $('summary').textContent='混合模型预测严过 '+percent(selected.mixed)+' · 条件均值 '+score(selected.mean)+' · 鲁棒分 '+score(selected.robust)
+    const result=$('inspectActual')
+    result.hidden=!show
+    result.textContent=''
+    if(show){
+      result.textContent=i+' 号本次'+faults[fault]+'，'+(selected.hit?'进球':'未进球')+
+        (world===4?(selected.strict?'，严格通过。':'，严格未通过。'):'。本局为非停顿题。')
+      if(world===4){
+        const both=order.filter(id=>choices[id].passed[0]&&choices[id].passed[1])
+        if(both.length){
+          result.textContent+='本组兼顾正常和限幅的有 '+both.join('、')+' 号。'
+          if(both.every(id=>id>=7))result.textContent+='原七条都不行，新增提案创造了共同解。'
+        }else{
+          const missing=[0,1].filter(j=>!order.some(id=>choices[id].passed[j]))
+          result.textContent+=missing.length?'本组在'+missing.map(j=>faults[j]).join('、')+'时无解。':
+            '正常和限幅各自有解，却没有同一条指令能兼顾两者。'
+        }
+      }
+    }
+  }
+  rows.forEach((tr,k)=>{
+    const i=order[k]
+    const b=add(tr.cells[1],'button',String(i))
+    b.setAttribute('aria-label','查看 '+i+' 号 · '+choices[i].name+(policy===0?'':' · 第 '+(k+1)+' 名'))
+    const dot=document.createElement('i')
+    dot.style.background=inks[i]
+    b.prepend(dot)
+    if(i===choice){tr.classList.add('pick');b.classList.add('chosen')}
+    if(policy!==0&&k===0)tr.cells[0].classList.add('best')
+    choices[i].values.forEach((v,j)=>{
+      const cell=tr.cells[j+2]
+      if(show){
+        const passed=world===4?choices[i].passed[j]:choices[i].scored[j]
+        const tag=add(cell,'strong',passed?' ✓':' ×')
+        tag.className=passed?'marked':'missed'
+      }
+      const bar=add(cell,'span','')
+      bar.className='bar'
+      const fill=add(bar,'b','')
+      fill.style.width=percent(v)
+    })
+    tr.onclick=()=>inspect(i)
+  })
+  inspect(same?viewed:choice)
+}
+function routes(index){
+  const play=current(),{steps,plan,feedback:f}=play,step=steps[index]
+  for(const [i,button] of Array.from($('timeline').children).entries()){
+    const s=steps[i],ready=s.decided<=frame
+    button.setAttribute('aria-pressed',i===index)
+    button.children[1].textContent=ready?s.name:'待决策'
+    button.children[2].textContent=!ready?'待观察':s.executed?'第 '+s.at+' 帧施力':'继续观察'
+  }
+  const vector=index===1?f.planned:step.action
+  $('plan').classList.toggle('probe',index===1&&plan?.choice>0)
+  $('intent').textContent=stages[index]+' · '+step.name
+  $('gain').textContent=['开场规划','先做决定，再接受干扰','根据实况重新规划'][index]
+  $('bearing').textContent=heading(vector)
+  $('magnitude').textContent=force(vector).toFixed(3)
+  $('fire').textContent=step.executed?'第 '+step.at+' 帧':'未施力'
+  $('opening').hidden=index!==0
+  $('handover').hidden=index!==1||!plan
+  if(index===1&&plan)alternatives(plan)
+  else if(shownTruth&&!revealed()){
+    $('actions').replaceChildren()
+    $('forecastScores').replaceChildren()
+    $('inspectActual').textContent=''
+    $('inspectActual').hidden=true
+    shownPlan=null
+    shownTruth=false
+  }
+  const disclose=showFeedback()
+  $('feedback').hidden=!disclose
+  $('effect').textContent=disclose?'第二推回执 · 第 '+f.at+' 帧 · '+faults[fault]:''
+  $('planned').textContent=disclose?'计划推力 ('+f.planned.map(signed).join(', ')+')':''
+  $('executed').textContent=disclose?'实际推力 ('+f.executed.map(signed).join(', ')+')':''
+  $('feedbackNote').textContent=disclose?'传递比例 '+percent(f.ratio)+'，偏转 '+signed(f.angle)+'°。'+(frame<48?'提前揭晓只供复盘。':'失效也占一次推力预算。'):''
+  $('recall').hidden=index!==2||!plan
+  if(index===2&&plan)$('recall').textContent='第 16 帧选中 '+plan.choice+' 号。现在根据实际轨迹重新规划末推，点击「第二推」可回看候选排名。'
+  $('reason').textContent=step.reason||''
+  $('settlement').hidden=!revealed()
+  $('outcome').textContent=revealed()?'实际结局 · '+verdict(play):''
+}
+function verdict(p){
+  const strict=world===4?(p.strict?' · 严格通过':' · 严格未通过'):''
+  return (p.hit?'第 '+p.hitAt+' 帧进球':'未进球')+' · 判断「'+label(p.kind)+'」'+strict
+}
+function explain(read){
+  const {at,kind,detail}=read
+  const play=current(),last=at===80
+  const step=play.steps.find(s=>s.decided===at)
+  const used=play.steps.filter(s=>s.executed&&s.at<=frame).length
+  $('moment').textContent='第 '+at+' 帧 · '+(last?'最终判断':at?'观察与决策':'开场')
+  $('stepState').textContent=at?label(kind):'等待观察'
+  $('stepState').classList.toggle('unknown',kind<0)
+  $('remaining').textContent='已执行 '+used+' 推，剩余 '+(3-used)+' 推'
+  $('allowance').replaceChildren()
+  for(let i=0;i<3;i++)add($('allowance'),'i','').classList.toggle('spent',i>=3-used)
+  ranges(read)
+  $('detail').textContent=detail
+  const index=last?2:play.steps.indexOf(step)
+  routes(index)
+  for(const [i,btn] of Array.from($('choices').children).entries()){
+    const p=scene.plays[i],reached=revealed()&&p.hit&&p.hitAt<=frame
+    const moment=p.reads.find(r=>r.at===at)
+    btn.children[0].textContent=demo.policies[i]+' · '+p.steps[index].name
+    btn.children[1].textContent=at?label(moment.kind):'待观察'
+    btn.children[1].classList.toggle('unsure',moment.kind<0)
+    btn.children[2].textContent=!revealed()?'待揭晓':reached?'第 '+p.hitAt+' 帧':last?'未命中':'尚未进球'
+    btn.children[2].className=reached?'good':revealed()&&last?'fail':''
+  }
+  for(const button of $('phase').children){
+    const t=Number(button.value)
+    button.setAttribute('aria-pressed',t===at)
+    const read=play.reads.find(r=>r.at===t)
+    button.children[1].textContent=t<=frame?percent(read.prob[4]):'待观察'
+    button.lastChild.textContent=t>frame?'—':searchStatus(read)
+  }
+  const reached=revealed()&&play.hit&&play.hitAt<=frame
+  const result=!revealed()?'':reached?'第 '+play.hitAt+' 帧已命中。':last?'未命中目标。':''
+  if(last){
+    $('decision').textContent=result+'已观察满 80 帧。'
+  }else if(step?.executed){
+    const state=step.at>frame?'计划第 '+step.at+' 帧出手':'已在第 '+step.at+' 帧出手'
+    const vector=index===1?play.feedback.planned:step.action
+    $('decision').textContent=result+state+(index===1?'，计划推力 (':'，推力 (')+vector.map(signed).join(', ')+')。'
+  }else $('decision').textContent=result+'本段不追加推力，继续观察。'
+}
+function comparePaths(){
+  const {difference}=current()
+  $('actual').hidden=$('audit').hidden=!revealed()
+  const candidate=fork()
+  $('forks').hidden=!revealed()
+  $('forkKey').hidden=!candidate
+  if(candidate){
+    const name=demo.policies[+$('fork').value]
+    $('forkNote').textContent='黄色虚线 · '+name+'。'+verdict(candidate)+'。两组面对同一干扰，末推根据各自的真实观察重新规划。'
+  }else $('forkNote').textContent='选择另一组，叠加同一场地和干扰下的整局实测轨迹。'
+  $('world').value=(revealed()||handpicked)?world:-1
+  $('altKey').hidden=!hasAlt()
+  $('split').hidden=!hasAlt()||!difference
+  if(!revealed()){
+    $('truth').textContent=$('split').textContent=''
+    return
+  }
+  let text='橙色是真实挡板「'+label(scene.world)+'」。模型看不到真板和场地标签。'
+  if(hasAlt()){
+    const alternative=scene.world===4?'换成同方向、接近平均速度的匀速板':'把挡板冻结在开场位置'
+    text+='粉色对照沿用同一套推力和时刻，只'+alternative+'。'
+    if(difference){
+      $('split').textContent='跳到首次分岔 · 第 '+difference+' 帧'
+      text+=frame>=difference?'第 '+difference+' 帧出现差异，能排除这条对照。':'截至当前帧，球路重合。'
+    }else text+=frame===80?'全程球路重合，不能排除这条对照。':'截至当前帧，球路重合。'
+  }
+  if(candidate)text+='黄色小点标出对照组每次施力的位置。右侧仍解释当前组的决策。'
+  if(frame===80&&scene.world===4){
+    text+=current().rejectsGrid?'固定初始几何，68 档匀速均已排除。':'固定初始几何，68 档里仍有匀速解。'
+    const end=current().reads.at(-1)
+    if(current().kind!==4)text+='本局未判对停顿。'
+    else if(!difference||!current().rejectsGrid)text+='固定几何复核未通过。'
+    else if(!end.located)text+='板位仍未知，严格复核未通过。'
+    else if(end.uncertain)text+='测量边界仍存疑，严格复核未通过。'
+    else if(end.exists42||end.exists||end.intervals.length)text+='放宽初始几何后仍有匀速解，严格复核未通过。'
+    else text+='已定位且联合搜索无匀速解，严格复核通过。'
+  }
+  $('truth').textContent=text
+}
+$('split').onclick=()=>seek(current().difference)
+$('fork').onchange=()=>seek(frame)
+function draw(){
+  const play=current()
+  const read=play.reads.filter(r=>r.at<=frame).at(-1)
+  rivals(read)
+  board(read)
+  graph(read)
+  explain(read)
+  comparePaths()
+  $('scrub').value=frame
+  $('frame').textContent=frame+' / '+play.frames+' 帧'
+  $('play').textContent=timer?'暂停':frame===play.frames?'重放':frame?'继续':'播放'
+  $('back').disabled=!frame
+  $('next').disabled=frame===play.frames
+  for(const btn of $('marks').children){
+    btn.hidden=frame<Number(btn.dataset.decided)
+    btn.setAttribute('aria-pressed',frame===Number(btn.value))
+  }
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+}
+function schedule(){
+  timer=setInterval(()=>{
+    if(++frame===current().frames)stop()
+    draw()
+  },160/+$('speed').value)
+}
+$('speed').onchange=()=>{
+  if(timer){stop();schedule()}
+}
+function seek(t){
+  stop()
+  frame=Math.max(0,Math.min(t,current().frames))
+  draw()
+}
+$('play').onclick=()=>{
+  if(timer){seek(frame);return}
+  if(frame===current().frames)frame=0
+  schedule()
+  draw()
+}
+$('scrub').oninput=()=>seek(+$('scrub').value)
+$('back').onclick=()=>seek(frame-1)
+$('next').onclick=()=>seek(frame+1)
+$('reveal').onchange=()=>{
+  if(!revealed())$('fork').value=''
+  draw()
+}
+function select(i){
+  policy=i
+  const play=current()
+  $('strategy').value=String(i)
+  $('fork').replaceChildren()
+  $('fork').add(new Option('只看当前组',''))
+  demo.policies.forEach((name,j)=>{
+    if(i!==j)$('fork').add(new Option(name,j))
+  })
+  $('timeline').replaceChildren()
+  play.steps.forEach((step,k)=>{
+    const button=add($('timeline'),'button','')
+    add(button,'small',stages[k]+' · '+step.decided+' 帧')
+    add(button,'b','待决策')
+    add(button,'small','待观察')
+    button.onclick=()=>seek(step.decided)
+  })
+  $('scrub').max=play.frames
+  $('marks').replaceChildren()
+  $('phase').replaceChildren()
+  for(const r of play.reads){
+    if(r.at){
+      const phase=add($('phase'),'button','')
+      phase.value=r.at
+      phase.onclick=()=>seek(r.at)
+      add(phase,'small','第 '+r.at+' 帧 · 停顿')
+      add(phase,'b','待观察')
+      add(phase,'span','—')
+    }
+    const mark=add($('marks'),'button',r.at===80?'结算 80':r.at?'观察 '+r.at:'开场')
+    mark.value=r.at
+    mark.onclick=()=>seek(r.at)
+    const s=play.steps.find(v=>v.decided===r.at)
+    if(s&&s.at>r.at&&s.at<play.frames&&s.executed){
+      const action=add($('marks'),'button','推 '+s.at)
+      action.value=s.at
+      action.dataset.decided=r.at
+      action.onclick=()=>seek(s.at)
+    }
+  }
+  Array.from($('choices').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
+  seek(frame)
+}
+function display(data){
+  const branch=revealed()&&$('fork').value
+  scene=data
+  goal=data.goal
+  $('seed').value=seed=data.seed
+  world=data.world
+  $('world').value=handpicked?world:-1
+  $('status').hidden=$('retry').hidden=true
+  $('review').hidden=$('labels').hidden=false
+  $('source').textContent=(scene===demo?'实录':'本机 '+scene.backend+' 重跑')+' · 种子 '+seed
+  $('strategy').disabled=false
+  for(const control of document.querySelectorAll('#controls>*,#reveal'))control.disabled=false
+  $('choices').replaceChildren()
+  demo.policies.forEach((name,i)=>{
+    const btn=add($('choices'),'button','')
+    btn.onclick=()=>select(i)
+    add(btn,'span',name)
+    add(btn,'span','')
+    add(btn,'span','')
+  })
+  $('compare').textContent='先比较「条件均值」与「鲁棒决策」，再看「主动生成」能否找到更好的路线。勾选揭晓可叠加其他组的轨迹。'
+  select(policy)
+  if(branch&&Array.from($('fork').children).some(o=>o.value===branch)){
+    $('fork').value=branch
+    draw()
+  }
+}
+function message(text,error=false){
+  $('status').hidden=false
+  $('status').classList.toggle('error',error)
+  $('status').textContent=text
+  $('retry').hidden=!error
+}
+function invalidate(){
+  $('strategy').disabled=true
+  stop()
+  clearTimeout(delay)
+  revision++
+  pending=scene=null
+  $('status').hidden=$('retry').hidden=$('review').hidden=$('labels').hidden=true
+  $('choices').replaceChildren()
+  $('source').textContent='种子 '+seed
+  $('frame').textContent='—'
+  $('scrub').value=0
+  $('play').textContent='播放'
+  $('compare').textContent='松开目标后，从开场重新执行。'
+  $('reveal').checked=false
+  rivals(null)
+  $('world').value=handpicked?world:-1
+  $('actual').hidden=$('altKey').hidden=$('audit').hidden=$('candidate').hidden=true
+  $('forks').hidden=$('forkKey').hidden=true
+  $('marks').replaceChildren()
+  for(const el of document.querySelectorAll('#controls>*,#reveal,#marks button'))el.disabled=true
+  board()
+}
+// 实验室一次只接收一个实验。只排队最新请求，过期结果不再画到新场景。
+async function run(){
+  pending={id:revision,body:JSON.stringify({seed,world,goal,fault})}
+  $('compare').textContent='正在本机重新推演和执行…'
+  if(busy)return
+  busy=true
+  while(pending){
+    const work=pending
+    pending=null
+    try{
+      const response=await fetch('/api/lesson54/run',{method:'POST',headers:{'Content-Type':'application/json'},body:work.body})
+      const data=await response.json()
+      if(!response.ok)throw new Error(data.error||'本机实验没有完成。')
+      if(work.id===revision)display(data)
+    }catch(err){
+      if(work.id===revision){
+        message('重跑失败。'+err.message,true)
+        $('compare').textContent='当前目标还没有新的执行轨迹。'
+      }
+    }
+  }
+  busy=false
+}
+function edit(xy){
+  goal=xy.map(v=>Math.max(3,Math.min(29,v)))
+  board()
+}
+function locationOnField(e){
+  const r=field.getBoundingClientRect()
+  return [32*(e.clientX-r.left)/r.width,32*(e.clientY-r.top)/r.height]
+}
+field.onpointerdown=e=>{
+  if(pointer||e.button!==0)return
+  field.focus({preventScroll:true})
+  field.setPointerCapture(e.pointerId)
+  const offset=locationOnField(e).map((v,i)=>v-goal[i])
+  pointer={id:e.pointerId,offset:Math.hypot(...offset)<=3?offset:[0,0]}
+  invalidate()
+  frame=0
+  field.onpointermove(e)
+}
+field.onpointermove=e=>{
+  if(e.pointerId!==pointer?.id)return
+  edit(locationOnField(e).map((v,i)=>v-pointer.offset[i]))
+}
+field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>{
+  if(e.pointerId!==pointer?.id)return
+  if(e.type==='pointerup')field.onpointermove(e)
+  pointer=null
+  run()
+}
+field.onkeydown=e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!dir||pointer)return
+  e.preventDefault()
+  invalidate()
+  frame=0
+  edit(goal.map((v,i)=>v+.5*dir[i]))
+  delay=setTimeout(run,170)
+}
+function switchField(data,example=false){
+  pointer=null
+  if(example)handpicked=false
+  world=data.world
+  goal=data.goal
+  seed=data.seed
+  fault=data.fault??fault??0
+  $('fault').value=String(fault)
+  $('seed').value=seed
+  frame=example?(data.at??0):0
+  if(example)policy=6
+  invalidate()
+  if(data===demo)display(demo)
+  else run()
+}
+$('fault').onchange=()=>{
+  fault=+$('fault').value
+  const show=revealed()
+  invalidate()
+  $('reveal').checked=show
+  run()
+}
+$('settings').onsubmit=e=>{
+  e.preventDefault()
+  switchField({seed:+$('seed').value,world,goal})
+}
+$('world').onchange=()=>{
+  handpicked=true
+  switchField({seed,world:+$('world').value,goal})
+}
+$('random').onclick=()=>{
+  handpicked=false
+  switchField({seed:1+Math.floor(Math.random()*999999),world:Math.floor(Math.random()*demo.worlds.length),goal,at:0},true)
+}
+$('reset').onclick=()=>switchField(demo,true)
+$('retry').onclick=()=>{
+  if(!demo){load();return}
+  $('status').hidden=$('retry').hidden=true
+  run()
+}
+function table(id,headers,values){
+  const t=$(id)
+  t.replaceChildren()
+  const header=t.createTHead().insertRow()
+  for(const label of headers)add(header,'th',label)
+  const body=t.createTBody()
+  for(const row of values){
+    const tr=body.insertRow()
+    for(const value of row)tr.insertCell().textContent=value
+  }
+  return t
+}
+function report(){
+  const {stats,twin,legacy,policies,worlds,confirm}=demo
+  const batches=[['主测',demo],['复测',confirm]]
+  const pause=stats[4],groups=[...stats,twin]
+  const rate=(x,n)=>n?percent(x/n):'—'
+  const title=g=>g===legacy?'第 45 课原题 · 停顿':g===twin||g===confirm.twin?'近速匀速':worlds[g.world]
+  const clean=g=>g.rows.at(-1).clean
+  const hitRate=g=>clean(g).hits/clean(g).n
+  const result=d=>rate(d.strict,d.n)+'（'+d.strict+'/'+d.n+'）'
+  $('reportTitle').textContent=policies.at(-1)+'组 · 正常执行'
+  $('device').textContent='批量实测 · '+demo.device
+  $('recheck').replaceChildren()
+  for(const [batch,data] of batches){
+    const p=clean(data.stats[4]),near=clean(data.twin)
+    const lowest=[...data.stats,data.twin].reduce((a,b)=>hitRate(a)<hitRate(b)?a:b)
+    const facts=[
+      ['停顿严格通过',p.strict,p.n,'超过 60%',p.strict*100>p.n*60],
+      ['近速匀速误报',near.paused,near.n,'不超过 5%',near.paused*100<=near.n*5],
+      ['最低进球率 · '+title(lowest),clean(lowest).hits,clean(lowest).n,'各组超过 55%',hitRate(lowest)>.55]
+    ]
+    for(const [name,amount,n,limit,ok] of facts){
+      const box=add($('recheck'),'div','')
+      box.className=ok?'ok':'wait'
+      add(box,'small',batch+' · '+name+' · '+(ok?'达标':'未达标'))
+      add(box,'b',rate(amount,n))
+      add(box,'small',amount+' / '+n+' 局，目标'+limit)
+    }
+  }
+  const faultSummary=table('faultSummary',['样本','正常','限幅 > 50%','失效','偏转','全部受扰'],batches.map(([batch,d])=>{
+    const r=d.stats[4].rows.at(-1)
+    return [batch,result(r.clean),...r.byFault.map(result),result(r.shock)]
+  }))
+  batches.forEach(([,d],i)=>{
+    const a=d.stats[4].rows.at(-1).byFault[0]
+    const cell=faultSummary.tBodies[0].rows[i].cells[2],ok=a.strict*2>a.n
+    cell.className=ok?'good':'fail'
+    cell.textContent+=ok?' · 达标':' · 未达标'
+  })
+  function sample(row,mode){
+    return mode===0?row.clean:mode===1?row.shock:row.byFault[mode-2]
+  }
+  const rankCondition=$('rankCondition')
+  rankCondition.onchange=()=>{
+    const mode=+rankCondition.value
+    const rows=batches.map(([,d])=>d.stats[4].rows.map(r=>sample(r,mode)))
+    const ahead=r=>r.top[0]>r.top[1]&&r.top[0]>r.top[2]
+    const leaders=policies.filter((name,i)=>i&&rows.every(batch=>ahead(batch[i])))
+    $('rankVerdict').textContent=leaders.length?'两批第一名都严格领先的策略有「'+leaders.join('」「')+'」。':'没有策略在两批里都让第一名独自领先。'
+    $('rankExplain').textContent='每批 '+rows[0][0].n+' 局。各名次分别统计能通过的局数，第一名必须同时超过第二和第三名，平局不算领先。这里只比较实测次数。'
+    const t=table('rankTable',['样本','策略','有解时选对率','过关 / 有解','第一名','第二名','第三名','第一领先'],policies.flatMap((name,i)=>
+      batches.map(([batch],j)=>{
+        const r=rows[j][i]
+        return [batch,name,rate(r.picked,r.available),r.picked+' / '+r.available,
+          ...(i?r.top:['—','—','—']),i?(ahead(r)?'是':'否'):'—']
+      })))
+    Array.from(t.tBodies[0].rows).forEach((tr,k)=>{
+      const i=Math.floor(k/2)
+      if(i===policies.length-1)tr.classList.add('pick')
+      if(i){
+        tr.cells[4].className='top1'
+        tr.cells[7].className=tr.cells[7].textContent==='是'?'good':'fail'
+      }
+      const cell=tr.cells[2],width=cell.textContent
+      if(width!=='—')add(add(cell,'span',''),'i','').style.width=width
+    })
+  }
+  rankCondition.onchange()
+  $('pairExplain').textContent='训练题中，模型把 '+demo.trainingPairs+' 对反转里的 '+demo.trainingRecovered+' 对排对了。新题还要看它有没有把原先不反转的题改错。'
+  table('pairSummary',['样本','反转中认对','不反转对数','两边都排对 · 沿用正常','两边都排对 · 分条件'],batches.map(([batch,d])=>{
+    const p=d.paired,n=p.reversed+p.stable
+    return [batch,p.recovered+' / '+p.reversed,p.stable,p.normalOnly+' / '+n,p.bothCorrect+' / '+n]
+  }))
+  table('reversals',['样本','正常与哪种故障比较','反转对数','两边都排对','认对率'],batches.flatMap(([batch,d])=>
+    d.calibration.slice(1).map(({reversed,recovered},i)=>
+      [batch,faults[i+1],reversed,recovered,rate(recovered,reversed)])))
+  const prob=table('probSummary',['样本','估值方式',...faults],batches.flatMap(([batch,d])=>
+    [['混合价值','mixed'],['分条件估计','conditional']].map(([name,key])=>
+      [batch,name,...d.calibration.map(v=>v[key].toFixed(5))])))
+  batches.forEach(([,d],i)=>d.calibration.forEach(({mixed,conditional},k)=>{
+    const cell=prob.tBodies[0].rows[i*2+1].cells[k+2]
+    if(mixed!==conditional)cell.className=conditional<mixed?'good':'fail'
+  }))
+  const tests=[[3,2,'分条件估值'],[4,3,'改变权重'],[5,4,'随机加一'],[6,4,'主动加一'],[6,5,'同样多一条'],[7,6,'保护旧指令']]
+  const delta=n=>n>0?'+'+n:String(n)
+  table('effects',['比较','策略 − 对照','正常','限幅','失效','偏转','全部受扰'],tests.flatMap(([i,j,title])=>
+    batches.map(([batch,d])=>{
+      const a=d.stats[4].rows[i],b=d.stats[4].rows[j]
+      return [title+' · '+batch,policies[i]+' − '+policies[j],delta(a.clean.strict-b.clean.strict),
+        ...a.byFault.map((r,k)=>delta(r.strict-b.byFault[k].strict)),delta(a.shock.strict-b.shock.strict)]
+    })))
+  const common=table('common',['样本','策略','限幅通过','能兼顾','选中兼顾','选中新增','新创','用上'],batches.flatMap(([batch,d])=>
+    d.stats[4].rows.map((r,i)=>{
+      const c=r.common
+      return [batch,policies[i],result(r.byFault[0]),c.possible,c.picked,...(i>=5?[r.added,c.created,c.used]:['—','—','—'])]
+    })))
+  batches.forEach((_,j)=>{
+    common.tBodies[0].rows[(j+1)*policies.length-1].className='pick'
+  })
+  table('falseAlarms',['正常误报',...worlds.slice(0,4),'四类合计','近速匀速'],batches.map(([batch,d])=>{
+    const others=d.stats.slice(0,4).map(clean),near=clean(d.twin)
+    const all=rate(others.reduce((s,r)=>s+r.paused,0),others.reduce((s,r)=>s+r.n,0))
+    return [batch,...others.map(r=>rate(r.paused,r.n)),all,rate(near.paused,near.n)]
+  }))
+  const group=$('group'),condition=$('condition')
+  group.replaceChildren()
+  const sets=[pause,twin,...stats.slice(0,4),legacy,...confirm.stats,confirm.twin]
+  sets.forEach((g,i)=>group.add(new Option((g===legacy?'':i<6?'主测 · ':'复测 · ')+title(g),i)))
+  $('goals').replaceChildren()
+  for(const g of groups){
+    const btn=add($('goals'),'button',title(g))
+    const {hits,n}=clean(g)
+    add(btn,'b',rate(hits,n)).className=hitRate(g)>.55?'good':'fail'
+    add(btn,'small',hits+' / '+n+' 局'+(hitRate(g)>.55?'':' · 未达标'))
+    btn.onclick=()=>{group.value=sets.indexOf(g);condition.value='0';group.onchange()}
+  }
+  condition.onchange=group.onchange=()=>{
+    const data=sets[+group.value]
+    condition.disabled=data===legacy
+    if(data===legacy)condition.value='0'
+    const mode=+condition.value
+    Array.from($('goals').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',data===groups[i]))
+    $('count').textContent='每组 '+sample(data.rows[0],mode).n+' 局 · 3 推上限 · 80 帧'
+    const isPause=data===legacy||data.world===4
+    const columns=['策略','进球率',...(isPause?['严格通过率','多赢','多输','严过且进球',...(mode?['保住原胜局']:[])]:['误报停顿率']),'暂缓']
+    const scores=table('scores',columns,data.rows.map((row,i)=>{
+      const r=sample(row,mode)
+      const pair=isPause?[rate(r.strict,r.n),r.gained,r.lost,r.both,...(mode?[r.retained+' / '+r.baseWins]:[])]:[rate(r.paused,r.n)]
+      return [policies[i],rate(r.hits,r.n),...pair,r.defer]
+    }))
+    for(const tr of Array.from(scores.tBodies[0].rows)){
+      const cell=tr.cells[1],value=cell.textContent
+      const bar=add(add(cell,'span',''),'i','')
+      bar.style.width=value
+    }
+    scores.tBodies[0].rows[policies.length-1].className='pick'
+    $('metric').textContent=(isPause?'多赢、多输按同一批开场、同一干扰下与完整旧计划的严格结果比较。':'误报停顿率统计把本类挡板错判为停顿的比例。')+
+      (mode&&isPause?'保住原胜局表示受扰后仍严格通过的局数 / 本组在相同开场正常通过的局数。':'')+'暂缓仍计入分母。'
+  }
+  group.onchange()
+  const last=legacy.rows.at(-1),ok=last.loss45<=20
+  $('priorStatus').textContent='旧题损失 ≤ 20 局 · '+(ok?'达标':'未达标')
+  $('priorStatus').className=ok?'good':'fail'
+  $('legacy').classList.toggle('fail',!ok)
+  $('legacy').textContent='第 45 课原题 '+legacy.n+' 局。第 53 课保护组改坏 '+legacy.rows[1].loss45+' 局，本课末组改坏 '+last.loss45+' 局，新增 '+last.gain45+' 局，最终通过 '+last.clean.strict+' 局。新增不抵扣损失。'
+  const check=table('calibration',['策略','旧题损失','旧题新增','主测损失','复测损失'],legacy.rows.map((r,i)=>[
+    policies[i],r.loss45,r.gain45,pause.rows[i].loss45,confirm.stats[4].rows[i].loss45
+  ]))
+  check.tBodies[0].rows[policies.length-1].className='pick'
+}
+async function load(){
+  message('正在读取本课实录…')
+  try{
+    const response=await fetch('/api/lesson54/demo')
+    if(!response.ok)throw new Error('请确认本课实录已经生成。')
+    demo=await response.json()
+    report()
+    demo.policies.forEach((name,i)=>$('strategy').add(new Option(name,i)))
+    $('strategy').onchange=()=>select(+$('strategy').value)
+    demo.worlds.forEach((name,i)=>$('world').add(new Option(name,i)))
+    for(const c of demo.cases)add($('cases'),'button',c.name).onclick=()=>switchField(c,true)
+    $('settings').hidden=$('lab').hidden=false
+    switchField(demo,true)
+  }catch(err){
+    demo=null
+    $('world').replaceChildren($('world').children[0])
+    $('strategy').replaceChildren()
+    $('cases').querySelectorAll('button:not(#reset)').forEach(b=>b.remove())
+    message('实录读取失败。'+err.message,true)
+  }
+}
+load()
+</script>
+</body>
+</html>
