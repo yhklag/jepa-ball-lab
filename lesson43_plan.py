@@ -73,7 +73,7 @@ def constraints(events, count):
     return (lo > hi).all(-1).float(), 1-(hi-lo).clamp_min(0).sum(-1)/.066
 
 
-def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None):
+def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None, continuation=None):
     # 互动重算。只需对前半组的停顿假设求解匀速约束。
     n, a, k = len(p), actions.size(1), packed.size(1)
     side = k//2
@@ -86,8 +86,19 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None):
     pattern = torch.zeros(n, a, k, dtype=torch.long)
     distances = []
     crossings = torch.zeros_like(pattern) if wait is not None else None
-    for i in range(48 if wait is not None and start == 0 else 32):
+    steps = 48 if wait is not None and start == 0 else 32
+    if continuation is not None:
+        last, at, prior = continuation
+        steps = 64
+        distances = [d[:, None, None].expand(n, a, k) for d in prior.unbind(1)]
+    for i in range(steps):
         v = v+actions[:, :, None]*(delay == i)[:, :, None, None]
+        if continuation is not None and 32 <= i <= 48:
+            u = last[:, :, None]
+            if i == 32:
+                aim = limit((goal[:, None, None]-p)/(-at).clamp_min(1)[..., None, None]-v)
+                u = torch.where((at < 0)[..., None, None], aim, u)
+            v = v+u*(at.clamp_min(0) == i-32)[..., None, None]
         vx = v[..., 0]
         dt = (w[..., 0]-p[..., 0])/torch.where(vx == 0, 1., vx)
         cross = (vx != 0) & (dt > 0) & (dt <= 1)
@@ -109,7 +120,9 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None):
     reject, shrink = constraints(events, count)
     zeros = torch.zeros_like(reject)
     out = [hold, pattern.float(), torch.cat([reject, zeros], -1), torch.cat([shrink, zeros], -1)]
-    if crossings is not None:
+    if continuation is not None:
+        out.append(v[..., 0].abs())
+    elif crossings is not None:
         out.extend([crossings.float(), v[..., 0].abs()])
     return torch.stack(out, -1)
 

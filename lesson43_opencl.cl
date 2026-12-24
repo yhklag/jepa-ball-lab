@@ -5,21 +5,32 @@ kernel void routes(global const float2* input, global const float* walls,
     int id = get_global_id(0);
     int row = id/(A*K), a = id/K % A, k = id % K;
     // 第51课额外传每个候选的独立等待时间。首推后预演第二推归零直到第48帧。
-    int flexible = stride == 6;
-    input += row*(A+4+flexible*A);
+    // 第52课传入两次等待、末推向量及第15/16帧的目标距离平方。
+    int horizon = stride == 5;
+    int flexible = stride == 6 || horizon;
+    input += row*(A+4+flexible*A+horizon*(A+1));
     float2 p = input[0], v = input[1], goal = input[2];
     int start = (int)input[3].x, count = (int)input[3].y;
     int delay = flexible ? (int)input[4+a].x : (16/(A/count-1))*(a/count);
-    int steps = flexible && start == 0 ? 48 : 32;
+    int steps = horizon ? 64 : (flexible && start == 0 ? 48 : 32);
+    int tail = horizon ? (int)input[4+a].y : 0;
     global const float* w = walls+24*(row*K+k);
     float2 events[16];
     int n = (int)w[7];
     for(int j=0; j<n; ++j) events[j] = (float2)(w[8+2*j],w[9+2*j]);
     int pattern = 0;
-    float2 prev = (float2)(1e6f);
+    float2 prev = horizon ? input[4+2*A] : (float2)(1e6f);
     float best = 1e6f;
     for (int i=0; i<steps; ++i) {
-        if(i == delay) v += input[4+flexible*A+a];
+        if(i == delay) v += input[4+flexible*A+horizon*(A+1)+a];
+        if(horizon && i == 32+max(0,tail)) {
+            float2 u = input[4+A+a];
+            if(tail<0) {
+                u = (goal-p)/(float)(-tail)-v;
+                u /= max(1.f, length(u)/1.4f);
+            }
+            v += u;
+        }
         float dt = v.x == 0 ? -1.f : (w[0]-p.x)/v.x;
         if (dt>0 && dt<=1) {
             float y = p.y+dt*v.y, t = start+i+dt;
@@ -68,7 +79,8 @@ kernel void routes(global const float2* input, global const float* walls,
     output[id*stride+2] = all(lo>hi) ? 1.f : 0.f;
     float2 room = max(0.f,hi-lo);
     output[id*stride+3] = 1.f-(room.x+room.y)/.066f;
-    if(flexible) {
+    if(horizon) output[id*stride+4] = fabs(v.x);
+    if(stride == 6) {
         output[id*stride+4] = (float)(n-(int)w[7]);
         output[id*stride+5] = fabs(v.x);
     }
