@@ -19,6 +19,18 @@ def tangent_history():
 
 
 class Lesson43Plan(unittest.TestCase):
+    def test_long_history_and_many_future_encounters(self):
+        # 第72课种子72203的回退分支曾在第38次相遇越界。构造连续反弹，和宽缓冲区对照。
+        p, v = torch.tensor([[4., 16.]]), torch.tensor([[10., 0.]])
+        packed = torch.zeros(1, 2, 8+2*29)
+        packed[:, :, :8] = torch.tensor([16., 12., 20., 0., 0., 0., 0., 29.])
+        packed[:, :, 8::2] = torch.arange(1., 30.)
+        packed[:, :, 9::2] = 16.
+        actions = torch.zeros(1, 5, 2)
+        result = forecast(p, v, p, packed, actions, 48, None)
+        wide = torch.nn.functional.pad(packed, (0, 64))
+        torch.testing.assert_close(result, forecast(p, v, p, wide, actions, 48, None))
+        self.assertTrue(result.isfinite().all())
     def test_constraints_against_interval_solver(self):
         # 正时间为反弹，负时间为穿过。包括首尾穿过、穿过在反弹之前或之后及未知板长。
         rows = [[], [(7., 15.)], [(-8., 11.), (-28., 23.7)],

@@ -124,6 +124,9 @@ def cpu_forecast(p, v, goal, packed, actions, start, slots=5, *, wait=None, cont
         if crossings is not None:
             crossings += cross
         ix = cross[..., :side].nonzero(as_tuple=True)
+        # 长历史回退到 CPU 时，后续相遇也可能多于八次。仅在即将写满时扩容。
+        if ix[0].numel() and count[ix].max() >= events.size(-2):
+            events = torch.cat([events, events.new_zeros(n, a, side, 8, 2)], -2)
         events[(*ix, count[ix])] = torch.stack([torch.where(hit[ix], t[ix], -t[ix]), y[ix]], -1)
         count[ix] += 1
         pattern |= hit.long() << (i//8)
